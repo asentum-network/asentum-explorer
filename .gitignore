@@ -1,0 +1,7 @@
+node_modules
+.next
+indexer/node_modules
+indexer/data
+*.key
+.env*
+!.env.example
