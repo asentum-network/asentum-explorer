@@ -18,7 +18,11 @@ const ALLOWED = [
   /^contracts$/,
   /^validators\/proposer-stats$/,
   /^address\/[A-Za-z0-9]{1,64}(\/[a-z]{1,20})?$/,
-  /^tx\/0x[0-9a-fA-F]{64}\/transfers$/,
+  /^address\/[A-Za-z0-9]{1,64}\/nft-transfers$/,
+  /^tx\/0x[0-9a-fA-F]{64}\/(transfers|nfts)$/,
+  /^nft\/collections$/,
+  /^nft\/collection\/[A-Za-z0-9]{1,64}(\/transfers)?$/,
+  /^nft\/token\/[A-Za-z0-9]{1,64}\/[0-9]{1,78}$/,
 ];
 
 export default async function handler(req, res) {

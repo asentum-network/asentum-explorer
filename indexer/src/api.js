@@ -5,6 +5,12 @@
 // milkie · 2026
 
 import { createServer } from 'node:http';
+import { hexToAse1 } from './addr-util.mjs';
+import { safeImageUrl, resolveNftUri, tokenIdStr, DEFAULT_IPFS_GATEWAY } from '../../lib/nft.mjs';
+import {
+  listCollections, getCollection, collectionCounts, collectionTokens, getToken as getNftToken, tokenTransfers,
+  collectionTransfers, nftsOwnedBy, nftTransfersForAddress, nftTransfersForTx,
+} from './nft-db.js';
 import { makeRpc } from './rpc.js';
 import { URL } from 'node:url';
 import { txsForAddress, statsForAddress, decodeMethod, setTxMethod, indexHealth, recentTxs, globalStats, proposerStats, listContracts, normAddr, transfersForAddress, tokensForAddress, transfersForTx, getMeta } from './db.js';
@@ -125,10 +131,112 @@ export function startApi({ db, rpc, view = null, port, host }) {
         return json(res, 200, body);
       }
 
-      // /tx/:hash/transfers — the indexed transfers of one tx.
+      // /tx/:hash/transfers — the indexed transfers of one tx (and its NFT
+      // transfers under nfts).
       const txTrMatch = path.match(/^\/tx\/(0x[0-9a-fA-F]{64})\/transfers$/);
       if (txTrMatch) {
-        return json(res, 200, { rows: transfersForTx(db, txTrMatch[1]) });
+        return json(res, 200, { rows: transfersForTx(db, txTrMatch[1]), nfts: nftTransfersForTx(db, txTrMatch[1]).map(nftTransferOut) });
+      }
+
+      // ---- ARC-721 (see src/nft-db.js; every query is index-only) ----
+
+      // /tx/:hash/nfts — NFT transfers of one tx.
+      const txNftMatch = path.match(/^\/tx\/(0x[0-9a-fA-F]{64})\/nfts$/);
+      if (txNftMatch) {
+        return json(res, 200, { rows: nftTransfersForTx(db, txNftMatch[1]).map(nftTransferOut) });
+      }
+
+      // /nft/collections?page=&size=
+      if (path === '/nft/collections') {
+        const { page, size } = pageParams(u, 24);
+        const r = listCollections(db, page, size);
+        return json(res, 200, {
+          page: r.page, size: r.size, total: r.total,
+          rows: r.rows.map((c) => collectionOut(c, collectionCounts(db, c.address))),
+        });
+      }
+
+      // /nft/collection/:addr?page=&size= — info plus a page of its tokens.
+      const collMatch = path.match(new RegExp(`^/nft/collection/${ADDR_PATH}$`));
+      if (collMatch) {
+        const addr = pathAddr(collMatch[1]);
+        if (!addr) return json(res, 400, { error: 'bad address' });
+        const c = getCollection(db, addr);
+        if (!c || c.is_nft !== 1) return json(res, 404, { error: c && c.is_nft == null ? 'collection not verified yet' : 'not an indexed ARC-721 collection' });
+        const { page, size } = pageParams(u, 24);
+        const counts = collectionCounts(db, addr);
+        const t = collectionTokens(db, addr, page, size);
+        return json(res, 200, {
+          collection: collectionOut(c, counts),
+          tokens: { page: t.page, size: t.size, total: counts.tokens, rows: t.rows.map((x) => tokenOut(x, c)) },
+          page: t.page, size: t.size, total: counts.tokens,
+        });
+      }
+
+      // /nft/collection/:addr/transfers?page=&size=
+      const collTrMatch = path.match(new RegExp(`^/nft/collection/${ADDR_PATH}/transfers$`));
+      if (collTrMatch) {
+        const addr = pathAddr(collTrMatch[1]);
+        if (!addr) return json(res, 400, { error: 'bad address' });
+        const c = getCollection(db, addr);
+        if (!c || c.is_nft !== 1) return json(res, 404, { error: 'not an indexed ARC-721 collection' });
+        const { page, size } = pageParams(u, 25);
+        const r = collectionTransfers(db, addr, page, size);
+        return json(res, 200, { page: r.page, size: r.size, total: r.total, rows: r.rows.map((x) => nftTransferOut({ ...x, collection_name: c.name, collection_symbol: c.symbol })) });
+      }
+
+      // /nft/token/:addr/:id — one token: owner, metadata, transfer history.
+      const tokMatch = path.match(new RegExp(`^/nft/token/${ADDR_PATH}/([0-9]{1,78})$`));
+      if (tokMatch) {
+        const addr = pathAddr(tokMatch[1]);
+        const id = tokenIdStr(tokMatch[2]);
+        if (!addr || !id) return json(res, 400, { error: 'bad address or token id' });
+        const c = getCollection(db, addr);
+        if (!c || c.is_nft !== 1) return json(res, 404, { error: 'not an indexed ARC-721 collection' });
+        const t = getNftToken(db, addr, id);
+        if (!t) return json(res, 404, { error: 'token not found' });
+        const transfers = tokenTransfers(db, addr, id, 100);
+        return json(res, 200, {
+          token: tokenOut(t, c),
+          collection: collectionOut(c, collectionCounts(db, addr)),
+          transfers: transfers.map((x) => nftTransferOut({ ...x, collection_name: c.name, collection_symbol: c.symbol, meta_name: t.meta_name, meta_image: t.meta_image })),
+        });
+      }
+
+      // /address/:addr/nfts?page=&size= — NFTs the address holds now.
+      const ownMatch = path.match(new RegExp(`^/address/${ADDR_PATH}/nfts$`));
+      if (ownMatch) {
+        const addr = pathAddr(ownMatch[1]);
+        if (!addr) return json(res, 400, { error: 'bad address' });
+        const { page, size } = pageParams(u, 24);
+        const r = nftsOwnedBy(db, addr, page, size);
+        const rows = r.rows.map((x) => tokenOut(x, { address: x.collection, name: x.collection_name, symbol: x.collection_symbol }));
+        return json(res, 200, {
+          address: hexToAse1(addr), page: r.page, size: r.size, total: r.total,
+          // Compact form for wallets: name is the token's metadata name (or
+          // "SYMBOL #id" until it is fetched), symbol the collection's.
+          items: rows.map((t) => ({
+            collection: t.collection,
+            collectionName: t.collectionName,
+            name: t.name || `${t.collectionSymbol || t.collectionName || 'NFT'} #${t.tokenId}`,
+            symbol: t.collectionSymbol,
+            tokenId: t.tokenId,
+            image: t.image,
+            tokenURI: t.tokenURI,
+            owner: t.owner,
+          })),
+          rows,
+        });
+      }
+
+      // /address/:addr/nft-transfers?page=&size= — NFTs sent or received.
+      const ownTrMatch = path.match(new RegExp(`^/address/${ADDR_PATH}/nft-transfers$`));
+      if (ownTrMatch) {
+        const addr = pathAddr(ownTrMatch[1]);
+        if (!addr) return json(res, 400, { error: 'bad address' });
+        const { page, size } = pageParams(u, 25);
+        const r = nftTransfersForAddress(db, addr, page, size);
+        return json(res, 200, { page: r.page, size: r.size, total: r.total, rows: r.rows.map(nftTransferOut) });
       }
 
       // /address/:addr/txs?page=&size=&role=
@@ -185,6 +293,96 @@ export function startApi({ db, rpc, view = null, port, host }) {
   });
 
   return server;
+}
+
+function pageParams(u, defSize) {
+  const page = Math.min(100000, Math.max(1, parseInt(u.searchParams.get('page') || '1', 10) || 1));
+  // ?limit= is accepted as another name for ?size= (wallet integrations).
+  const raw = u.searchParams.get('size') || u.searchParams.get('limit') || String(defSize);
+  const size = Math.min(100, Math.max(1, parseInt(raw, 10) || defSize));
+  return { page, size };
+}
+
+// ---- NFT response shapes (addresses always ase1; images ready for <img>) --
+
+const IPFS_GATEWAY = process.env.IPFS_GATEWAY || DEFAULT_IPFS_GATEWAY;
+const ase1 = (a) => (a ? hexToAse1(a) : null);
+const ZERO_HEX = '0x0000000000000000000000000000000000000000';
+
+function parseJsonCol(v) {
+  if (!v) return null;
+  try { return JSON.parse(v); } catch { return null; }
+}
+
+function collectionOut(c, counts = null) {
+  const meta = parseJsonCol(c.meta_json);
+  return {
+    address: ase1(c.address),
+    standard: 'ARC-721',
+    name: c.name,
+    symbol: c.symbol,
+    totalSupply: c.total_supply,
+    totalMinted: c.total_minted,
+    maxSupply: c.max_supply,
+    owner: ase1(c.contract_owner),
+    firstBlock: c.first_block,
+    firstTx: c.first_tx,
+    image: safeImageUrl(c.preview_image, IPFS_GATEWAY),
+    description: meta?.description ?? null,
+    metadataURI: c.meta_uri || null,
+    ...(counts ? { tokens: counts.tokens, burned: counts.burned, holders: counts.holders } : {}),
+  };
+}
+
+function metadataStatus(t) {
+  if (t.meta_fetched_at) return 'ok';
+  if (t.burned && t.meta_next_at == null) return 'unavailable';
+  if (t.meta_next_at != null) return 'pending';
+  if (t.meta_error) return 'error';
+  return 'pending';
+}
+
+function tokenOut(t, c) {
+  return {
+    collection: ase1(t.collection),
+    collectionName: c?.name ?? null,
+    collectionSymbol: c?.symbol ?? null,
+    tokenId: t.token_id,
+    owner: t.burned ? null : ase1(t.owner),
+    burned: !!t.burned,
+    tokenURI: t.token_uri ?? null,
+    tokenURIResolved: t.token_uri ? (/^data:/i.test(t.token_uri) ? null : resolveNftUri(t.token_uri, IPFS_GATEWAY)) : null,
+    name: t.meta_name ?? null,
+    description: t.meta_description ?? null,
+    image: safeImageUrl(t.meta_image, IPFS_GATEWAY),
+    imageRaw: t.meta_image ?? null,
+    attributes: parseJsonCol(t.meta_attributes) || [],
+    metadataStatus: metadataStatus(t),
+    metadataError: t.meta_fetched_at ? null : t.burned && t.meta_next_at == null ? 'burned before its metadata was read' : t.meta_error ?? null,
+    metadataFetchedAt: t.meta_fetched_at ?? null,
+    mintedBlock: t.minted_block ?? null,
+    lastBlock: t.last_block ?? null,
+    lastTx: t.last_tx ?? null,
+  };
+}
+
+function nftTransferOut(x) {
+  return {
+    txHash: x.tx_hash,
+    logIndex: x.log_index,
+    blockNumber: x.block_number,
+    timestamp: x.timestamp,
+    collection: ase1(x.collection),
+    collectionName: x.collection_name ?? null,
+    collectionSymbol: x.collection_symbol ?? null,
+    tokenId: x.token_id,
+    tokenName: x.meta_name ?? null,
+    image: x.meta_image !== undefined ? safeImageUrl(x.meta_image, IPFS_GATEWAY) : undefined,
+    from: ase1(x.from_addr),
+    to: ase1(x.to_addr),
+    kind: x.from_addr === ZERO_HEX ? 'mint' : x.to_addr === ZERO_HEX ? 'burn' : 'transfer',
+    direct: !!x.direct,
+  };
 }
 
 function json(res, status, body) {

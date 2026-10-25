@@ -9,6 +9,7 @@ import { makeRpc } from './rpc.js';
 import { runIndexer } from './indexer.js';
 import { startApi } from './api.js';
 import { makeView } from './transfers.js';
+import { startNftWorker } from './nft-worker.js';
 
 const RPC_URL = process.env.RPC_URL || 'https://testnet.asentum.com';
 const DB_PATH = process.env.DB_PATH || './data/index.db';
@@ -48,6 +49,10 @@ function startStatsWorker() {
   w.on('exit', (code) => { console.error(`[stats] worker exited (${code}), restarting in 60 s`); setTimeout(startStatsWorker, 60_000); });
 }
 startStatsWorker();
+
+// ARC-721 verification, supply and metadata fetching (src/nft-worker.js).
+// NFT_WORKER=0 turns it off (the indexing loop still records NFT transfers).
+if (process.env.NFTS !== '0' && process.env.NFT_WORKER !== '0') startNftWorker({ db, view });
 
 runIndexer({
   db,

@@ -134,6 +134,187 @@ function migrate(db) {
       PRIMARY KEY (contract, pool_id)
     );
   `);
+  migrateNft(db);
+}
+
+// ARC-721 NFTs (2026-10-25). Collections, tokens and their transfers, read
+// from Transfer {from, to, tokenId, collection} events (see lib/nft.mjs).
+// All new tables, so the migration is instant on the 15 GB index.
+//
+//   nft_collections  one row per address an ARC-721 Transfer named. is_nft is
+//                    NULL until the background worker has asked standard(),
+//                    then 1 (ARC-721) or 0; the API shows only is_nft = 1.
+//   nft_tokens       current owner per token (burned = 1 after a burn), the
+//                    tokenURI and the metadata fields, fetched off the
+//                    indexing path (meta_next_at = when to try next).
+//   nft_transfers    every Transfer, keyed like transfers (tx, log index).
+// Every API query reads through one of the indexes below.
+function migrateNft(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS nft_collections (
+      address TEXT PRIMARY KEY,
+      is_nft INTEGER,
+      name TEXT,
+      symbol TEXT,
+      total_supply TEXT,
+      total_minted TEXT,
+      max_supply TEXT,
+      contract_owner TEXT,
+      first_block INTEGER,
+      first_tx TEXT,
+      preview_image TEXT,
+      meta_uri TEXT,
+      meta_json TEXT,
+      checked_at INTEGER,
+      check_next_at INTEGER,
+      check_attempts INTEGER NOT NULL DEFAULT 0,
+      check_error TEXT,
+      supply_stale INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS idx_nft_coll_list ON nft_collections(is_nft, first_block DESC);
+    CREATE INDEX IF NOT EXISTS idx_nft_coll_due ON nft_collections(check_next_at) WHERE check_next_at IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS idx_nft_coll_stale ON nft_collections(supply_stale) WHERE supply_stale = 1;
+
+    CREATE TABLE IF NOT EXISTS nft_tokens (
+      collection TEXT NOT NULL,
+      token_id TEXT NOT NULL,
+      id_sort TEXT NOT NULL,
+      owner TEXT,
+      burned INTEGER NOT NULL DEFAULT 0,
+      minted_block INTEGER,
+      last_block INTEGER NOT NULL,
+      last_log INTEGER NOT NULL,
+      last_tx TEXT,
+      token_uri TEXT,
+      meta_name TEXT,
+      meta_description TEXT,
+      meta_image TEXT,
+      meta_attributes TEXT,
+      meta_fetched_at INTEGER,
+      meta_error TEXT,
+      meta_attempts INTEGER NOT NULL DEFAULT 0,
+      meta_next_at INTEGER,
+      owner_check INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (collection, token_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_nft_tokens_coll ON nft_tokens(collection, burned, id_sort);
+    CREATE INDEX IF NOT EXISTS idx_nft_tokens_owner ON nft_tokens(owner, burned, collection, id_sort);
+    CREATE INDEX IF NOT EXISTS idx_nft_tokens_meta_due ON nft_tokens(meta_next_at) WHERE meta_next_at IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS idx_nft_tokens_owner_check ON nft_tokens(owner_check) WHERE owner_check = 1;
+
+    CREATE TABLE IF NOT EXISTS nft_transfers (
+      tx_hash TEXT NOT NULL,
+      log_index INTEGER NOT NULL,
+      block_number INTEGER NOT NULL,
+      timestamp INTEGER NOT NULL,
+      collection TEXT NOT NULL,
+      token_id TEXT NOT NULL,
+      from_addr TEXT NOT NULL,
+      to_addr TEXT NOT NULL,
+      direct INTEGER NOT NULL DEFAULT 1,
+      PRIMARY KEY (tx_hash, log_index)
+    );
+    CREATE INDEX IF NOT EXISTS idx_nft_transfers_token ON nft_transfers(collection, token_id, block_number DESC, log_index DESC);
+    CREATE INDEX IF NOT EXISTS idx_nft_transfers_coll ON nft_transfers(collection, block_number DESC, log_index DESC);
+    CREATE INDEX IF NOT EXISTS idx_nft_transfers_from ON nft_transfers(from_addr, block_number DESC);
+    CREATE INDEX IF NOT EXISTS idx_nft_transfers_to ON nft_transfers(to_addr, block_number DESC);
+    CREATE INDEX IF NOT EXISTS idx_nft_transfers_block ON nft_transfers(block_number);
+  `);
+}
+
+const NFT_ZERO = '0x0000000000000000000000000000000000000000';
+
+// Write the ARC-721 rows of one block (from lib/nft.mjs readNftEvents). Runs
+// inside the caller's transaction. Safe to run twice and in any order (the
+// backfill can run while the live indexer does): a token's owner only moves
+// forward in (block, log index).
+export function applyNftEvents(db, blockNum, timestamp, rows) {
+  if (!rows || rows.length === 0) return;
+  const now = Date.now();
+  const s = nftStmts(db);
+  for (const r of rows) {
+    if (r.type === 'transfer') {
+      s.insTransfer.run(r.txHash, r.logIndex, blockNum, timestamp, r.collection, r.tokenId, r.from, r.to, r.direct ? 1 : 0);
+      s.insCollection.run(r.collection, blockNum, r.txHash, now);
+      s.firstSeen.run(blockNum, r.txHash, r.collection, blockNum);
+      if (r.from === NFT_ZERO || r.to === NFT_ZERO) s.supplyStale.run(r.collection);
+      const burned = r.to === NFT_ZERO ? 1 : 0;
+      s.upsertToken.run(
+        r.collection, r.tokenId, r.idSort, r.to, burned,
+        r.from === NFT_ZERO ? blockNum : null, blockNum, r.logIndex, r.txHash,
+        burned ? null : now, r.direct ? 0 : 1,
+      );
+      if (r.from === NFT_ZERO) s.minted.run(blockNum, r.collection, r.tokenId, blockNum);
+    } else if (r.type === 'uri') {
+      s.requeueToken.run(now, r.collection, r.tokenId);
+    } else if (r.type === 'baseuri') {
+      s.requeueCollection.run(now, r.collection);
+    }
+  }
+}
+
+const nftStmtCache = new WeakMap();
+function nftStmts(db) {
+  let s = nftStmtCache.get(db);
+  if (s) return s;
+  s = {
+    insTransfer: db.prepare(`
+      INSERT OR REPLACE INTO nft_transfers
+        (tx_hash, log_index, block_number, timestamp, collection, token_id, from_addr, to_addr, direct)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `),
+    insCollection: db.prepare(`
+      INSERT OR IGNORE INTO nft_collections (address, first_block, first_tx, check_next_at)
+      VALUES (?, ?, ?, ?)
+    `),
+    firstSeen: db.prepare('UPDATE nft_collections SET first_block = ?, first_tx = ? WHERE address = ? AND first_block > ?'),
+    supplyStale: db.prepare('UPDATE nft_collections SET supply_stale = 1 WHERE address = ? AND supply_stale = 0'),
+    // The WHERE on the upsert keeps the newest (block, log) owner, so an
+    // older transfer written later (backfill) never rolls an owner back.
+    upsertToken: db.prepare(`
+      INSERT INTO nft_tokens
+        (collection, token_id, id_sort, owner, burned, minted_block, last_block, last_log, last_tx, meta_next_at, owner_check)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(collection, token_id) DO UPDATE SET
+        owner = excluded.owner,
+        burned = excluded.burned,
+        last_block = excluded.last_block,
+        last_log = excluded.last_log,
+        last_tx = excluded.last_tx,
+        owner_check = excluded.owner_check
+      WHERE excluded.last_block > nft_tokens.last_block
+         OR (excluded.last_block = nft_tokens.last_block AND excluded.last_log >= nft_tokens.last_log)
+    `),
+    minted: db.prepare('UPDATE nft_tokens SET minted_block = ? WHERE collection = ? AND token_id = ? AND (minted_block IS NULL OR minted_block > ?)'),
+    requeueToken: db.prepare('UPDATE nft_tokens SET meta_next_at = ?, meta_attempts = 0 WHERE collection = ? AND token_id = ?'),
+    requeueCollection: db.prepare('UPDATE nft_tokens SET meta_next_at = ?, meta_attempts = 0 WHERE collection = ? AND burned = 0'),
+  };
+  nftStmtCache.set(db, s);
+  return s;
+}
+
+// Undo the NFT rows of one block (rollbackBlock), then put each touched
+// token back to its newest remaining transfer, or drop it if none is left.
+function rollbackNftBlock(db, number) {
+  const touched = db.prepare('SELECT DISTINCT collection, token_id FROM nft_transfers WHERE block_number = ?').all(number);
+  if (touched.length === 0) return;
+  db.prepare('DELETE FROM nft_transfers WHERE block_number = ?').run(number);
+  const latest = db.prepare(`
+    SELECT * FROM nft_transfers WHERE collection = ? AND token_id = ?
+    ORDER BY block_number DESC, log_index DESC LIMIT 1
+  `);
+  const del = db.prepare('DELETE FROM nft_tokens WHERE collection = ? AND token_id = ?');
+  const set = db.prepare(`
+    UPDATE nft_tokens SET owner = ?, burned = ?, last_block = ?, last_log = ?, last_tx = ?, owner_check = ?
+    WHERE collection = ? AND token_id = ?
+  `);
+  for (const t of touched) {
+    const l = latest.get(t.collection, t.token_id);
+    if (!l) { del.run(t.collection, t.token_id); continue; }
+    set.run(l.to_addr, l.to_addr === NFT_ZERO ? 1 : 0, l.block_number, l.log_index, l.tx_hash, l.direct ? 0 : 1, t.collection, t.token_id);
+  }
+  const stale = db.prepare('UPDATE nft_collections SET supply_stale = 1 WHERE address = ?');
+  for (const c of new Set(touched.map((t) => t.collection))) stale.run(c);
 }
 
 export function getMeta(db, key) {
@@ -192,6 +373,7 @@ export function rollbackBlock(db, number) {
       for (const a of addrs) delAddr.run(a, t.hash);
       delTransfers.run(t.hash);
     }
+    rollbackNftBlock(db, number);
     db.prepare('DELETE FROM txs WHERE block_number = ?').run(number);
     db.prepare('DELETE FROM blocks WHERE number = ?').run(number);
   });
@@ -253,7 +435,7 @@ function proposerStatsUncached(db, recentWindow) {
   };
 }
 
-export function insertBlockTxs(db, block, receipts, transfers = []) {
+export function insertBlockTxs(db, block, receipts, transfers = [], nfts = []) {
   // Atomic. All txs for one block commit in a single SQLite transaction.
   const insertTx = db.prepare(`
     INSERT OR REPLACE INTO txs
@@ -312,6 +494,7 @@ export function insertBlockTxs(db, block, receipts, transfers = []) {
     for (const t of transfers) {
       insertTransfer.run(t.txHash, t.logIndex, blockNum, timestamp, t.kind, t.token, t.from, t.to, t.value);
     }
+    applyNftEvents(db, blockNum, timestamp, nfts);
   });
   trx();
 }

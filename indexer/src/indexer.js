@@ -5,6 +5,30 @@
 
 import { getMeta, setMeta, insertBlockTxs, recordBlock, blockCount, blockHashAt, rollbackBlock } from './db.js';
 import { blockTransfers } from './transfers.js';
+import { readNftEvents, tokenSortKey } from '../../lib/nft.mjs';
+
+// NFTS=0 turns ARC-721 indexing off.
+const NFTS = process.env.NFTS !== '0';
+
+// ARC-721 rows of a block, straight from the receipts (no network). Kept
+// apart from the ARC-20 decoding so a bad NFT event can never cost a block
+// its other rows.
+export function blockNftEvents(block, receiptsByHash) {
+  if (!NFTS) return [];
+  const out = [];
+  for (const tx of block.transactions || []) {
+    if (!tx || typeof tx !== 'object' || !tx.input || tx.input === '0x') continue;
+    const hash = String(tx.hash).toLowerCase();
+    try {
+      for (const r of readNftEvents(tx, receiptsByHash[hash])) {
+        out.push({ ...r, txHash: hash, idSort: r.tokenId != null ? tokenSortKey(r.tokenId) : null });
+      }
+    } catch (err) {
+      console.error(`[nft] tx ${hash} skipped:`, err.message);
+    }
+  }
+  return out;
+}
 
 // How far back the indexer will unwind on its own when the chain it reads no
 // longer contains a block it stored. Deeper than this needs a person: run
@@ -33,8 +57,9 @@ export async function fetchReceipts(rpc, block, label = '') {
 // Write one full block (txs, receipts, transfers) to the index.
 export async function writeBlock(db, view, block, receiptsByHash) {
   const transfers = view ? await blockTransfers(db, view, block, receiptsByHash) : [];
+  const nfts = blockNftEvents(block, receiptsByHash);
   recordBlock(db, block);
-  insertBlockTxs(db, block, receiptsByHash, transfers);
+  insertBlockTxs(db, block, receiptsByHash, transfers, nfts);
 }
 
 // Idempotent. INSERT OR REPLACE keys on tx hash, so re-running over already
@@ -59,11 +84,14 @@ export async function runIndexer({ db, rpc, view = null, batchSize = 25, pollMs 
 
   // Backfill the blocks table for any block already past in last_indexed_block
   // but missing from blocks (typical when upgrading an existing db).
+  // A db started with START_FROM > 0 begins at its first stored block, not
+  // at 0 (it used to walk every header from genesis on each restart).
   const lastIndexed = parseInt(getMeta(db, 'last_indexed_block') || '-1', 10);
   const haveBlocks = blockCount(db);
-  if (lastIndexed >= 0 && haveBlocks < lastIndexed + 1) {
-    console.log(`[indexer] backfilling blocks table: have ${haveBlocks}, need ${lastIndexed + 1}`);
-    await backfillBlocks({ db, rpc, from: 0, to: lastIndexed, batchSize });
+  const firstBlock = db.prepare('SELECT MIN(number) AS n FROM blocks').get().n ?? 0;
+  if (lastIndexed >= 0 && haveBlocks < lastIndexed + 1 - firstBlock) {
+    console.log(`[indexer] backfilling blocks table: have ${haveBlocks}, need ${lastIndexed + 1 - firstBlock}`);
+    await backfillBlocks({ db, rpc, from: firstBlock, to: lastIndexed, batchSize });
     console.log(`[indexer] blocks-table backfill complete`);
   }
 

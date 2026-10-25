@@ -7,6 +7,7 @@
 
 import { readTransfers, resolveTransferTokens, readTokenMeta, parsePool } from '../../lib/transfers.mjs';
 import { getToken, putToken, getPoolTokens, putPoolTokens } from './db.js';
+import { isNftCollection } from './nft-db.js';
 
 // Contract reads through the node's POST /view. A contract-level failure
 // ({ok:false}) is an answer and can be cached; a network failure is not.
@@ -59,6 +60,9 @@ export async function tokenInfo(db, view, address) {
 export function lookups(db, view) {
   return {
     isToken: async (address) => {
+      // An ARC-721 collection answers symbol() too, but it is not an ARC-20
+      // token: never let it explain a token transfer.
+      if (isNftCollection(db, address) === 1) return false;
       const row = await tokenInfo(db, view, address);
       return !!row?.is_token;
     },

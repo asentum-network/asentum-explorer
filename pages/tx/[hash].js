@@ -12,6 +12,7 @@ import { getTx, getReceipt, getBlockByNumber } from '@/lib/rpc';
 import { hexToNumber, hexToBigInt, formatAse, formatGwei, shortHash, relativeTime, absTime, formatAddress, addressPath, systemName, ase1ifyDeep, scrubAddresses, hexToAse1 } from '@/lib/format';
 import { CheckCircle2, XCircle, Clock, ArrowRight } from 'lucide-react';
 import { eventName, formatUnits } from '@/lib/transfers.mjs';
+import { NftTransferLine } from '@/components/NftUi';
 
 function Field({ label, children }) {
   return (
@@ -168,6 +169,36 @@ function TransfersPanel({ hash, receipt }) {
   );
 }
 
+// ARC-721 tokens moved by the tx (mints, transfers, burns), from the indexer,
+// which only lists collections confirmed with standard().
+function NftTransfersPanel({ hash, receipt }) {
+  const [rows, setRows] = useState(null);
+  const hasLogs = (receipt?.logs?.length || 0) > 0;
+  useEffect(() => {
+    setRows(null);
+    if (!hash || !hasLogs) return;
+    let cancelled = false;
+    fetch(`/api/indexer/tx/${hash}/nfts`)
+      .then(async (r) => { if (!r.ok) return; const j = await r.json(); if (!cancelled) setRows(j.rows || []); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [hash, hasLogs]);
+  if (!rows || rows.length === 0) return null;
+  return (
+    <div className="border border-[#1F1F1F] bg-[#0A0A0A] mt-6">
+      <div className="px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-2">
+        <h2 className="font-plus font-bold text-white text-[14px]">
+          NFTs in this transaction <span className="text-[#7D7D7D] font-normal text-[12px] ml-1">({rows.length})</span>
+        </h2>
+        <span className="font-dm-mono text-[10px] text-[#5A5A5A]">ARC-721</span>
+      </div>
+      <div className="divide-y divide-[#1A1A1A]">
+        {rows.map((t) => <NftTransferLine key={t.logIndex} t={t} />)}
+      </div>
+    </div>
+  );
+}
+
 // Short ase1 address link, with the system contract name when there is one.
 function AddrShort({ addr }) {
   const name = systemName(addr);
@@ -282,6 +313,7 @@ export default function TxDetail() {
           )}
 
           {tx && receipt && <TransfersPanel hash={tx.hash} receipt={receipt} />}
+          {tx && receipt && <NftTransfersPanel hash={tx.hash} receipt={receipt} />}
 
           {receipt?.logs?.length > 0 && (
             <div className="border border-[#1F1F1F] bg-[#0A0A0A] mt-6">

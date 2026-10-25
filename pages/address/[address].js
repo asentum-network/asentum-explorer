@@ -11,9 +11,10 @@ import Layout from '@/components/Layout';
 import StatCard from '@/components/StatCard';
 import TokenHoldings from '@/components/TokenHoldings';
 import AddressTransfers from '@/components/AddressTransfers';
+import AddressNfts from '@/components/AddressNfts';
 import { getBalance, getCode, getTxCount } from '@/lib/rpc';
 import { formatAse, shortHash, relativeTime, formatAddress, toHexAddress, toAse1, addressPath, systemName, scrubAddresses, hexToUtf8Str } from '@/lib/format';
-import { ChevronLeft, ChevronRight, AlertTriangle, Clock3, KeyRound, FileCode2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, AlertTriangle, Clock3, KeyRound, FileCode2, Images } from 'lucide-react';
 
 const PAGE_SIZE = 25;
 
@@ -47,6 +48,8 @@ export default function AddressDetail() {
 
   // Contract introspection (source, cron, vault).
   const [info, setInfo] = useState(null);
+  // ARC-721 collection info when this contract is one (indexer).
+  const [nftCollection, setNftCollection] = useState(null);
   const [showSource, setShowSource] = useState(false);
 
   // Indexer stores 0x hex; route param is ase1. Normalize for its queries.
@@ -101,6 +104,24 @@ export default function AddressDetail() {
     })();
     return () => { cancelled = true; };
   }, [hexAddr]);
+
+  // ?tab=nfts (or transfers) opens that tab, so NFT links can land on it.
+  useEffect(() => {
+    const q = router.query.tab;
+    if (q === 'nfts' || q === 'transfers' || q === 'txs') setTab(q);
+  }, [router.query.tab]);
+
+  // Is this contract an indexed ARC-721 collection? Only asked for contracts.
+  const codeIsContract = !!code && code !== '0x' && code !== '0x0';
+  useEffect(() => {
+    setNftCollection(null);
+    if (!hexAddr || !codeIsContract) return;
+    let cancelled = false;
+    fetch(`/api/indexer/nft/collection/${hexAddr}?size=1`)
+      .then(async (r) => { if (!r.ok) return; const j = await r.json(); if (!cancelled) setNftCollection(j.collection || null); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [hexAddr, codeIsContract]);
 
   // Load indexer-aggregated counts once per address.
   useEffect(() => {
@@ -198,6 +219,18 @@ export default function AddressDetail() {
             </div>
           )}
 
+          {nftCollection && (
+            <Link
+              href={`/nft/${toAse1(nftCollection.address) || ''}`}
+              className="flex items-center gap-2 mb-6 px-3 py-2 border border-[#2A1845] bg-[#150D20] hover:border-[#A6A6FF] transition-colors w-fit"
+            >
+              <Images className="w-3.5 h-3.5 text-[#A6A6FF]" />
+              <span className="font-dm-mono text-[11px] text-[#A6A6FF]">
+                ARC-721 collection · {nftCollection.name || 'NFT'}{nftCollection.symbol ? ` (${nftCollection.symbol})` : ''} · {nftCollection.totalSupply ?? nftCollection.tokens} items · View collection
+              </span>
+            </Link>
+          )}
+
           {loading && <p className="font-dm-mono text-[12px] text-[#5A5A5A]">Loading…</p>}
           {error && <p className="font-dm-mono text-[12px] text-[#F87171] mb-4">{scrubAddresses(error)}</p>}
 
@@ -250,6 +283,7 @@ export default function AddressDetail() {
                 {[
                   { key: 'txs', label: 'Transactions' },
                   { key: 'transfers', label: 'Transfers' },
+                  { key: 'nfts', label: 'NFTs' },
                 ].map((t) => (
                   <button
                     key={t.key}
@@ -260,13 +294,19 @@ export default function AddressDetail() {
                   </button>
                 ))}
                 <span className="font-dm-mono text-[10px] text-[#5A5A5A] self-center ml-2 hidden md:inline">
-                  {tab === 'transfers' ? 'ASE and tokens moved inside transactions, like swap payouts' : 'Transactions this address sent or received'}
+                  {tab === 'transfers' ? 'ASE and tokens moved inside transactions, like swap payouts' : tab === 'nfts' ? 'ARC-721 NFTs this address holds, and its NFT transfers' : 'Transactions this address sent or received'}
                 </span>
               </div>
 
               {tab === 'transfers' && (
                 <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
                   <AddressTransfers hexAddr={hexAddr} />
+                </div>
+              )}
+
+              {tab === 'nfts' && (
+                <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
+                  <AddressNfts hexAddr={hexAddr} />
                 </div>
               )}
 
