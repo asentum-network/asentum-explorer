@@ -161,6 +161,12 @@ async function snapshot() {
   if (!inflight) {
     inflight = build()
       .then((body) => {
+        // 2026-10-26: the committee read goes through the public RPC pool, and when
+        // that one call failed (pool 502s) the snapshot was cached with no
+        // committee, so every validator showed as plain "active" instead of
+        // SEATED until the next refresh. Keep the last good committee instead; it
+        // is at most one refresh old and the epoch is 300 blocks long.
+        if (!body.committee && cached?.body?.committee) body.committee = cached.body.committee;
         cached = { at: Date.now(), body };
         return body;
       })
