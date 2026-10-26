@@ -57,8 +57,6 @@ function BlockBadge({ className = 'hidden sm:flex' }) {
 
 const NAV_ITEMS = [
   { label: 'Blocks', href: '/blocks' },
-  { label: 'Contracts', href: '/contracts' },
-  { label: 'NFTs', href: '/nfts' },
   { label: 'Validators', href: '/validators' },
   { label: 'Governance', href: '/governance' },
   { label: 'Faucet', href: '/faucet' },
