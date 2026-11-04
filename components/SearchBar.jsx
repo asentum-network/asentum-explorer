@@ -7,14 +7,17 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/router';
-import { Search, Loader2, Cuboid, ArrowRight, User, FileText } from 'lucide-react';
+import { Search, Loader2, Cuboid, ArrowRight, User, FileText, AtSign } from 'lucide-react';
 import { rpc, getBlockByNumber, getBlockByHash, getTx, getReceipt, getBalance, getCode } from '@/lib/rpc';
 import { hexToNumber, hexToBigInt, formatAse, shortHash, relativeTime, formatAddress, toAse1, toHexAddress } from '@/lib/format';
+import { checkName } from '@/lib/names.mjs';
+import { fetchNamesStatus, resolveNameNow } from '@/lib/names-client';
 
 // Resolve a raw query into a preview. Returns one of:
 //   { kind: 'block', path, data: { number, miner, txCount, timestamp } }
 //   { kind: 'tx', path, data: { hash, from, to, value, status, blockNumber, timestamp } }
 //   { kind: 'address', path, data: { address, balance, isContract, codeSize } }
+//   { kind: 'name', path, data: { name, address | null } }
 //   { kind: 'miss', path: null, message }
 //   null  (query is too short / malformed to even try)
 async function resolveQuery(raw) {
@@ -116,12 +119,33 @@ async function resolveQuery(raw) {
     }
   }
 
+  // @name (or a bare word shaped like a name). Resolved by the node, so a
+  // name only shows once names are live.
+  if (q.startsWith('@') || /^[a-zA-Z0-9-]{3,24}$/.test(q)) {
+    const v = checkName(q);
+    if (!v.ok) {
+      if (q.startsWith('@')) return { kind: 'partial', path: null, message: q.length < 4 ? 'Keep typing a name.' : `Not a valid name: ${v.reason}.` };
+    } else {
+      const st = await fetchNamesStatus();
+      if (!st.active) {
+        if (q.startsWith('@')) return { kind: 'partial', path: '/names', message: `@names go live at block ${Number(st.activatesAt).toLocaleString()}.` };
+      } else {
+        try {
+          const r = await resolveNameNow(v.name);
+          if (r.active) return { kind: 'name', path: `/name/${v.name}`, data: { name: v.name, address: r.address } };
+        } catch {
+          return { kind: 'miss', path: null, message: 'Name lookup failed.' };
+        }
+      }
+    }
+  }
+
   // Hex that doesn't match either length — too short / too long.
   if (/^0x[0-9a-fA-F]+$/.test(q)) {
     return { kind: 'partial', path: null, message: 'Keep typing, a tx or block hash is 64 hex characters.' };
   }
 
-  return { kind: 'partial', path: null, message: 'Enter a block number, tx hash or ase1 address.' };
+  return { kind: 'partial', path: null, message: 'Enter a block number, tx hash, ase1 address or @name.' };
 }
 
 function PreviewCard({ result }) {
@@ -201,6 +225,26 @@ function PreviewCard({ result }) {
                 <span className="text-[#7D7D7D]">block #{d.blockNumber.toLocaleString()}</span>
               </>
             )}
+          </p>
+        </div>
+        <ArrowRight className="w-3.5 h-3.5 text-[#5A5A5A] mt-1 flex-shrink-0" />
+      </div>
+    );
+  }
+  if (result.kind === 'name') {
+    const d = result.data;
+    return (
+      <div className="px-4 py-3 flex items-start gap-3">
+        <AtSign className="w-4 h-4 text-[#C4B5FD] mt-0.5 flex-shrink-0" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <span className="font-plus font-bold text-white text-[14px]">@{d.name}</span>
+            {!d.address && (
+              <span className="font-dm-mono text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5 text-[#4ADE80] bg-[#0A1408] border border-[#1A3A1A]">not registered</span>
+            )}
+          </div>
+          <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
+            {d.address ? <span className="text-[#A6A6FF]">{shortHash(formatAddress(d.address), 12, 6)}</span> : 'See if you can register it'}
           </p>
         </div>
         <ArrowRight className="w-3.5 h-3.5 text-[#5A5A5A] mt-1 flex-shrink-0" />
@@ -289,6 +333,7 @@ export default function SearchBar() {
     if (/^\d+$/.test(raw)) router.push(`/block/${raw}`);
     else if (toAse1(raw)) router.push(`/address/${toAse1(raw)}`);
     else if (/^0x[0-9a-fA-F]{64}$/.test(raw)) router.push(`/tx/${raw}`);
+    else if (raw.startsWith('@') && checkName(raw).ok) router.push(`/name/${checkName(raw).name}`);
   }, [router, result, q]);
 
   const onKeyDown = (e) => {
@@ -311,7 +356,7 @@ export default function SearchBar() {
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        placeholder="Block / tx hash / ase1…"
+        placeholder="Block / tx hash / ase1 / @name…"
         className="w-full pl-9 pr-9 py-2 bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#2A2A2A] outline-none font-dm-mono text-[12px] text-white placeholder-[#5A5A5A]"
         spellCheck="false"
         autoComplete="off"

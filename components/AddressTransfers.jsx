@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import { shortHash, relativeTime, formatAddress, addressPath, systemName, scrubAddresses } from '@/lib/format';
 import { formatUnits } from '@/lib/transfers.mjs';
+import { NameLabel } from '@/components/NameTag';
 
 const PAGE_SIZE = 25;
 const KINDS = [
@@ -25,7 +26,7 @@ function AddrCell({ addr }) {
   const name = systemName(addr);
   return (
     <Link href={addressPath(addr)} title={formatAddress(addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-      {name || shortHash(formatAddress(addr), 10, 6)}
+      {name || <NameLabel addr={addr}>{shortHash(formatAddress(addr), 10, 6)}</NameLabel>}
     </Link>
   );
 }

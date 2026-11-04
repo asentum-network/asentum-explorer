@@ -13,6 +13,7 @@ import { hexToNumber, hexToBigInt, formatAse, formatGwei, shortHash, relativeTim
 import { CheckCircle2, XCircle, Clock, ArrowRight } from 'lucide-react';
 import { eventName, formatUnits } from '@/lib/transfers.mjs';
 import { NftTransferLine } from '@/components/NftUi';
+import { NameBadge, NameLabel } from '@/components/NameTag';
 
 function Field({ label, children }) {
   return (
@@ -78,9 +79,12 @@ function InputData({ input }) {
 function AddrLink({ addr }) {
   const name = systemName(addr);
   return (
-    <Link href={addressPath(addr)} className="text-[#A6A6FF] hover:text-white underline">
-      {name ? <>{name} <span className="text-[#7D7D7D]">({formatAddress(addr)})</span></> : formatAddress(addr)}
-    </Link>
+    <>
+      <Link href={addressPath(addr)} className="text-[#A6A6FF] hover:text-white underline">
+        {name ? <>{name} <span className="text-[#7D7D7D]">({formatAddress(addr)})</span></> : formatAddress(addr)}
+      </Link>
+      <NameBadge addr={addr} className="ml-2 align-middle" />
+    </>
   );
 }
 
@@ -204,7 +208,7 @@ function AddrShort({ addr }) {
   const name = systemName(addr);
   return (
     <Link href={addressPath(addr)} title={formatAddress(addr)} className="text-[#A6A6FF] hover:text-white">
-      {name || shortHash(formatAddress(addr), 10, 6)}
+      {name || <NameLabel addr={addr}>{shortHash(formatAddress(addr), 10, 6)}</NameLabel>}
     </Link>
   );
 }

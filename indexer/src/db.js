@@ -4,6 +4,7 @@
 
 import Database from 'better-sqlite3';
 import { ase1ToHex, addrForms } from './addr-util.mjs';
+import { migrateNames, applyNameEvents, rollbackNameBlock } from './names-db.js';
 
 // Addresses are stored as lowercase 0x hex. The node returns a tx sender in
 // ase1 form and the recipient in 0x form, and both were stored as given, so an
@@ -135,6 +136,7 @@ function migrate(db) {
     );
   `);
   migrateNft(db);
+  migrateNames(db);
 }
 
 // ARC-721 NFTs (2026-10-25). Collections, tokens and their transfers, read
@@ -374,6 +376,7 @@ export function rollbackBlock(db, number) {
       delTransfers.run(t.hash);
     }
     rollbackNftBlock(db, number);
+    rollbackNameBlock(db, number);
     db.prepare('DELETE FROM txs WHERE block_number = ?').run(number);
     db.prepare('DELETE FROM blocks WHERE number = ?').run(number);
   });
@@ -435,7 +438,7 @@ function proposerStatsUncached(db, recentWindow) {
   };
 }
 
-export function insertBlockTxs(db, block, receipts, transfers = [], nfts = []) {
+export function insertBlockTxs(db, block, receipts, transfers = [], nfts = [], names = []) {
   // Atomic. All txs for one block commit in a single SQLite transaction.
   const insertTx = db.prepare(`
     INSERT OR REPLACE INTO txs
@@ -495,6 +498,7 @@ export function insertBlockTxs(db, block, receipts, transfers = [], nfts = []) {
       insertTransfer.run(t.txHash, t.logIndex, blockNum, timestamp, t.kind, t.token, t.from, t.to, t.value);
     }
     applyNftEvents(db, blockNum, timestamp, nfts);
+    applyNameEvents(db, blockNum, timestamp, names);
   });
   trx();
 }

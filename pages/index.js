@@ -9,6 +9,7 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { getBlockNumber, getBlockByNumber, getValidators, getChainInfo, CHAIN_NAME, CHAIN_ID } from '@/lib/rpc';
 import { hexToNumber, formatAse, shortHash, relativeTime, formatAddress, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
+import { NameLabel } from '@/components/NameTag';
 
 // Inline stat cell for the hero band. No background or border; visually
 // separated from siblings by the page-level dashed rails (top + right).
@@ -232,7 +233,7 @@ export default function Home() {
                         <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
                           <span className="text-[#5A5A5A]">Proposer </span>
                           {b.miner ? (
-                            <span className="text-[#A6A6FF]">{addressLabel(b.miner, 10, 6)}</span>
+                            <span className="text-[#A6A6FF]"><NameLabel addr={b.miner}>{addressLabel(b.miner, 10, 6)}</NameLabel></span>
                           ) : (
                             <span className="text-[#5A5A5A]">unknown</span>
                           )}
@@ -279,10 +280,10 @@ export default function Home() {
                         <p className="font-dm-mono text-[10px] text-[#5A5A5A]">{relativeTime(tx.timestamp)}</p>
                       </div>
                       <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-                        <span className="text-white">{addressLabel(tx.from_addr, 10, 4)}</span>
+                        <span className="text-white"><NameLabel addr={tx.from_addr}>{addressLabel(tx.from_addr, 10, 4)}</NameLabel></span>
                         {' → '}
                         {tx.to_addr ? (
-                          <span className="text-white">{addressLabel(tx.to_addr, 10, 4)}</span>
+                          <span className="text-white"><NameLabel addr={tx.to_addr}>{addressLabel(tx.to_addr, 10, 4)}</NameLabel></span>
                         ) : tx.contract_created ? (
                           <span className="text-[#A6A6FF]">contract deploy</span>
                         ) : (

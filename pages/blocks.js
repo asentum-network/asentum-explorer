@@ -10,6 +10,7 @@ import Layout from '@/components/Layout';
 import { getBlockNumber, getBlockByNumber } from '@/lib/rpc';
 import { hexToNumber, shortHash, relativeTime, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { NameLabel } from '@/components/NameTag';
 
 const PAGE_SIZE = 25;
 
@@ -120,7 +121,7 @@ export default function Blocks() {
                       <td className="px-4 py-3">
                         {b.miner ? (
                           <Link href={addressPath(b.miner)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-                            {addressLabel(b.miner, 10, 6)}
+                            <NameLabel addr={b.miner}>{addressLabel(b.miner, 10, 6)}</NameLabel>
                           </Link>
                         ) : <span className="text-[#5A5A5A]">-</span>}
                       </td>

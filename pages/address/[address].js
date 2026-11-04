@@ -12,6 +12,8 @@ import StatCard from '@/components/StatCard';
 import TokenHoldings from '@/components/TokenHoldings';
 import AddressTransfers from '@/components/AddressTransfers';
 import AddressNfts from '@/components/AddressNfts';
+import AddressNames from '@/components/AddressNames';
+import { NameBadge, NameLabel } from '@/components/NameTag';
 import { getBalance, getCode, getTxCount } from '@/lib/rpc';
 import { formatAse, shortHash, relativeTime, formatAddress, toHexAddress, toAse1, addressPath, systemName, scrubAddresses, hexToUtf8Str } from '@/lib/format';
 import { ChevronLeft, ChevronRight, AlertTriangle, Clock3, KeyRound, FileCode2, Images } from 'lucide-react';
@@ -201,6 +203,7 @@ export default function AddressDetail() {
             >
               {copied ? '✓ Copied' : 'Copy'}
             </button>}
+            {!invalid && <NameBadge addr={displayAddr} className="text-[13px] px-2 py-1" />}
           </div>
 
           {/* Capability badges — cron / vault, computed from on-chain state */}
@@ -275,6 +278,8 @@ export default function AddressDetail() {
                   )}
                 </div>
               )}
+
+              <AddressNames hexAddr={hexAddr} />
 
               <TokenHoldings hexAddr={hexAddr} />
 
@@ -419,7 +424,7 @@ export default function AddressDetail() {
                               <td className="px-4 py-2">
                                 {counterparty ? (
                                   <Link href={addressPath(counterparty)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-                                    {shortHash(formatAddress(counterparty), 10, 6)}
+                                    <NameLabel addr={counterparty}>{shortHash(formatAddress(counterparty), 10, 6)}</NameLabel>
                                   </Link>
                                 ) : tx.contract_created ? (
                                   <Link href={addressPath(tx.contract_created)} className="font-dm-mono text-[#A6A6FF] hover:text-white">

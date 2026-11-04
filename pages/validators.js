@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { formatAddress, hexToAse1, toAse1, toHexAddress, addressPath, scrubAddresses } from '@/lib/format';
+import { NameLabel } from '@/components/NameTag';
 
 // Shorten an ase1 address for the table: ase1 + 4, then the last 4.
 function shortAse1(addr) {
@@ -466,7 +467,7 @@ export default function ValidatorsPage() {
                       <td className="px-4 py-3">
                         {r.addr ? (
                           <Link href={addressPath(r.addr)} title={formatAddress(r.addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-                            {shortAse1(r.addr)}
+                            <NameLabel addr={r.addr}>{shortAse1(r.addr)}</NameLabel>
                           </Link>
                         ) : <span className="text-[#5A5A5A]">-</span>}
                       </td>

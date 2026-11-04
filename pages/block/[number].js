@@ -10,6 +10,7 @@ import Layout from '@/components/Layout';
 import { getBlockByNumber, getBlockByHash } from '@/lib/rpc';
 import { hexToNumber, hexToBigInt, formatAse, shortHash, relativeTime, absTime, formatAddress, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { NameBadge, NameLabel } from '@/components/NameTag';
 
 function Field({ label, children }) {
   return (
@@ -108,9 +109,12 @@ export default function BlockDetail() {
                 </Field>
                 <Field label="Proposer">
                   {block.miner ? (
-                    <Link href={addressPath(block.miner)} className="text-[#A6A6FF] hover:text-white underline">
-                      {formatAddress(block.miner)}
-                    </Link>
+                    <>
+                      <Link href={addressPath(block.miner)} className="text-[#A6A6FF] hover:text-white underline">
+                        {formatAddress(block.miner)}
+                      </Link>
+                      <NameBadge addr={block.miner} className="ml-2 align-middle" />
+                    </>
                   ) : <span className="text-[#5A5A5A]">-</span>}
                 </Field>
                 <Field label="Transactions">
@@ -159,14 +163,14 @@ export default function BlockDetail() {
                             <td className="px-4 py-2">
                               {tx.from ? (
                                 <Link href={addressPath(tx.from)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-                                  {addressLabel(tx.from, 10, 4)}
+                                  <NameLabel addr={tx.from}>{addressLabel(tx.from, 10, 4)}</NameLabel>
                                 </Link>
                               ) : <span className="text-[#5A5A5A]">-</span>}
                             </td>
                             <td className="px-4 py-2">
                               {tx.to ? (
                                 <Link href={addressPath(tx.to)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-                                  {addressLabel(tx.to, 10, 4)}
+                                  <NameLabel addr={tx.to}>{addressLabel(tx.to, 10, 4)}</NameLabel>
                                 </Link>
                               ) : <span className="font-dm-mono text-[#F29751]">Contract creation</span>}
                             </td>

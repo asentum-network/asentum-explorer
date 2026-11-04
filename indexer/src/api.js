@@ -12,6 +12,9 @@ import {
   collectionTransfers, nftsOwnedBy, nftTransfersForAddress, nftTransfersForTx,
 } from './nft-db.js';
 import { makeRpc } from './rpc.js';
+import { primaryNames, nameInfo, nameHistory, namesOfAddress, addressNameHistory, recentNames, namesTotals } from './names-db.js';
+import { namesStatus } from './names-worker.js';
+import { normalizeName } from '../../lib/names.mjs';
 import { URL } from 'node:url';
 import { txsForAddress, statsForAddress, decodeMethod, setTxMethod, indexHealth, recentTxs, globalStats, proposerStats, listContracts, normAddr, transfersForAddress, tokensForAddress, transfersForTx, getMeta } from './db.js';
 
@@ -136,6 +139,60 @@ export function startApi({ db, rpc, view = null, port, host }) {
       const txTrMatch = path.match(/^\/tx\/(0x[0-9a-fA-F]{64})\/transfers$/);
       if (txTrMatch) {
         return json(res, 200, { rows: transfersForTx(db, txTrMatch[1]), nfts: nftTransfersForTx(db, txTrMatch[1]).map(nftTransferOut) });
+      }
+
+      // ---- Native @usernames (src/names-db.js; index-only queries) ----
+      // Every answer carries active (the node's view, see names-worker.js).
+      // The explorer shows nothing while it is false.
+
+      // /names/status
+      if (path === '/names/status') {
+        return json(res, 200, { ...namesState(db), ...namesTotals(db), lastIndexedBlock: parseInt(getMeta(db, 'last_indexed_block') || '-1', 10) });
+      }
+
+      // /names/primary?a=<addr>&a=<addr>... (up to 100, 0x or ase1)
+      // -> { active, names: { <ase1>: name } } for the addresses that have one.
+      if (path === '/names/primary') {
+        const st = namesState(db);
+        const raw = u.searchParams.getAll('a').flatMap((x) => x.split(',')).slice(0, 100);
+        const hexes = [...new Set(raw.map((x) => pathAddr(x.trim())).filter(Boolean))];
+        const out = {};
+        if (st.active) for (const [a, n] of primaryNames(db, hexes)) out[hexToAse1(a)] = n;
+        return json(res, 200, { active: st.active, names: out });
+      }
+
+      // /names/recent?limit=
+      if (path === '/names/recent') {
+        const st = namesState(db);
+        const limit = Math.min(50, Math.max(1, parseInt(u.searchParams.get('limit') || '20', 10) || 20));
+        return json(res, 200, { active: st.active, rows: st.active ? recentNames(db, limit).map(nameOut) : [], ...namesTotals(db) });
+      }
+
+      // /names/name/:name -> owner, records, primary flag, history
+      const nmMatch = path.match(/^\/names\/name\/([^/]{1,80})$/);
+      if (nmMatch) {
+        const st = namesState(db);
+        let raw = nmMatch[1];
+        try { raw = decodeURIComponent(raw); } catch { /* keep */ }
+        const name = normalizeName(raw);
+        if (!name) return json(res, 400, { active: st.active, error: 'invalid name' });
+        const info = st.active ? nameInfo(db, name) : null;
+        const history = st.active ? nameHistory(db, name, 100).map(nameEventOut) : [];
+        return json(res, info ? 200 : 404, { active: st.active, name, info: info ? nameOut(info) : null, history });
+      }
+
+      // /names/address/:addr -> its primary name, the names it owns, its name history
+      const naMatch = path.match(new RegExp(`^/names/address/${ADDR_PATH}$`));
+      if (naMatch) {
+        const st = namesState(db);
+        const addr = pathAddr(naMatch[1]);
+        if (!addr) return json(res, 400, { error: 'bad address' });
+        if (!st.active) return json(res, 200, { active: false, address: hexToAse1(addr), primary: null, names: [], total: 0, history: [] });
+        const r = namesOfAddress(db, addr, 100);
+        return json(res, 200, {
+          active: true, address: hexToAse1(addr), primary: r.primary, total: r.total,
+          names: r.names.map(nameOut), history: addressNameHistory(db, addr, 50).map(nameEventOut),
+        });
       }
 
       // ---- ARC-721 (see src/nft-db.js; every query is index-only) ----
@@ -382,6 +439,46 @@ function nftTransferOut(x) {
     to: ase1(x.to_addr),
     kind: x.from_addr === ZERO_HEX ? 'mint' : x.to_addr === ZERO_HEX ? 'burn' : 'transfer',
     direct: !!x.direct,
+  };
+}
+
+// ---- name response shapes (addresses always ase1) ---------------------------
+
+function namesState(db) {
+  const st = namesStatus();
+  // Indexed names mean the registry is live even if the probe has not
+  // answered yet (a busy node right after a restart).
+  const active = st.active || (st.supported !== false && namesTotals(db).total > 0);
+  return { active, supported: st.supported, activatesAt: st.activatesAt, checkedAt: st.checkedAt };
+}
+
+function nameOut(n) {
+  return {
+    name: n.name,
+    owner: ase1(n.owner),
+    registeredBlock: n.registered_block,
+    registeredTx: n.registered_tx,
+    registeredAt: n.registered_at,
+    fee: n.fee,
+    via: n.via,
+    updatedBlock: n.updated_block,
+    ...(n.records ? { records: n.records } : {}),
+    ...(n.primary != null ? { primary: n.primary } : {}),
+  };
+}
+
+function nameEventOut(e) {
+  return {
+    txHash: e.tx_hash,
+    logIndex: e.log_index,
+    blockNumber: e.block_number,
+    timestamp: e.timestamp,
+    kind: e.kind,
+    name: e.name,
+    address: ase1(e.addr1),
+    to: ase1(e.addr2),
+    data: e.data,
+    verified: e.trust !== 0,
   };
 }
 

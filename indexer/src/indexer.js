@@ -6,6 +6,7 @@
 import { getMeta, setMeta, insertBlockTxs, recordBlock, blockCount, blockHashAt, rollbackBlock } from './db.js';
 import { blockTransfers } from './transfers.js';
 import { readNftEvents, tokenSortKey } from '../../lib/nft.mjs';
+import { readNameEvents } from '../../lib/names.mjs';
 
 // NFTS=0 turns ARC-721 indexing off.
 const NFTS = process.env.NFTS !== '0';
@@ -25,6 +26,25 @@ export function blockNftEvents(block, receiptsByHash) {
       }
     } catch (err) {
       console.error(`[nft] tx ${hash} skipped:`, err.message);
+    }
+  }
+  return out;
+}
+
+// Native @username rows of a block (lib/names.mjs), straight from the
+// receipts. NAMES=0 turns it off. Like the NFT rows, a bad event never costs
+// the block its other rows.
+const NAMES = process.env.NAMES !== '0';
+export function blockNameEvents(block, receiptsByHash) {
+  if (!NAMES) return [];
+  const out = [];
+  for (const tx of block.transactions || []) {
+    if (!tx || typeof tx !== 'object' || !tx.input || tx.input === '0x') continue;
+    const hash = String(tx.hash).toLowerCase();
+    try {
+      for (const r of readNameEvents(tx, receiptsByHash[hash])) out.push({ ...r, txHash: hash });
+    } catch (err) {
+      console.error(`[names] tx ${hash} skipped:`, err.message);
     }
   }
   return out;
@@ -58,8 +78,9 @@ export async function fetchReceipts(rpc, block, label = '') {
 export async function writeBlock(db, view, block, receiptsByHash) {
   const transfers = view ? await blockTransfers(db, view, block, receiptsByHash) : [];
   const nfts = blockNftEvents(block, receiptsByHash);
+  const names = blockNameEvents(block, receiptsByHash);
   recordBlock(db, block);
-  insertBlockTxs(db, block, receiptsByHash, transfers, nfts);
+  insertBlockTxs(db, block, receiptsByHash, transfers, nfts, names);
 }
 
 // Idempotent. INSERT OR REPLACE keys on tx hash, so re-running over already

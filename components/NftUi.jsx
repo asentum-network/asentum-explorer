@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { ImageOff, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { safeImageUrl } from '@/lib/nft.mjs';
 import { shortHash, relativeTime, formatAddress, addressPath, systemName } from '@/lib/format';
+import { NameLabel } from '@/components/NameTag';
 
 export function nftPath(collection, tokenId) {
   const c = formatAddress(collection);
@@ -99,7 +100,7 @@ function AddrCell({ addr }) {
   const name = systemName(addr);
   return (
     <Link href={addressPath(addr)} title={formatAddress(addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-      {name || shortHash(formatAddress(addr), 10, 6)}
+      {name || <NameLabel addr={addr}>{shortHash(formatAddress(addr), 10, 6)}</NameLabel>}
     </Link>
   );
 }

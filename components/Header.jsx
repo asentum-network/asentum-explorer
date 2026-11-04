@@ -59,6 +59,7 @@ const NAV_ITEMS = [
   { label: 'Blocks', href: '/blocks' },
   { label: 'Validators', href: '/validators' },
   { label: 'Governance', href: '/governance' },
+  { label: 'Names', href: '/names' },
   { label: 'Faucet', href: '/faucet' },
 ];
 

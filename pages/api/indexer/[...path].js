@@ -23,6 +23,9 @@ const ALLOWED = [
   /^nft\/collections$/,
   /^nft\/collection\/[A-Za-z0-9]{1,64}(\/transfers)?$/,
   /^nft\/token\/[A-Za-z0-9]{1,64}\/[0-9]{1,78}$/,
+  /^names\/(status|primary|recent)$/,
+  /^names\/name\/@?[A-Za-z0-9-]{1,30}$/,
+  /^names\/address\/[A-Za-z0-9]{1,64}$/,
 ];
 
 export default async function handler(req, res) {
