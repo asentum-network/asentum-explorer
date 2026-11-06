@@ -212,7 +212,7 @@ export default function NamesPage() {
       const now = await registryView('isAvailable', [local.name]);
       if (!now?.available) throw new Error(now?.reason === 'taken' ? `@${local.name} was just taken.` : now?.reason === 'reserved' ? `@${local.name} is reserved.` : `@${local.name} cannot be registered: ${now?.reason || 'unknown reason'}.`);
       const fee = /^\d+$/.test(String(now.fee)) ? BigInt(now.fee) : nameFeeWei(local.name);
-      const { txHash } = await sendGovTx({ client, from: address, method: 'register', args: [local.name], value: fee, to: NAME_REGISTRY_ASE1 });
+      const { txHash } = await sendGovTx({ client, from: address, method: 'register', args: [local.name], value: fee, to: NAME_REGISTRY_ASE1, gasLimit: 300000 });
       setTxMsg({ ok: true, text: `@${local.name} is yours.`, txHash });
       forgetPrimaryName(address);
       setRefresh((x) => x + 1);
