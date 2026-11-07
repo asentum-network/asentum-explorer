@@ -26,6 +26,7 @@ const ALLOWED = [
   /^names\/(status|primary|recent)$/,
   /^names\/name\/@?[A-Za-z0-9-]{1,30}$/,
   /^names\/address\/[A-Za-z0-9]{1,64}$/,
+  /^token\/[A-Za-z0-9]{1,64}\/holders$/,
 ];
 
 export default async function handler(req, res) {

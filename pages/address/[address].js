@@ -12,6 +12,7 @@ import StatCard from '@/components/StatCard';
 import TokenHoldings from '@/components/TokenHoldings';
 import AddressTransfers from '@/components/AddressTransfers';
 import AddressNfts from '@/components/AddressNfts';
+import AddressHolders from '@/components/AddressHolders';
 import AddressNames from '@/components/AddressNames';
 import { NameBadge, NameLabel } from '@/components/NameTag';
 import { getBalance, getCode, getTxCount } from '@/lib/rpc';
@@ -52,6 +53,9 @@ export default function AddressDetail() {
   const [info, setInfo] = useState(null);
   // ARC-721 collection info when this contract is one (indexer).
   const [nftCollection, setNftCollection] = useState(null);
+  // ARC-20 token info when this contract is one (indexer), for the Holders tab.
+  const [tokenInfo, setTokenInfo] = useState(null);
+  const [tokenChecked, setTokenChecked] = useState(false);
   const [showSource, setShowSource] = useState(false);
 
   // Indexer stores 0x hex; route param is ase1. Normalize for its queries.
@@ -107,10 +111,10 @@ export default function AddressDetail() {
     return () => { cancelled = true; };
   }, [hexAddr]);
 
-  // ?tab=nfts (or transfers) opens that tab, so NFT links can land on it.
+  // ?tab=nfts (or transfers, holders) opens that tab, so NFT links can land on it.
   useEffect(() => {
     const q = router.query.tab;
-    if (q === 'nfts' || q === 'transfers' || q === 'txs') setTab(q);
+    if (q === 'nfts' || q === 'transfers' || q === 'txs' || q === 'holders') setTab(q);
   }, [router.query.tab]);
 
   // Is this contract an indexed ARC-721 collection? Only asked for contracts.
@@ -124,6 +128,27 @@ export default function AddressDetail() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, [hexAddr, codeIsContract]);
+
+  // 2026-11-07: is this contract an indexed ARC-20 token? The holders
+  // endpoint answers 404 for anything else, so one small page of it is the
+  // check and also carries the symbol and decimals.
+  useEffect(() => {
+    setTokenInfo(null);
+    setTokenChecked(false);
+    if (!hexAddr || code == null) return;
+    if (!codeIsContract) { setTokenChecked(true); return; }
+    let cancelled = false;
+    fetch(`/api/indexer/token/${hexAddr}/holders?size=1`)
+      .then(async (r) => { if (!r.ok) return; const j = await r.json(); if (!cancelled) setTokenInfo(j.token || null); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setTokenChecked(true); });
+    return () => { cancelled = true; };
+  }, [hexAddr, code, codeIsContract]);
+
+  // A ?tab=holders link to something that is not a token shows its transactions.
+  useEffect(() => {
+    if (tab === 'holders' && tokenChecked && !tokenInfo) setTab('txs');
+  }, [tab, tokenChecked, tokenInfo]);
 
   // Load indexer-aggregated counts once per address.
   useEffect(() => {
@@ -289,6 +314,7 @@ export default function AddressDetail() {
                   { key: 'txs', label: 'Transactions' },
                   { key: 'transfers', label: 'Transfers' },
                   { key: 'nfts', label: 'NFTs' },
+                  ...(tokenInfo ? [{ key: 'holders', label: 'Holders' }] : []),
                 ].map((t) => (
                   <button
                     key={t.key}
@@ -299,7 +325,7 @@ export default function AddressDetail() {
                   </button>
                 ))}
                 <span className="font-dm-mono text-[10px] text-[#5A5A5A] self-center ml-2 hidden md:inline">
-                  {tab === 'transfers' ? 'ASE and tokens moved inside transactions, like swap payouts' : tab === 'nfts' ? 'ARC-721 NFTs this address holds, and its NFT transfers' : 'Transactions this address sent or received'}
+                  {tab === 'transfers' ? 'ASE and tokens moved inside transactions, like swap payouts' : tab === 'nfts' ? 'ARC-721 NFTs this address holds, and its NFT transfers' : tab === 'holders' ? `Addresses holding ${tokenInfo?.symbol || 'this token'}, by balance` : 'Transactions this address sent or received'}
                 </span>
               </div>
 
@@ -312,6 +338,12 @@ export default function AddressDetail() {
               {tab === 'nfts' && (
                 <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
                   <AddressNfts hexAddr={hexAddr} />
+                </div>
+              )}
+
+              {tab === 'holders' && tokenInfo && (
+                <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
+                  <AddressHolders hexAddr={hexAddr} />
                 </div>
               )}
 

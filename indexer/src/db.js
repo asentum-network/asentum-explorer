@@ -5,6 +5,7 @@
 import Database from 'better-sqlite3';
 import { ase1ToHex, addrForms } from './addr-util.mjs';
 import { migrateNames, applyNameEvents, rollbackNameBlock } from './names-db.js';
+import { migrateTokenHolders, markTransfersDirty } from './token-holders-db.js';
 
 // Addresses are stored as lowercase 0x hex. The node returns a tx sender in
 // ase1 form and the recipient in 0x form, and both were stored as given, so an
@@ -137,6 +138,7 @@ function migrate(db) {
   `);
   migrateNft(db);
   migrateNames(db);
+  migrateTokenHolders(db);
 }
 
 // ARC-721 NFTs (2026-10-25). Collections, tokens and their transfers, read
@@ -365,8 +367,12 @@ export function rollbackBlock(db, number) {
   const txs = db.prepare('SELECT hash, from_addr, to_addr, contract_created FROM txs WHERE block_number = ?').all(number);
   const delAddr = db.prepare('DELETE FROM address_txs WHERE address = ? AND tx_hash = ?');
   const delTransfers = db.prepare('DELETE FROM transfers WHERE tx_hash = ?');
+  const txTokenTransfers = db.prepare("SELECT kind, token, from_addr, to_addr FROM transfers WHERE tx_hash = ? AND kind = 'token'");
   const trx = db.transaction(() => {
     for (const t of txs) {
+      // 2026-11-07: the parties of a dropped token transfer get their
+      // balance read again (token-holders-db.js).
+      markTransfersDirty(db, number, txTokenTransfers.all(t.hash));
       const addrs = new Set();
       for (const a of [t.from_addr, t.to_addr, t.contract_created]) {
         if (!a) continue;
@@ -497,6 +503,10 @@ export function insertBlockTxs(db, block, receipts, transfers = [], nfts = [], n
     for (const t of transfers) {
       insertTransfer.run(t.txHash, t.logIndex, blockNum, timestamp, t.kind, t.token, t.from, t.to, t.value);
     }
+    // 2026-11-07: both parties of every token transfer go on the holders
+    // queue in the same transaction, so a crash can never index a transfer
+    // and forget to re-read its balances.
+    markTransfersDirty(db, blockNum, transfers);
     applyNftEvents(db, blockNum, timestamp, nfts);
     applyNameEvents(db, blockNum, timestamp, names);
   });
@@ -512,8 +522,12 @@ export function replaceTxTransfers(db, txHash, blockNum, timestamp, transfers) {
       (tx_hash, log_index, block_number, timestamp, kind, token, from_addr, to_addr, value)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
+  // 2026-11-07: queue the parties of the rows being replaced and of the new
+  // ones for a balance re-read (token-holders-db.js).
+  markTransfersDirty(db, blockNum, db.prepare("SELECT kind, token, from_addr, to_addr FROM transfers WHERE tx_hash = ? AND kind = 'token'").all(txHash));
   del.run(txHash);
   for (const t of transfers) ins.run(txHash, t.logIndex, blockNum, timestamp, t.kind, t.token, t.from, t.to, t.value);
+  markTransfersDirty(db, blockNum, transfers);
 }
 
 export function getToken(db, address) {

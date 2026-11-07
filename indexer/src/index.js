@@ -11,6 +11,7 @@ import { startApi } from './api.js';
 import { makeView } from './transfers.js';
 import { startNftWorker } from './nft-worker.js';
 import { startNamesWorker } from './names-worker.js';
+import { startTokenHoldersWorker } from './token-holders-worker.js';
 
 const RPC_URL = process.env.RPC_URL || 'https://testnet.asentum.com';
 const DB_PATH = process.env.DB_PATH || './data/index.db';
@@ -58,6 +59,11 @@ if (process.env.NFTS !== '0' && process.env.NFT_WORKER !== '0') startNftWorker({
 // Native @usernames: node status probe and checks of indirect registry
 // events (src/names-worker.js). NAMES=0 turns names off.
 if (process.env.NAMES !== '0') startNamesWorker({ db, view, viewUrl: VIEW_RPC_URL });
+
+// ARC-20 holders: balanceOf for every queued (token, holder), rate capped
+// (src/token-holders-worker.js). TOKEN_HOLDERS=0 turns the worker off; the
+// indexing loop still queues the pairs.
+if (process.env.TOKEN_HOLDERS !== '0') startTokenHoldersWorker({ db, view });
 
 runIndexer({
   db,

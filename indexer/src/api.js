@@ -14,9 +14,10 @@ import {
 import { makeRpc } from './rpc.js';
 import { primaryNames, nameInfo, nameHistory, namesOfAddress, addressNameHistory, recentNames, namesTotals } from './names-db.js';
 import { namesStatus } from './names-worker.js';
+import { tokenHolders } from './token-holders-db.js';
 import { normalizeName } from '../../lib/names.mjs';
 import { URL } from 'node:url';
-import { txsForAddress, statsForAddress, decodeMethod, setTxMethod, indexHealth, recentTxs, globalStats, proposerStats, listContracts, normAddr, transfersForAddress, tokensForAddress, transfersForTx, getMeta } from './db.js';
+import { txsForAddress, statsForAddress, decodeMethod, setTxMethod, indexHealth, recentTxs, globalStats, proposerStats, listContracts, normAddr, transfersForAddress, tokensForAddress, transfersForTx, getMeta, getToken } from './db.js';
 
 // An address in the path, 0x hex or ase1. Normalised to lowercase hex.
 const ADDR_PATH = '(0x[0-9a-fA-F]{40}|ase1[02-9ac-hj-np-z]{38})';
@@ -132,6 +133,25 @@ export function startApi({ db, rpc, view = null, port, host }) {
         holdingsCache.set(addr, { at: Date.now(), body });
         if (holdingsCache.size > 5000) holdingsCache.delete(holdingsCache.keys().next().value);
         return json(res, 200, body);
+      }
+
+      // /token/:addr/holders?page=&size= (2026-11-07). ARC-20 holders by
+      // balance, read from the token contract by token-holders-worker.js.
+      // pct is the share of the balances known so far; pending is how many
+      // holders of this token are still waiting for a balanceOf, so the page
+      // can say the list is still being counted.
+      const thMatch = path.match(new RegExp(`^/token/${ADDR_PATH}/holders$`));
+      if (thMatch) {
+        const addr = pathAddr(thMatch[1]);
+        if (!addr) return json(res, 400, { error: 'bad address' });
+        const tk = getToken(db, addr);
+        if (!tk || tk.is_token !== 1) return json(res, 404, { error: 'not an indexed ARC-20 token' });
+        const { page, size } = pageParams(u, 25);
+        const r = tokenHolders(db, addr, { page, size });
+        return json(res, 200, {
+          token: { address: hexToAse1(addr), symbol: tk.symbol, name: tk.name, decimals: tk.decimals ?? 18 },
+          ...r,
+        });
       }
 
       // /tx/:hash/transfers — the indexed transfers of one tx (and its NFT
