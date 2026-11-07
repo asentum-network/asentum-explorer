@@ -22,6 +22,25 @@
 //                        only clears a pair nobody touched while it was
 //                        asking the node.
 //
+// Only tokens with at least TOKEN_HOLDERS_MIN (default 10) distinct
+// recipients are counted (2026-11-07): AsePad made thousands of tokens that
+// nobody but their creator ever held, and asking balanceOf for those would
+// cost hours of a busy node for pages nobody opens.
+//
+//   token_holders_seen      every (token, party) the transfers name, recv = 1
+//                           once the party received the token. WITHOUT ROWID
+//                           so it is clustered by token. Written by the live
+//                           path and the seed; the list the queue is filled
+//                           from when a token becomes eligible.
+//   token_holders_recipients  distinct recipients per token, kept up to date
+//                           as seen rows are added (a GROUP BY over the 4.4M
+//                           transfers took 11 s for one 25k-transfer token on
+//                           the live file, so it is never run whole).
+//   token_holders_eligible  tokens at or above the minimum. Only these get
+//                           queue rows and answer on /token/:addr/holders.
+//                           refreshEligible() promotes (and queues the seen
+//                           pairs of) new ones; the worker calls it hourly.
+//
 // New tables only, so the migration is instant on the 25 GB index.
 //
 // milkie · 2026
@@ -56,7 +75,31 @@ export function migrateTokenHolders(db) {
       bumps INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (token, holder)
     );
+
+    CREATE TABLE IF NOT EXISTS token_holders_seen (
+      token TEXT NOT NULL,
+      holder TEXT NOT NULL,
+      recv INTEGER NOT NULL DEFAULT 0,
+      block INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (token, holder)
+    ) WITHOUT ROWID;
+
+    CREATE TABLE IF NOT EXISTS token_holders_recipients (
+      token TEXT PRIMARY KEY,
+      recipients INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS token_holders_eligible (
+      token TEXT PRIMARY KEY,
+      recipients INTEGER NOT NULL,
+      computed_at INTEGER NOT NULL
+    );
   `);
+}
+
+export function minHolders() {
+  const n = parseInt(process.env.TOKEN_HOLDERS_MIN || '10', 10);
+  return Number.isFinite(n) && n >= 1 ? n : 10;
 }
 
 // A balance as a sortable string, or null when it is not a uint256 decimal.
@@ -103,14 +146,36 @@ function stmts(db) {
         balance = excluded.balance, bal_sort = excluded.bal_sort, checked_block = excluded.checked_block
     `),
     delHolder: db.prepare('DELETE FROM token_holders WHERE token = ? AND holder = ?'),
+    seenNew: db.prepare('INSERT OR IGNORE INTO token_holders_seen (token, holder, recv, block) VALUES (?, ?, ?, ?)'),
+    seenRecv: db.prepare('UPDATE token_holders_seen SET recv = 1, block = MAX(block, ?) WHERE token = ? AND holder = ? AND recv = 0'),
+    seenBlock: db.prepare('UPDATE token_holders_seen SET block = ? WHERE token = ? AND holder = ? AND block < ?'),
+    countRecipient: db.prepare(`
+      INSERT INTO token_holders_recipients (token, recipients) VALUES (?, 1)
+      ON CONFLICT(token) DO UPDATE SET recipients = recipients + 1
+    `),
+    isEligible: db.prepare('SELECT 1 FROM token_holders_eligible WHERE token = ?').pluck(),
   };
   stmtCache.set(db, s);
   return s;
 }
 
-// Queue both parties of the token transfers in `rows` ({kind, token, from,
-// to} as the indexer writes them, or transfers rows). Runs inside the
-// caller's transaction.
+// Record one (token, party) in token_holders_seen and count a new
+// recipient. A handful of primary-key operations, so it is cheap enough for
+// the live path. Returns true when the token is eligible.
+function notePair(s, token, holder, recv, block) {
+  if (s.seenNew.run(token, holder, recv, block).changes > 0) {
+    if (recv) s.countRecipient.run(token);
+  } else if (recv && s.seenRecv.run(block, token, holder).changes > 0) {
+    s.countRecipient.run(token);
+  } else {
+    s.seenBlock.run(block, token, holder, block);
+  }
+}
+
+// Record both parties of the token transfers in `rows` ({kind, token, from,
+// to} as the indexer writes them, or transfers rows), and queue them for a
+// balance read when the token is eligible. Runs inside the caller's
+// transaction.
 export function markTransfersDirty(db, blockNum, rows) {
   if (!rows || rows.length === 0) return;
   const s = stmts(db);
@@ -118,43 +183,96 @@ export function markTransfersDirty(db, blockNum, rows) {
     if (r.kind !== 'token' || !r.token) continue;
     const token = hexOf(r.token);
     if (!token || !ADDR_RE.test(token)) continue;
-    for (const raw of [r.from ?? r.from_addr, r.to ?? r.to_addr]) {
+    const eligible = !!s.isEligible.get(token);
+    const parties = [[r.from ?? r.from_addr, 0], [r.to ?? r.to_addr, 1]];
+    for (const [raw, recv] of parties) {
       const h = hexOf(raw);
       if (!h || h === HOLDER_ZERO || !ADDR_RE.test(h)) continue;
-      s.markDirty.run(token, h, blockNum);
+      notePair(s, token, h, recv, blockNum);
+      if (eligible) s.markDirty.run(token, h, blockNum);
     }
   }
 }
 
-// One seeding step: queue every (token, party) of the stored token
-// transfers with rowid in (lo, hi], for tokens known to be ARC-20. The read
-// runs outside any write transaction and the write is one short
-// transaction, so the live indexer never waits long. INSERT OR IGNORE: a
-// pair the live path queued already keeps its block and bumps.
+// One seeding step: record every (token, party) of the stored token
+// transfers with rowid in (lo, hi], for tokens known to be ARC-20, in
+// token_holders_seen (and the recipient counts). The read runs outside any
+// write transaction and the write is one short transaction, so the live
+// indexer never waits long. Nothing is queued here: refreshEligible() queues
+// the pairs of the tokens that qualify. Safe to repeat (a pair already seen
+// is not counted twice).
 export function seedHoldersBatch(db, lo, hi) {
   const rows = db.prepare(`
     SELECT t.token, t.from_addr, t.to_addr, t.block_number FROM transfers t
     JOIN tokens tk ON tk.address = t.token AND tk.is_token = 1
     WHERE t.rowid > ? AND t.rowid <= ? AND t.kind = 'token' AND t.token IS NOT NULL
   `).all(lo, hi);
-  const pairs = new Map(); // "token holder" -> block
+  const pairs = new Map(); // "token holder" -> { block, recv }
   for (const r of rows) {
-    for (const h of [r.from_addr, r.to_addr]) {
+    for (const [h, recv] of [[r.from_addr, 0], [r.to_addr, 1]]) {
       if (!h || h === HOLDER_ZERO || !ADDR_RE.test(h)) continue;
       const k = `${r.token} ${h}`;
-      const b = pairs.get(k);
-      if (b == null || r.block_number > b) pairs.set(k, r.block_number);
+      const p = pairs.get(k);
+      if (!p) pairs.set(k, { block: r.block_number, recv });
+      else { p.block = Math.max(p.block, r.block_number); p.recv = p.recv || recv; }
     }
   }
   const s = stmts(db);
-  let queued = 0;
   db.transaction(() => {
-    for (const [k, b] of pairs) {
+    for (const [k, p] of pairs) {
       const [token, holder] = k.split(' ');
-      queued += s.seedDirty.run(token, holder, b).changes;
+      notePair(s, token, holder, p.recv, p.block);
     }
   })();
-  return { scanned: rows.length, pairs: pairs.size, queued };
+  return { scanned: rows.length, pairs: pairs.size };
+}
+
+// Bring token_holders_eligible in line with the recipient counts: promote
+// ARC-20 tokens that reached `min` (queueing every seen pair of each, one
+// short transaction per token), and demote tokens below it (after
+// TOKEN_HOLDERS_MIN was raised), dropping their queue. Smallest first: the
+// worker drains in queue order, so the ~1,900 tokens with under 5,000
+// recipients are complete within hours and the few giant airdrops come last. Reads only the small
+// per-token tables, so it is cheap to run hourly.
+export function refreshEligible(db, min = minHolders()) {
+  const now = Date.now();
+  const fresh = db.prepare(`
+    SELECT r.token, r.recipients FROM token_holders_recipients r
+    JOIN tokens tk ON tk.address = r.token AND tk.is_token = 1
+    LEFT JOIN token_holders_eligible e ON e.token = r.token
+    WHERE r.recipients >= ? AND e.token IS NULL
+    ORDER BY r.recipients
+  `).all(min);
+  const s = stmts(db);
+  const addElig = db.prepare('INSERT OR REPLACE INTO token_holders_eligible (token, recipients, computed_at) VALUES (?, ?, ?)');
+  const pairsOf = db.prepare('SELECT holder, block FROM token_holders_seen WHERE token = ?');
+  let queued = 0;
+  for (const t of fresh) {
+    db.transaction(() => {
+      addElig.run(t.token, t.recipients, now);
+      for (const p of pairsOf.all(t.token)) queued += s.seedDirty.run(t.token, p.holder, p.block).changes;
+    })();
+  }
+  const gone = db.prepare(`
+    SELECT e.token FROM token_holders_eligible e
+    LEFT JOIN token_holders_recipients r ON r.token = e.token
+    LEFT JOIN tokens tk ON tk.address = e.token
+    WHERE COALESCE(r.recipients, 0) < ? OR COALESCE(tk.is_token, 1) = 0
+  `).pluck().all(min);
+  for (const token of gone) {
+    db.transaction(() => {
+      db.prepare('DELETE FROM token_holders_eligible WHERE token = ?').run(token);
+      s.dropDirtyToken.run(token);
+    })();
+  }
+  db.prepare(`
+    UPDATE token_holders_eligible SET recipients = COALESCE((SELECT recipients FROM token_holders_recipients r WHERE r.token = token_holders_eligible.token), recipients), computed_at = ?
+  `).run(now);
+  return { promoted: fresh.length, demoted: gone.length, queued };
+}
+
+export function isEligibleToken(db, token) {
+  return !!stmts(db).isEligible.get(token);
 }
 
 // Pairs the worker may ask about now: rowid order (oldest first), only those
@@ -162,8 +280,9 @@ export function seedHoldersBatch(db, lo, hi) {
 // token's metadata is still being fetched.
 export function dueHolders(db, afterRowid, maxBlock, limit) {
   return db.prepare(`
-    SELECT d.rowid AS rid, d.token, d.holder, d.block, d.bumps, tk.is_token
+    SELECT d.rowid AS rid, d.token, d.holder, d.block, d.bumps, tk.is_token, (e.token IS NOT NULL) AS eligible
     FROM token_holders_dirty d LEFT JOIN tokens tk ON tk.address = d.token
+    LEFT JOIN token_holders_eligible e ON e.token = d.token
     WHERE d.rowid > ? AND d.block <= ?
     ORDER BY d.rowid LIMIT ?
   `).all(afterRowid, maxBlock, limit);
@@ -181,7 +300,7 @@ export function settleHolder(db, d, balance, checkedBlock) {
   })();
 }
 
-// A queued token that turned out not to be ARC-20.
+// A queued token that turned out not to be ARC-20 (or is not eligible).
 export function dropDirtyToken(db, token) {
   return stmts(db).dropDirtyToken.run(token).changes;
 }

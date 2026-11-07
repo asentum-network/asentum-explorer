@@ -15,16 +15,22 @@
 // transfer. checked_block is the indexed head at the time of the call (the
 // node's /view does not say which block it read).
 //
+// Only tokens in token_holders_eligible are asked about (at least
+// TOKEN_HOLDERS_MIN recipients, see token-holders-db.js). Every
+// TOKEN_HOLDERS_ELIGIBLE_REFRESH_MS (default an hour) the worker promotes
+// tokens that reached the minimum since and queues their pairs.
+//
 // milkie · 2026
 
 import { getMeta } from './db.js';
-import { dueHolders, settleHolder, dropDirtyToken } from './token-holders-db.js';
+import { dueHolders, settleHolder, dropDirtyToken, refreshEligible, minHolders } from './token-holders-db.js';
 
 const RPS = Math.max(0.1, Number(process.env.TOKEN_HOLDERS_RPS || '4') || 4);
 const LAG_BLOCKS = parseInt(process.env.TOKEN_HOLDERS_LAG_BLOCKS || '5', 10);
 const IDLE_MS = parseInt(process.env.TOKEN_HOLDERS_IDLE_MS || '10000', 10);
 const BATCH = 50;
 const MAX_BACKOFF_MS = 60_000;
+const REFRESH_MS = parseInt(process.env.TOKEN_HOLDERS_ELIGIBLE_REFRESH_MS || '3600000', 10);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -67,10 +73,18 @@ export function startTokenHoldersWorker({ db, view }) {
     return true;
   }
 
+  let refreshedAt = 0;
+  function refresh() {
+    refreshedAt = Date.now();
+    const r = refreshEligible(db, minHolders());
+    if (r.promoted || r.demoted) console.log(`[holders] eligible tokens: +${r.promoted} -${r.demoted}, ${r.queued} pairs queued`);
+  }
+
   (async () => {
-    console.log(`[holders] worker started (${RPS} balanceOf/s, ${LAG_BLOCKS} blocks behind the index)`);
+    console.log(`[holders] worker started (${RPS} balanceOf/s, ${LAG_BLOCKS} blocks behind the index, tokens with ${minHolders()}+ recipients)`);
     while (!stopped) {
       try {
+        if (Date.now() - refreshedAt >= REFRESH_MS) refresh();
         const head = parseInt(getMeta(db, 'last_indexed_block') || '0', 10);
         const due = dueHolders(db, cursor, head - LAG_BLOCKS, BATCH);
         if (due.length === 0) {
@@ -80,9 +94,9 @@ export function startTokenHoldersWorker({ db, view }) {
         }
         for (const d of due) {
           if (stopped) break;
-          if (d.is_token === 0) {
+          if (d.is_token === 0 || !d.eligible) {
             const n = dropDirtyToken(db, d.token);
-            if (n > 0) console.log(`[holders] ${d.token} is not an ARC-20 token; dropped ${n} queued holders`);
+            if (n > 0) console.log(`[holders] ${d.token} is ${d.is_token === 0 ? 'not an ARC-20 token' : 'not eligible'}; dropped ${n} queued holders`);
             cursor = d.rid;
             continue;
           }

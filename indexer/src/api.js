@@ -14,7 +14,7 @@ import {
 import { makeRpc } from './rpc.js';
 import { primaryNames, nameInfo, nameHistory, namesOfAddress, addressNameHistory, recentNames, namesTotals } from './names-db.js';
 import { namesStatus } from './names-worker.js';
-import { tokenHolders } from './token-holders-db.js';
+import { tokenHolders, isEligibleToken, minHolders } from './token-holders-db.js';
 import { normalizeName } from '../../lib/names.mjs';
 import { URL } from 'node:url';
 import { txsForAddress, statsForAddress, decodeMethod, setTxMethod, indexHealth, recentTxs, globalStats, proposerStats, listContracts, normAddr, transfersForAddress, tokensForAddress, transfersForTx, getMeta, getToken } from './db.js';
@@ -145,12 +145,15 @@ export function startApi({ db, rpc, view = null, port, host }) {
         const addr = pathAddr(thMatch[1]);
         if (!addr) return json(res, 400, { error: 'bad address' });
         const tk = getToken(db, addr);
-        if (!tk || tk.is_token !== 1) return json(res, 404, { error: 'not an indexed ARC-20 token' });
+        // Tokens below the recipient minimum (AsePad spam) answer like a
+        // non-token, so the explorer shows no Holders tab for them.
+        if (!tk || tk.is_token !== 1 || !isEligibleToken(db, addr)) return json(res, 404, { error: 'not an indexed ARC-20 token' });
         const { page, size } = pageParams(u, 25);
         const r = tokenHolders(db, addr, { page, size });
         return json(res, 200, {
           token: { address: hexToAse1(addr), symbol: tk.symbol, name: tk.name, decimals: tk.decimals ?? 18 },
           ...r,
+          min_holders: minHolders(),
         });
       }
 
