@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import { shortHash, relativeTime, formatAddress, addressPath, systemName, scrubAddresses } from '@/lib/format';
 import { formatUnits } from '@/lib/transfers.mjs';
 import { NameLabel } from '@/components/NameTag';
+import { TokenLogo, TokenCheck } from '@/components/TokenMark';
 
 const PAGE_SIZE = 25;
 const KINDS = [
@@ -162,9 +163,13 @@ export default function AddressTransfers({ hexAddr }) {
                       {t.kind === 'native' ? (
                         <span className="text-[#26CC6B]">ASE</span>
                       ) : t.token ? (
-                        <Link href={addressPath(t.token)} title={t.token_name || formatAddress(t.token)} className="text-[#A6A6FF] hover:text-white underline">
-                          {t.symbol || shortHash(formatAddress(t.token), 8, 4)}
-                        </Link>
+                        <span className="inline-flex items-center gap-1 align-middle">
+                          <TokenLogo addr={t.token} size={14} />
+                          <Link href={addressPath(t.token)} title={t.token_name || formatAddress(t.token)} className="text-[#A6A6FF] hover:text-white underline">
+                            {t.symbol || shortHash(formatAddress(t.token), 8, 4)}
+                          </Link>
+                          <TokenCheck addr={t.token} size={12} />
+                        </span>
                       ) : (
                         <span className="text-[#7D7D7D]" title="The token could not be worked out from this transaction's events">unknown token</span>
                       )}

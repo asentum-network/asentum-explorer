@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import { shortHash, formatAddress, addressPath, systemName, scrubAddresses } from '@/lib/format';
 import { formatUnits } from '@/lib/transfers.mjs';
 import { NameLabel } from '@/components/NameTag';
+import { TokenLogo, TokenCheck } from '@/components/TokenMark';
 
 const PAGE_SIZE = 25;
 
@@ -69,8 +70,11 @@ export default function AddressHolders({ hexAddr }) {
   return (
     <div>
       <div className="px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-3">
-        <h2 className="font-plus font-bold text-white text-[14px]">
-          Holders {total > 0 && <span className="text-[#7D7D7D] font-normal text-[12px] ml-1">({total.toLocaleString()})</span>}
+        <h2 className="font-plus font-bold text-white text-[14px] flex items-center gap-1.5">
+          <TokenLogo addr={hexAddr} size={16} />
+          Holders
+          <TokenCheck addr={hexAddr} size={13} />
+          {total > 0 && <span className="text-[#7D7D7D] font-normal text-[12px] ml-1">({total.toLocaleString()})</span>}
         </h2>
         {totalPages > 1 && (
           <div className="flex items-center gap-2">

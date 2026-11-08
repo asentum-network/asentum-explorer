@@ -15,6 +15,7 @@ import AddressNfts from '@/components/AddressNfts';
 import AddressHolders from '@/components/AddressHolders';
 import AddressNames from '@/components/AddressNames';
 import { NameBadge, NameLabel } from '@/components/NameTag';
+import TokenProfilePanel from '@/components/TokenProfilePanel';
 import { getBalance, getCode, getTxCount } from '@/lib/rpc';
 import { formatAse, shortHash, relativeTime, formatAddress, toHexAddress, toAse1, addressPath, systemName, scrubAddresses, hexToUtf8Str } from '@/lib/format';
 import { ChevronLeft, ChevronRight, AlertTriangle, Clock3, KeyRound, FileCode2, Images } from 'lucide-react';
@@ -258,6 +259,8 @@ export default function AddressDetail() {
               </span>
             </Link>
           )}
+
+          {isContract && <TokenProfilePanel addr={hexAddr} isToken={!!tokenInfo} />}
 
           {loading && <p className="font-dm-mono text-[12px] text-[#5A5A5A]">Loading…</p>}
           {error && <p className="font-dm-mono text-[12px] text-[#F87171] mb-4">{scrubAddresses(error)}</p>}

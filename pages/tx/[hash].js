@@ -14,6 +14,7 @@ import { CheckCircle2, XCircle, Clock, ArrowRight } from 'lucide-react';
 import { eventName, formatUnits } from '@/lib/transfers.mjs';
 import { NftTransferLine } from '@/components/NftUi';
 import { NameBadge, NameLabel } from '@/components/NameTag';
+import { TokenLogo, TokenCheck } from '@/components/TokenMark';
 
 function Field({ label, children }) {
   return (
@@ -158,9 +159,13 @@ function TransfersPanel({ hash, receipt }) {
                 {t.kind === 'native' ? (
                   <span className="text-[#26CC6B]">ASE</span>
                 ) : t.token ? (
-                  <Link href={addressPath(t.token)} className="text-[#A6A6FF] hover:text-white underline" title={t.name || formatAddress(t.token)}>
-                    {t.symbol || shortHash(formatAddress(t.token), 8, 4)}
-                  </Link>
+                  <span className="inline-flex items-center gap-1 align-middle">
+                    <TokenLogo addr={t.token} size={14} />
+                    <Link href={addressPath(t.token)} className="text-[#A6A6FF] hover:text-white underline" title={t.name || formatAddress(t.token)}>
+                      {t.symbol || shortHash(formatAddress(t.token), 8, 4)}
+                    </Link>
+                    <TokenCheck addr={t.token} size={12} />
+                  </span>
                 ) : (
                   <span className="text-[#7D7D7D]" title="The token could not be worked out from this transaction's events">unknown token</span>
                 )}

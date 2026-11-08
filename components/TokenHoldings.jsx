@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Coins } from 'lucide-react';
 import { shortHash, formatAddress, addressPath } from '@/lib/format';
 import { formatUnits } from '@/lib/transfers.mjs';
+import { TokenLogo, TokenCheck } from '@/components/TokenMark';
 
 export default function TokenHoldings({ hexAddr }) {
   const [data, setData] = useState(null);
@@ -61,9 +62,15 @@ export default function TokenHoldings({ hexAddr }) {
               title={formatAddress(t.address)}
               className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#1A1A1A] hover:bg-[#0F0F0F]"
             >
-              <span className="min-w-0">
-                <span className="block font-dm-mono text-[12px] text-[#A6A6FF] truncate">{t.symbol || shortHash(formatAddress(t.address), 8, 4)}</span>
-                {t.name && <span className="block font-dm-mono text-[10px] text-[#5A5A5A] truncate">{t.name}</span>}
+              <span className="min-w-0 flex items-center gap-2">
+                <TokenLogo addr={t.address} size={20} />
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1 font-dm-mono text-[12px] text-[#A6A6FF] min-w-0">
+                    <span className="truncate">{t.symbol || shortHash(formatAddress(t.address), 8, 4)}</span>
+                    <TokenCheck addr={t.address} size={12} />
+                  </span>
+                  {t.name && <span className="block font-dm-mono text-[10px] text-[#5A5A5A] truncate">{t.name}</span>}
+                </span>
               </span>
               <span className="font-dm-mono text-[12px] text-white tabular-nums whitespace-nowrap">
                 {formatUnits(t.balance, t.decimals ?? 18)}
