@@ -139,6 +139,52 @@ function migrate(db) {
   migrateNft(db);
   migrateNames(db);
   migrateTokenHolders(db);
+  migrateReceiptsPending(db);
+}
+
+// Blocks indexed with receipts missing (2026-11-09). A receipt batch that
+// failed (502/504 from the node, a timeout) used to be logged and dropped:
+// the block was stored with status NULL on every tx, its transfers, NFT and
+// name events were never read, and last_indexed_block moved on, so nothing
+// ever looked at it again (~86k txs since block 1,150,000). Now the block is
+// still written (indexing never stalls on a receipt), and its number goes on
+// this queue in the same transaction. src/receipts-retry.js re-reads the
+// missing receipts and writes them the way the live path does; the row is
+// deleted once no tx of the block has status NULL. New table, instant.
+//
+//   missing   txs of the block still without a receipt
+//   attempts  retries so far; next_at NULL = gave up (see receipts-retry.js)
+function migrateReceiptsPending(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS receipts_pending (
+      block_number INTEGER PRIMARY KEY,
+      missing INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      next_at INTEGER,
+      last_error TEXT,
+      added_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_receipts_pending_due ON receipts_pending(next_at) WHERE next_at IS NOT NULL;
+  `);
+}
+
+// Queue (missing > 0) or clear (missing = 0) one block. Runs inside the
+// caller's transaction. A block already queued keeps its attempts.
+export function setReceiptsPending(db, blockNum, missing, firstRetryAt = Date.now() + 60_000) {
+  if (missing > 0) {
+    db.prepare(`
+      INSERT INTO receipts_pending (block_number, missing, attempts, next_at, added_at)
+      VALUES (?, ?, 0, ?, ?)
+      ON CONFLICT(block_number) DO UPDATE SET missing = excluded.missing
+    `).run(blockNum, missing, firstRetryAt, Date.now());
+  } else {
+    db.prepare('DELETE FROM receipts_pending WHERE block_number = ?').run(blockNum);
+  }
+}
+
+// Txs of one block still without a receipt (idx_txs_block, one block).
+export function nullStatusTxs(db, blockNum) {
+  return db.prepare('SELECT hash FROM txs WHERE block_number = ? AND status IS NULL').all(blockNum).map((r) => r.hash);
 }
 
 // ARC-721 NFTs (2026-10-25). Collections, tokens and their transfers, read
@@ -383,6 +429,8 @@ export function rollbackBlock(db, number) {
     }
     rollbackNftBlock(db, number);
     rollbackNameBlock(db, number);
+    // The block is indexed again from the chain, with its own receipts.
+    db.prepare('DELETE FROM receipts_pending WHERE block_number = ?').run(number);
     db.prepare('DELETE FROM txs WHERE block_number = ?').run(number);
     db.prepare('DELETE FROM blocks WHERE number = ?').run(number);
   });

@@ -12,6 +12,7 @@ import { makeView } from './transfers.js';
 import { startNftWorker } from './nft-worker.js';
 import { startNamesWorker } from './names-worker.js';
 import { startTokenHoldersWorker } from './token-holders-worker.js';
+import { startReceiptsRetry } from './receipts-retry.js';
 
 const RPC_URL = process.env.RPC_URL || 'https://testnet.asentum.com';
 const DB_PATH = process.env.DB_PATH || './data/index.db';
@@ -64,6 +65,10 @@ if (process.env.NAMES !== '0') startNamesWorker({ db, view, viewUrl: VIEW_RPC_UR
 // (src/token-holders-worker.js). TOKEN_HOLDERS=0 turns the worker off; the
 // indexing loop still queues the pairs.
 if (process.env.TOKEN_HOLDERS !== '0') startTokenHoldersWorker({ db, view });
+
+// Receipts that did not arrive with their block (RPC errors) are retried
+// from receipts_pending (src/receipts-retry.js). RECEIPTS_RETRY=0 turns it off.
+startReceiptsRetry({ db, rpc, view: TRANSFERS ? view : null });
 
 runIndexer({
   db,

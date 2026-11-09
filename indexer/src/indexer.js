@@ -3,7 +3,7 @@
 //
 // milkie · 2026
 
-import { getMeta, setMeta, insertBlockTxs, recordBlock, blockCount, blockHashAt, rollbackBlock } from './db.js';
+import { getMeta, setMeta, insertBlockTxs, recordBlock, blockCount, blockHashAt, rollbackBlock, setReceiptsPending, nullStatusTxs } from './db.js';
 import { blockTransfers } from './transfers.js';
 import { readNftEvents, tokenSortKey } from '../../lib/nft.mjs';
 import { readNameEvents } from '../../lib/names.mjs';
@@ -56,31 +56,117 @@ export function blockNameEvents(block, receiptsByHash) {
 const MAX_REWIND = parseInt(process.env.MAX_REWIND || '2000', 10);
 
 // Receipts for a block's txs, keyed by lowercase tx hash.
-export async function fetchReceipts(rpc, block, label = '') {
-  const txs = block.transactions || [];
+//
+// 2026-11-09: a failed receipt batch (RPC 502/504, a timeout) used to be
+// logged and the block written with no receipts at all, for good: status
+// NULL on every tx and no transfers, NFT or name events (the names index
+// kept a primary name the chain had replaced). Now each chunk of at most 100
+// calls is tried RECEIPT_TRIES times with a short backoff, and a receipt
+// still missing after that is left to the retry queue (receipts_pending,
+// src/receipts-retry.js) instead of being forgotten.
+//
+// hashes: only these txs (default: every tx of the block).
+const RECEIPT_TRIES = Math.max(1, parseInt(process.env.RECEIPT_TRIES || '3', 10));
+const RECEIPT_BACKOFF_MS = parseInt(process.env.RECEIPT_BACKOFF_MS || '1000', 10);
+
+export async function fetchReceipts(rpc, block, label = '', { hashes = null, tries = RECEIPT_TRIES, backoffMs = RECEIPT_BACKOFF_MS } = {}) {
   const out = {};
-  if (txs.length === 0) return out;
-  try {
-    const receipts = await rpc.batch(
-      txs.map((tx) => ({ method: 'eth_getTransactionReceipt', params: [tx.hash] })),
-    );
-    for (let j = 0; j < txs.length; j++) {
-      if (receipts[j]) out[txs[j].hash.toLowerCase()] = receipts[j];
+  let todo = hashes
+    ? hashes.map((h) => String(h).toLowerCase())
+    : (block.transactions || []).filter((t) => t && t.hash).map((t) => String(t.hash).toLowerCase());
+  if (todo.length === 0) return out;
+  const blockHash = block.hash ? String(block.hash).toLowerCase() : null;
+  const total = todo.length;
+  let lastErr = null;
+  for (let attempt = 0; attempt < tries && todo.length > 0; attempt++) {
+    if (attempt > 0) await sleep(backoffMs * 2 ** (attempt - 1));
+    const left = [];
+    // rpc.batch splits into chunks of at most 100 calls; a failed chunk
+    // throws the whole call, so chunk here too and keep what did arrive.
+    for (let i = 0; i < todo.length; i += 100) {
+      const part = todo.slice(i, i + 100);
+      let res;
+      try {
+        res = await rpc.batch(part.map((h) => ({ method: 'eth_getTransactionReceipt', params: [h] })));
+      } catch (err) {
+        lastErr = err.message;
+        left.push(...part);
+        continue;
+      }
+      for (let j = 0; j < part.length; j++) {
+        const r = res[j];
+        // A receipt from another block (a tx re-included after a rewind) is
+        // not this block's: leave it missing.
+        if (r && (!blockHash || !r.blockHash || String(r.blockHash).toLowerCase() === blockHash)) out[part[j]] = r;
+        else left.push(part[j]);
+      }
     }
-  } catch (err) {
-    console.error(`[indexer] receipt batch failed for block ${label || parseInt(block.number, 16)}:`, err.message);
-    // Continue without receipts. Partial index beats stalling on a transient RPC blip.
+    todo = left;
+  }
+  // Why receipts are missing, for callers that care (receipts-retry.js):
+  // an RPC error, or the node answering null. Not enumerable, so the
+  // receipts map stays a plain hash -> receipt map.
+  if (todo.length > 0 && lastErr) Object.defineProperty(out, 'lastError', { value: lastErr, enumerable: false });
+  if (todo.length > 0) {
+    console.error(`[indexer] block ${label || parseInt(block.number, 16)}: ${todo.length}/${total} receipts missing after ${tries} tries${lastErr ? ` (${lastErr})` : ''}; queued for retry`);
   }
   return out;
 }
 
-// Write one full block (txs, receipts, transfers) to the index.
+// Txs of a block (or of a subset) with no receipt in receiptsByHash.
+export function missingReceipts(block, receiptsByHash) {
+  return (block.transactions || [])
+    .filter((t) => t && t.hash && !receiptsByHash[String(t.hash).toLowerCase()])
+    .map((t) => String(t.hash).toLowerCase());
+}
+
+// Write one full block (txs, receipts, transfers) to the index. One
+// transaction: the block, its rows and its place on the receipts retry queue
+// (receipts_pending) commit together, so a block can never be stored with
+// missing receipts and not be queued.
 export async function writeBlock(db, view, block, receiptsByHash) {
   const transfers = view ? await blockTransfers(db, view, block, receiptsByHash) : [];
   const nfts = blockNftEvents(block, receiptsByHash);
   const names = blockNameEvents(block, receiptsByHash);
-  recordBlock(db, block);
-  insertBlockTxs(db, block, receiptsByHash, transfers, nfts, names);
+  const missing = missingReceipts(block, receiptsByHash).length;
+  const blockNum = parseInt(block.number, 16);
+  db.transaction(() => {
+    recordBlock(db, block);
+    insertBlockTxs(db, block, receiptsByHash, transfers, nfts, names);
+    setReceiptsPending(db, blockNum, missing);
+  }).immediate();
+  return missing;
+}
+
+// Write receipts that arrived late for txs of an already indexed block
+// (src/receipts-retry.js, src/backfill-receipts.js). Only the txs that now
+// have a receipt are written, through the same code as the live path
+// (insertBlockTxs + the transfer/NFT/name decoders), so the rows are the
+// same as if the receipt had come the first time. Every write is an upsert
+// keyed like the live path (tx hash, (tx hash, log index), ...), and names
+// and NFT owners are worked out again from their events, so writing the same
+// receipt twice changes nothing.
+//
+// storedHash: the block hash in the index. Checked again inside the write
+// transaction, so a block unwound meanwhile (by the live loop, which runs in
+// the same process, or by repair-blocks.js) is never written back.
+// Returns { written, remaining } or null when the stored block changed.
+export async function writeLateReceipts(db, view, block, receiptsByHash, storedHash) {
+  const blockNum = parseInt(block.number, 16);
+  const sub = {
+    ...block,
+    transactions: (block.transactions || []).filter((t) => t && t.hash && receiptsByHash[String(t.hash).toLowerCase()]),
+  };
+  const transfers = view && sub.transactions.length ? await blockTransfers(db, view, sub, receiptsByHash) : [];
+  const nfts = blockNftEvents(sub, receiptsByHash);
+  const names = blockNameEvents(sub, receiptsByHash);
+  return db.transaction(() => {
+    if (blockHashAt(db, blockNum) !== storedHash) return null;
+    if (sub.transactions.length) insertBlockTxs(db, sub, receiptsByHash, transfers, nfts, names);
+    const remaining = nullStatusTxs(db, blockNum).length;
+    setReceiptsPending(db, blockNum, remaining);
+    return { written: sub.transactions.length, remaining };
+  }).immediate();
 }
 
 // Idempotent. INSERT OR REPLACE keys on tx hash, so re-running over already
