@@ -52,6 +52,7 @@ export default function AddressDetail() {
   const [stats, setStats] = useState(null);
   const [txs, setTxs] = useState(null);
   const [txsTotal, setTxsTotal] = useState(0);
+  const [txsCapped, setTxsCapped] = useState(false);
   const [txsPage, setTxsPage] = useState(1);
   const [txsLoading, setTxsLoading] = useState(false);
   const [txsError, setTxsError] = useState(null);
@@ -186,7 +187,9 @@ export default function AddressDetail() {
         if (!r.ok) throw new Error(data.error || 'indexer error');
         if (cancelled) return;
         setTxs(data.rows || []);
+        if (data.beyondLimit) { setTxs([]); return; }
         setTxsTotal(data.total || 0);
+        setTxsCapped(!!data.totalCapped);
       } catch (err) {
         if (!cancelled) {
           setTxs(null);
@@ -203,7 +206,8 @@ export default function AddressDetail() {
   const addrStr = typeof address === 'string' ? address : '';
   const displayAddr = canonical || '';
   const sysName = systemName(addrStr);
-  const totalPages = Math.max(1, Math.ceil(txsTotal / PAGE_SIZE));
+  // The indexer serves the newest 5,000 transactions of an address page by page.
+  const totalPages = Math.min(Math.max(1, Math.ceil(txsTotal / PAGE_SIZE)), Math.floor(5000 / PAGE_SIZE) + 1);
   const source = info?.source || (isContract && code ? hexToUtf8Str(code) : null);
   const cron = info?.cron || null;
   const usesVault = !!info?.usesVault;
@@ -285,8 +289,8 @@ export default function AddressDetail() {
                 <StatCard label="Type" value={isContract ? 'Contract' : 'EOA'} color={isContract ? '#4949DF' : '#323232'} />
                 <StatCard
                   label="Indexed txs"
-                  value={stats ? (stats.sent + stats.received + stats.contractsCreated) : '-'}
-                  sub={stats ? `${stats.sent} sent · ${stats.received} received` : null}
+                  value={stats ? (stats.capped ? `${Number(stats.total).toLocaleString()}+` : stats.sent + stats.received + stats.contractsCreated) : '-'}
+                  sub={stats ? (stats.capped ? 'busy address, too many to split' : `${stats.sent} sent · ${stats.received} received`) : null}
                 />
               </div>
 
@@ -367,7 +371,7 @@ export default function AddressDetail() {
               <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden">
                 <div className="px-5 py-4 border-b border-[#E8E6E1] flex items-center justify-between flex-wrap gap-3">
                   <h2 className="fig font-bold text-[#323232] text-[14px]">
-                    Transactions {txsTotal > 0 && <span className="text-[#6A6A66] font-normal text-[12px] ml-1">({txsTotal.toLocaleString()})</span>}
+                    Transactions {txsTotal > 0 && <span className="text-[#6A6A66] font-normal text-[12px] ml-1">({txsTotal.toLocaleString()}{txsCapped ? '+' : ''})</span>}
                   </h2>
                   {totalPages > 1 && (
                     <div className="flex items-center gap-2">

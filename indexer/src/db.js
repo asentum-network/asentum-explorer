@@ -633,14 +633,33 @@ export function transfersForAddress(db, address, { page = 1, size = 25, kind = n
 
 // Tokens an address has sent or received, with metadata when known (a
 // token whose metadata is still being fetched has symbol null).
+// Busy addresses (DEX routers, the faucet, spam targets) have hundreds of
+// thousands to millions of rows, and the API runs these queries on the main
+// thread: on 5 Dec 2026 one /tokens took 507 s and one /txs 463 s, freezing
+// indexing and every other request. So nothing here reads an address's whole
+// history any more: lists read only the rows they show, counts stop at
+// COUNT_CAP (the API says "capped"), pages stop at MAX_TX_OFFSET, the
+// sent/received split is only counted up to SPLIT_CAP rows (role is not in
+// the index, so each row is a table read), and the token list comes from the
+// most recent TOKEN_SCAN transfers each way.
+export const COUNT_CAP = 100_000;
+const TOKEN_SCAN = 5_000;
+const MAX_TX_OFFSET = 5_000;
+const SPLIT_CAP = 10_000;
+
+function cappedCount(db, sql, params) {
+  const n = db.prepare(`SELECT COUNT(*) AS n FROM (${sql} LIMIT ${COUNT_CAP + 1})`).get(...params).n;
+  return n > COUNT_CAP ? { n: COUNT_CAP, capped: true } : { n, capped: false };
+}
+
 export function tokensForAddress(db, address, limit = 100) {
   const [a1, a2] = addrForms(address);
   const hex = a1.startsWith('0x') ? a1 : a2;
   return db.prepare(`
     SELECT x.token AS address, tk.symbol, tk.name, tk.decimals FROM (
-      SELECT DISTINCT token FROM transfers WHERE from_addr = ? AND token IS NOT NULL
+      SELECT token FROM (SELECT token FROM transfers WHERE from_addr = ? AND token IS NOT NULL ORDER BY block_number DESC LIMIT ${TOKEN_SCAN})
       UNION
-      SELECT DISTINCT token FROM transfers WHERE to_addr = ? AND token IS NOT NULL
+      SELECT token FROM (SELECT token FROM transfers WHERE to_addr = ? AND token IS NOT NULL ORDER BY block_number DESC LIMIT ${TOKEN_SCAN})
     ) x LEFT JOIN tokens tk ON tk.address = x.token
     WHERE tk.is_token IS NULL OR tk.is_token = 1
     LIMIT ?
@@ -658,32 +677,39 @@ export function transfersForTx(db, hash) {
 export function txsForAddress(db, address, { page = 1, size = 25, role = null } = {}) {
   const [a1, a2] = addrForms(address);
   const offset = (Math.max(1, page) - 1) * size;
-  const where = role ? 'WHERE at.address IN (?, ?) AND at.role = ?' : 'WHERE at.address IN (?, ?)';
-  const params = role ? [a1, a2, role, size, offset] : [a1, a2, size, offset];
-
+  if (offset > MAX_TX_OFFSET) return { rows: [], total: 0, totalCapped: true, beyondLimit: true, page, size };
+  const need = offset + size;
+  const roleSql = role ? 'AND role = ?' : '';
+  // Each address form walks idx_addr_block newest first and stops after the
+  // rows this page needs; only those are joined to txs and sorted.
+  const part = `SELECT * FROM (SELECT tx_hash, block_number, role FROM address_txs WHERE address = ? ${roleSql} ORDER BY block_number DESC LIMIT ?)`;
+  const pp = (a) => (role ? [a, role, need] : [a, need]);
   const rows = db.prepare(`
     SELECT t.*, at.role
-    FROM address_txs at
+    FROM (${part} UNION ALL ${part}) at
     JOIN txs t ON t.hash = at.tx_hash
-    ${where}
     ORDER BY at.block_number DESC, t.hash DESC
     LIMIT ? OFFSET ?
-  `).all(...params);
-
-  const totalRow = db.prepare(`
-    SELECT COUNT(*) AS n FROM address_txs at ${where}
-  `).get(...(role ? [a1, a2, role] : [a1, a2]));
-
-  return { rows, total: totalRow.n, page, size };
+  `).all(...pp(a1), ...pp(a2), size, offset);
+  const total = cappedCount(db, `SELECT 1 FROM address_txs WHERE address IN (?, ?) ${roleSql}`, role ? [a1, a2, role] : [a1, a2]);
+  return { rows, total: total.n, totalCapped: total.capped, page, size };
 }
 
 export function statsForAddress(db, address) {
   const [a1, a2] = addrForms(address);
+  // The total is a covering-index count (cheap); the split by role reads rows.
+  const total = cappedCount(db, 'SELECT 1 FROM address_txs WHERE address IN (?, ?)', [a1, a2]);
+  if (total.capped || total.n > SPLIT_CAP) {
+    return { sent: null, received: null, contractsCreated: null, total: total.n, capped: true };
+  }
   const q = db.prepare('SELECT COUNT(*) AS n FROM address_txs WHERE address IN (?, ?) AND role = ?');
-  const sent = q.get(a1, a2, 'from').n;
-  const received = q.get(a1, a2, 'to').n;
-  const created = q.get(a1, a2, 'created').n;
-  return { sent, received, contractsCreated: created };
+  return {
+    sent: q.get(a1, a2, 'from').n,
+    received: q.get(a1, a2, 'to').n,
+    contractsCreated: q.get(a1, a2, 'created').n,
+    total: total.n,
+    capped: false,
+  };
 }
 
 export function recentTxs(db, limit = 25) {
