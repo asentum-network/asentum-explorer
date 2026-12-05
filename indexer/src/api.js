@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 // asentum-indexer · HTTP API. Exposes /health, /address/:addr/stats,
 // /address/:addr/txs. Bound to 127.0.0.1 in production; the Next.js
 // explorer proxies browser traffic through its /api/indexer route.
@@ -37,9 +38,28 @@ const holdingsCache = new Map(); // addr -> { at, body }
 // keeps the whole chain, only for the rows the public RPC could not answer.
 const HISTORY_RPC_URL = process.env.HISTORY_RPC_URL || 'http://204.168.220.88:8545';
 
+const CURRENT_FILE = '/run/asentum-indexer/current';
+let currentFileOk = true;
+function noteRequest(url) {
+  if (!currentFileOk) return;
+  try { writeFileSync(CURRENT_FILE, `${new Date().toISOString()} ${String(url).slice(0, 300)}\n`); }
+  catch { currentFileOk = false; }
+}
+
 export function startApi({ db, rpc, view = null, port, host }) {
   const historyRpc = makeRpc(HISTORY_RPC_URL);
   const server = createServer(async (req, res) => {
+    // 2026-12-05: the API runs synchronous SQLite on the main thread, so one
+    // pathological request freezes indexing and every other request (14:47 UTC
+    // that day, 35+ min). The request being handled is written to a tmpfs file
+    // first, so after a freeze `cat /run/asentum-indexer/current` names it, and
+    // anything slower than 2 s is logged when it finishes.
+    const t0 = Date.now();
+    noteRequest(req.url);
+    res.on('finish', () => {
+      const ms = Date.now() - t0;
+      if (ms > 2000) console.warn(`[api] slow ${ms} ms ${String(req.url).slice(0, 200)}`);
+    });
     // Lenient CORS for local-dev convenience. In production the indexer
     // sits behind localhost and only Next.js reaches it, so the headers
     // are effectively no-ops.
