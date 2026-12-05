@@ -46,7 +46,7 @@ function startStatsWorker() {
   w.on('message', (m) => {
     if (m.error) return console.error('[stats] count failed:', m.error);
     setCachedCounts(m);
-    console.log(`[stats] counts refreshed in ${m.tookMs} ms: ${m.totalTxs} txs, ${m.distinctAddresses} addresses`);
+    if (m.mode !== 'step') console.log(`[stats] counts refreshed (${m.mode}) in ${m.tookMs} ms: ${m.totalTxs} txs, ${m.distinctAddresses} addresses`);
   });
   w.on('error', (err) => console.error('[stats] worker error:', err.message));
   w.on('exit', (code) => { console.error(`[stats] worker exited (${code}), restarting in 60 s`); setTimeout(startStatsWorker, 60_000); });

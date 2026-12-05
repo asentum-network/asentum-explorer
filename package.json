@@ -9,7 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@asentum/connect": "^0.2.0",
+    "@asentum/connect": "github:asentum-network/asentum-connect#c522b395dd9a6330c8117f71c154867021ad3a14",
     "@tailwindcss/postcss": "^4",
     "lucide-react": "^0.469.0",
     "next": "15.2.8",

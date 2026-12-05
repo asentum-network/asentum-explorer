@@ -12,9 +12,22 @@ import { formatAddress, shortHash, relativeTime, addressPath, systemName, scrubA
 
 // Friendly labels for the known ecosystem contracts. Anything not listed
 // still shows up (detection is dynamic); it just renders without a label.
+// AuraSwap v2 and its DCA contract come from the build env (empty = no label):
+// NEXT_PUBLIC_AURAS_V2_ADDR, NEXT_PUBLIC_AURAS_DCA_V3_ADDR (0x hex).
+const envAddr = (v) => {
+  const a = String(v || '').trim().toLowerCase();
+  return /^0x[0-9a-f]{40}$/.test(a) ? a : null;
+};
+const AURAS_V2 = envAddr(process.env.NEXT_PUBLIC_AURAS_V2_ADDR);
+const AURAS_DCA_V3 = envAddr(process.env.NEXT_PUBLIC_AURAS_DCA_V3_ADDR);
+
 const KNOWN_LABELS = {
   '0x0000000000000000000000000000000000000001': 'Staking',
-  '0x63f640a9b98b6f28e06cb5cc0fce5d72b6c0eabd': 'AuraSwap AMM',
+  '0x63f640a9b98b6f28e06cb5cc0fce5d72b6c0eabd': 'AuraSwap v1',
+  '0xa0081bced0018bbe4d08957417cb303737c54bc2': 'AurasDCA v1',
+  '0x8afe866989eadca8a0bf743277455e82b12eacc1': 'AurasDCA v2',
+  ...(AURAS_V2 ? { [AURAS_V2]: 'AuraSwap v2' } : {}),
+  ...(AURAS_DCA_V3 ? { [AURAS_DCA_V3]: 'AurasDCA v3' } : {}),
   '0xc24044dccea3ba8b362e1c85fa16ddc658022269': 'AURA token',
   '0x7083f7ea9f27dbab9ecbbe5de9623be351ca3968': 'Social · Profile',
   '0xd3c0957099ebab9337e5b0cd9a703dbd234d9ad0': 'Social · Posts',

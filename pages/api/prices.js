@@ -10,8 +10,23 @@
 //
 // Response: { ase: { usd, change24 }, tokens: { "0x...": { symbol, priceAse, change24 } } }
 // change24 is the pool's 24h price change as a fraction (0.05 = +5%).
+//
+// AuraSwap v2 (Nov 2026): v1 and v2 pools both come from the Auras pairs
+// list (each row carries its router in "amm"), and the deepest pool wins
+// whichever router it is on. AURAS_PAIRS_URL may be a comma list if v2 pairs
+// are ever served from a separate URL; the lists are merged. The unbacked v1
+// pools (auras-finance lib/hidden-pools) are never used for a price: their
+// TVL is fake, so they would otherwise win "deepest". Ids are chain pool ids
+// on the v1 router only (v2 ids restart at 1), overridable with
+// AURAS_V1_HIDDEN_POOLS.
 
-const AURAS_PAIRS = process.env.AURAS_PAIRS_URL || 'https://auras.asentum.com/api/pairs';
+const AURAS_PAIRS_URLS = (process.env.AURAS_PAIRS_URL || 'https://auras.asentum.com/api/pairs')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+const AURAS_V1 = (process.env.AURAS_V1_ADDR || '0x63f640a9b98b6f28e06cb5cc0fce5d72b6c0eabd').toLowerCase();
+const AURAS_V1_HIDDEN = new Set(
+  (process.env.AURAS_V1_HIDDEN_POOLS || '6,11,12,25,51,52,53,54,55,56,57,63,80,81,82,143,213,214,290,316')
+    .split(',').map((s) => s.trim()).filter(Boolean),
+);
 const NATIVE = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
 const PAIRS_TTL_MS = 60_000;
 const MAX_TOKENS = 100;
@@ -23,13 +38,24 @@ function aseUsd() {
   return Number.isFinite(v) && v > 0 ? v : null;
 }
 
-async function loadPairs() {
-  const res = await fetch(AURAS_PAIRS, { signal: AbortSignal.timeout(10_000) });
+function isHiddenPool(p) {
+  if (String(p.amm || '').toLowerCase() !== AURAS_V1) return false;
+  return AURAS_V1_HIDDEN.has(String(p.chainPoolId ?? p.poolId ?? ''));
+}
+
+async function fetchPairs(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`auras pairs -> HTTP ${res.status}`);
   const body = await res.json();
-  // token -> its deepest token/ASE pool
+  return body.pairs ?? [];
+}
+
+async function loadPairs() {
+  const lists = await Promise.all(AURAS_PAIRS_URLS.map(fetchPairs));
+  // token -> its deepest token/ASE pool, on any router
   const byToken = new Map();
-  for (const p of body.pairs ?? []) {
+  for (const p of lists.flat()) {
+    if (isHiddenPool(p)) continue;
     const t0 = String(p.token0 || '').toLowerCase();
     const t1 = String(p.token1 || '').toLowerCase();
     if (t1 !== NATIVE || !/^0x[0-9a-f]{40}$/.test(t0)) continue;

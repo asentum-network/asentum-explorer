@@ -5,3 +5,7 @@ indexer/data
 *.key
 .env*
 !.env.example
+out/
+*.log
+.DS_Store
+.vercel

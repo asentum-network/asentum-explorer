@@ -167,9 +167,6 @@ async function snapshot() {
         // SEATED until the next refresh. Keep the last good committee instead; it
         // is at most one refresh old and the epoch is 300 blocks long.
         if (!body.committee && cached?.body?.committee) body.committee = cached.body.committee;
-        // Same for block-production counts: a failed proposer-stats call used to cache
-        // an empty map, so the Produced column showed 0 for everyone (29 Oct).
-        if ((!body.produced || Object.keys(body.produced).length === 0) && cached?.body?.produced && Object.keys(cached.body.produced).length) body.produced = cached.body.produced;
         cached = { at: Date.now(), body };
         return body;
       })
