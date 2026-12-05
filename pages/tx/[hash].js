@@ -10,7 +10,7 @@ import { useRouter } from 'next/router';
 import Layout from '@/components/Layout';
 import { getTx, getReceipt, getBlockByNumber } from '@/lib/rpc';
 import { hexToNumber, hexToBigInt, formatAse, formatGwei, shortHash, relativeTime, absTime, formatAddress, addressPath, systemName, ase1ifyDeep, scrubAddresses, hexToAse1 } from '@/lib/format';
-import { CheckCircle2, XCircle, Clock, ArrowRight } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, ArrowRight, Copy, Check } from 'lucide-react';
 import { eventName, formatUnits } from '@/lib/transfers.mjs';
 import { NftTransferLine } from '@/components/NftUi';
 import { NameBadge, NameLabel } from '@/components/NameTag';
@@ -221,6 +221,7 @@ function AddrShort({ addr }) {
 export default function TxDetail() {
   const router = useRouter();
   const { hash } = router.query;
+  const [copied, setCopied] = useState(false);
   const [tx, setTx] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [block, setBlock] = useState(null);
@@ -261,7 +262,23 @@ export default function TxDetail() {
       <section className="px-[6%] py-10 md:py-14">
         <div className="w-full">
           <h1 className="fig text-[38px] md:text-[56px] font-semibold leading-[1.05] tracking-[-0.02em] text-[#323232]">Transaction</h1>
-          <p className="mt-3 mb-8 font-dm-mono text-[13px] md:text-[15px] text-[#6A6A66] break-all">{tx?.hash || hash || '-'}</p>
+          <div className="mt-3 mb-8 flex items-center gap-3 min-w-0">
+            <p className="font-dm-mono text-[15px] text-[#6A6A66] min-w-0 md:break-all" title={tx?.hash || hash || undefined}>
+              <span className="md:hidden whitespace-nowrap">{shortHash(tx?.hash || hash || '', 6, 6) || '-'}</span>
+              <span className="hidden md:inline">{tx?.hash || hash || '-'}</span>
+            </p>
+            {(tx?.hash || hash) && (
+              <button
+                onClick={() => {
+                  navigator.clipboard?.writeText(tx?.hash || hash).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+                }}
+                className={`ml-auto md:ml-0 shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-bold transition-colors ${copied ? 'bg-[#E6F7EB] text-[#29995C]' : 'bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4]'}`}
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            )}
+          </div>
 
           {loading && <p className="text-[14px] text-[#8E8E88] leading-relaxed font-medium">Loading…</p>}
           {error && <p className="text-[14px] text-[#C0504D] mb-4 leading-relaxed font-medium">{scrubAddresses(error)}</p>}

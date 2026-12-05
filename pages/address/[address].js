@@ -18,9 +18,16 @@ import { NameBadge, NameLabel } from '@/components/NameTag';
 import TokenProfilePanel from '@/components/TokenProfilePanel';
 import { getBalance, getCode, getTxCount } from '@/lib/rpc';
 import { formatAse, shortHash, relativeTime, formatAddress, toHexAddress, toAse1, addressPath, systemName, scrubAddresses, hexToUtf8Str } from '@/lib/format';
-import { ChevronLeft, ChevronRight, AlertTriangle, Clock3, KeyRound, FileCode2, Images } from 'lucide-react';
+import { ChevronLeft, ChevronRight, AlertTriangle, Clock3, KeyRound, FileCode2, Images, Copy, Check } from 'lucide-react';
 
 const PAGE_SIZE = 25;
+
+// ase1 + first 4 … last 6, so a full address fits on one line on phones.
+function midTrim(a) {
+  if (!a) return '';
+  const pre = a.startsWith('ase1') ? 4 : a.startsWith('0x') ? 2 : 0;
+  return a.length > pre + 12 ? `${a.slice(0, pre + 4)}…${a.slice(-6)}` : a;
+}
 
 function Field({ label, children }) {
   return (
@@ -216,19 +223,24 @@ export default function AddressDetail() {
           <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] mb-1 font-bold">
             {sysName || (isContract ? 'Contract' : 'Address')}
           </p>
-          <div className="flex items-center flex-wrap gap-3 mb-4">
-            <h1 className="fig text-[24px] md:text-[32px] font-semibold tracking-[-0.02em] text-[#323232] break-all">{invalid ? 'Invalid address' : displayAddr}</h1>
+          <div className="flex items-center gap-3 mb-4 min-w-0">
+            <h1 className="fig text-[22px] md:text-[32px] font-semibold tracking-[-0.02em] text-[#323232] min-w-0 md:break-all" title={displayAddr || undefined}>
+              {invalid ? 'Invalid address' : (
+                <>
+                  <span className="md:hidden whitespace-nowrap">{midTrim(displayAddr)}</span>
+                  <span className="hidden md:inline">{displayAddr}</span>
+                </>
+              )}
+            </h1>
             {!invalid && <button
               onClick={copyAddress}
-              className="disabled:opacity-50 rounded-full bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4] px-5 py-3 text-[15px] font-bold transition-colors"
-              style={{
-                color: copied ? '#29995C' : '#4F4F4A',
-                backgroundColor: copied ? '#EEF8F1' : '#EFEDE8',
-                border: `1px solid ${copied ? '#CDEBD6' : '#DCD9D3'}`,
-              }}
+              className={`ml-auto md:ml-0 shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-bold transition-colors ${copied ? 'bg-[#E6F7EB] text-[#29995C]' : 'bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4]'}`}
             >
-              {copied ? '✓ Copied' : 'Copy'}
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'Copied' : 'Copy'}
             </button>}
+          </div>
+          <div className="flex flex-wrap gap-2 -mt-2 mb-4">
             {!invalid && <NameBadge addr={displayAddr} className="text-[13px] px-2 py-1" />}
           </div>
 
@@ -267,7 +279,7 @@ export default function AddressDetail() {
 
           {!loading && !error && balance != null && (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
                 <StatCard label="Balance" value={`${formatAse(balance.toString())} ASE`} color="#29995C" />
                 <StatCard label="Nonce" value={nonce ?? 0} sub="outgoing tx count" />
                 <StatCard label="Type" value={isContract ? 'Contract' : 'EOA'} color={isContract ? '#4949DF' : '#323232'} />
@@ -362,17 +374,17 @@ export default function AddressDetail() {
                       <button
                         onClick={() => setTxsPage((p) => Math.max(1, p - 1))}
                         disabled={txsPage <= 1 || txsLoading}
-                        className="px-2 py-1 border border-[#E8E6E1] hover:border-[#DCD9D3] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[12px] text-[#55554F] flex items-center gap-1"
+                        className="rounded-full bg-[#F3F5F9] hover:bg-[#E9ECF4] px-3.5 py-2 disabled:opacity-40 disabled:cursor-not-allowed text-[13px] font-bold text-[#323232] flex items-center gap-1 transition-colors"
                       >
                         <ChevronLeft className="w-3 h-3" /> Prev
                       </button>
-                      <span className="font-dm-mono text-[12px] text-[#6A6A66]">
+                      <span className="text-[13px] font-semibold text-[#6A6A66] whitespace-nowrap">
                         Page {txsPage} of {totalPages}
                       </span>
                       <button
                         onClick={() => setTxsPage((p) => Math.min(totalPages, p + 1))}
                         disabled={txsPage >= totalPages || txsLoading}
-                        className="px-2 py-1 border border-[#E8E6E1] hover:border-[#DCD9D3] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[12px] text-[#55554F] flex items-center gap-1"
+                        className="rounded-full bg-[#F3F5F9] hover:bg-[#E9ECF4] px-3.5 py-2 disabled:opacity-40 disabled:cursor-not-allowed text-[13px] font-bold text-[#323232] flex items-center gap-1 transition-colors"
                       >
                         Next <ChevronRight className="w-3 h-3" />
                       </button>
@@ -403,14 +415,14 @@ export default function AddressDetail() {
                     <table className="w-full text-[14px]">
                       <thead className="bg-[#F3F5F9]/70">
                         <tr>
-                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Hash</th>
-                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Method</th>
-                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Block</th>
-                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Age</th>
-                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Role</th>
-                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Counterparty</th>
-                          <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Value</th>
-                          <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Status</th>
+                          <th className="text-left px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Hash</th>
+                          <th className="text-left px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold hidden md:table-cell">Method</th>
+                          <th className="text-left px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold hidden md:table-cell">Block</th>
+                          <th className="text-left px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold hidden md:table-cell">Age</th>
+                          <th className="text-left px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold hidden md:table-cell">Role</th>
+                          <th className="text-left px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold hidden md:table-cell">Counterparty</th>
+                          <th className="text-right px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold hidden md:table-cell">Value</th>
+                          <th className="text-right px-4 md:px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -419,16 +431,17 @@ export default function AddressDetail() {
                           const counterparty = isFrom ? tx.to_addr : tx.from_addr;
                           return (
                             <tr key={tx.hash + tx.role} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
-                              <td className="px-4 py-2">
-                                <Link href={`/tx/${tx.hash}`} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
-                                  {shortHash(tx.hash, 8, 6)}
+                              <td className="px-4 md:px-5 py-3.5">
+                                <Link href={`/tx/${tx.hash}`} className="font-dm-mono text-[#4949DF] hover:underline whitespace-nowrap">
+                                  <span className="md:hidden">{shortHash(tx.hash, 6, 6)}</span>
+                                  <span className="hidden md:inline">{shortHash(tx.hash, 8, 6)}</span>
                                 </Link>
                               </td>
-                              <td className="px-4 py-2">
+                              <td className="px-4 md:px-5 py-3.5 hidden md:table-cell">
                                 {tx.method ? (
                                   <span
                                     title={tx.method}
-                                    className="inline-block max-w-[150px] truncate align-middle font-dm-mono text-[12px] px-1.5 py-0.5 text-[#45453F] bg-[#F3F5F9] border border-[#E2DFD9]"
+                                    className="inline-block max-w-[150px] truncate align-middle font-dm-mono text-[12px] px-2.5 py-1 rounded-full text-[#45453F] bg-[#F3F5F9]"
                                   >
                                     {tx.method}
                                   </span>
@@ -436,27 +449,27 @@ export default function AddressDetail() {
                                   <span className="text-[#8E8E88]">-</span>
                                 )}
                               </td>
-                              <td className="px-4 py-2">
+                              <td className="px-4 md:px-5 py-3.5 hidden md:table-cell">
                                 <Link href={`/block/${tx.block_number}`} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF] tabular-nums">
                                   #{tx.block_number.toLocaleString()}
                                 </Link>
                               </td>
-                              <td className="px-4 py-2 font-dm-mono text-[#55554F]">{relativeTime(tx.timestamp)}</td>
-                              <td className="px-4 py-2">
+                              <td className="px-4 md:px-5 py-3.5 hidden md:table-cell font-dm-mono text-[#55554F]">{relativeTime(tx.timestamp)}</td>
+                              <td className="px-4 md:px-5 py-3.5 hidden md:table-cell">
                                 <span
                                   className="inline-block text-[12px] px-2.5 py-1 font-bold rounded-full"
                                   style={
                                     tx.role === 'from'
-                                      ? { color: '#C4622D', backgroundColor: '#FDF3ED', border: '1px solid #F5D3BE' }
+                                      ? { color: '#C4622D', backgroundColor: '#FDF3ED' }
                                       : tx.role === 'created'
-                                      ? { color: '#4949DF', backgroundColor: '#F1F0FF', border: '1px solid #DCD9F7' }
-                                      : { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' }
+                                      ? { color: '#4949DF', backgroundColor: '#F1F0FF' }
+                                      : { color: '#29995C', backgroundColor: '#EEF8F1' }
                                   }
                                 >
                                   {tx.role === 'from' ? 'Sent' : tx.role === 'created' ? 'Deploy' : 'Received'}
                                 </span>
                               </td>
-                              <td className="px-4 py-2">
+                              <td className="px-4 md:px-5 py-3.5 hidden md:table-cell">
                                 {counterparty ? (
                                   <Link href={addressPath(counterparty)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
                                     <NameLabel addr={counterparty}>{shortHash(formatAddress(counterparty), 10, 6)}</NameLabel>
@@ -469,16 +482,16 @@ export default function AddressDetail() {
                                   <span className="text-[#8E8E88]">-</span>
                                 )}
                               </td>
-                              <td className="px-4 py-2 text-right font-dm-mono text-[#29995C] tabular-nums">
+                              <td className="px-4 md:px-5 py-3.5 hidden md:table-cell text-right font-dm-mono text-[#29995C] tabular-nums">
                                 {formatAse(tx.value)} ASE
                               </td>
-                              <td className="px-4 py-2 text-right">
+                              <td className="px-4 md:px-5 py-3.5 text-right">
                                 {tx.status === 1 ? (
-                                  <span className="font-dm-mono text-[#29995C] text-[12px]">OK</span>
+                                  <span className="inline-block rounded-full bg-[#E6F7EB] px-2.5 py-1 text-[12px] font-bold text-[#29995C] whitespace-nowrap">Success</span>
                                 ) : tx.status === 0 ? (
-                                  <span className="font-dm-mono text-[#C0504D] text-[12px]">REVERT</span>
+                                  <span className="inline-block rounded-full bg-[#FBE9E8] px-2.5 py-1 text-[12px] font-bold text-[#C0504D] whitespace-nowrap">Reverted</span>
                                 ) : (
-                                  <span className="font-dm-mono text-[#6A6A66] text-[12px]">-</span>
+                                  <span className="text-[#8E8E88] text-[12px]">-</span>
                                 )}
                               </td>
                             </tr>
