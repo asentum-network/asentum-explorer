@@ -26,7 +26,7 @@ function Field({ label, children }) {
 }
 
 // Asentum contract calls carry their payload as UTF-8 JSON in the tx input
-// (e.g. {"method":"updateMarket","args":[...]}), not ABI-encoded bytes — so
+// (e.g. {"method":"updateMarket","args":[...]}), not ABI-encoded bytes, so
 // anyone can read a call without uploading an ABI. Decode hex -> UTF-8 -> JSON.
 function hexToUtf8(hex) {
   const clean = hex && hex.startsWith('0x') ? hex.slice(2) : hex || '';

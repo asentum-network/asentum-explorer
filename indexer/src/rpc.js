@@ -50,7 +50,7 @@ export function makeRpc(url, { timeoutMs = RPC_TIMEOUT_MS, maxBatch = RPC_BATCH_
     // assumed 1:1 positional alignment and would map shifted entries
     // to the wrong call slot. The indexer's loop then attributed
     // results to the wrong block number and advanced last_indexed_block
-    // past blocks that were never recorded — the 4k-block gap discovered
+    // past blocks that were never recorded: the 4k-block gap discovered
     // 2026-06-07. Building an id→response map and materialising a fixed
     // calls.length-sized array (null at dropped positions) restores
     // strict positional alignment; the caller's existing null-handling

@@ -143,7 +143,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Primary chain stats — full-width band, dashed separators */}
+      {/* Primary chain stats: full-width band, dashed separators */}
       <section className="dash-border-t">
         <div className="grid grid-cols-1 md:grid-cols-3 px-[4%]">
           <Stat

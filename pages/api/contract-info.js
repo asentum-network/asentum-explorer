@@ -1,5 +1,5 @@
 // asentum-explorer · /api/contract-info?address=0x...
-// Server-side contract introspection using only existing node RPC — no chain
+// Server-side contract introspection using only existing node RPC, no chain
 // changes. Returns: on-chain JS source (eth_getCode is the readable source on
 // Asentum), whether a cron job targets it (CronRegistry 0x06), and whether it
 // reads Vault secrets (source references the Vault / requestDecryption).

@@ -232,7 +232,7 @@ export default function AddressDetail() {
             {!invalid && <NameBadge addr={displayAddr} className="text-[13px] px-2 py-1" />}
           </div>
 
-          {/* Capability badges — cron / vault, computed from on-chain state */}
+          {/* Capability badges (cron / vault), computed from on-chain state */}
           {isContract && (cron || usesVault) && (
             <div className="flex flex-wrap gap-2 mb-6">
               {cron && (
@@ -286,7 +286,7 @@ export default function AddressDetail() {
                 )}
               </div>
 
-              {/* Contract source — eth_getCode returns the readable JS on Asentum */}
+              {/* Contract source: eth_getCode returns the readable JS on Asentum */}
               {isContract && source && (
                 <div className="border border-[#1F1F1F] bg-[#0A0A0A] mb-6">
                   <button

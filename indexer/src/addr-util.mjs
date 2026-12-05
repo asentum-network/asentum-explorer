@@ -11,7 +11,7 @@ export function ase1ToHex(a){const d=bech32Decode(a);if(!d)return null;const b=c
 export function hexToAse1(h){const hx=h.replace(/^0x/,'');const b=[];for(let i=0;i<hx.length;i+=2)b.push(parseInt(hx.slice(i,i+2),16));const d=convertBits(b,8,5,true);return bech32Encode('ase',d);}
 // Return [givenForm, otherForm] lowercased for a query address. Lets an
 // address lookup match rows stored under EITHER ase1 or 0x hex (the indexer
-// stores a tx's from/to in whatever form the node emits — mixed). Falls back
+// stores a tx's from/to in whatever form the node emits: mixed). Falls back
 // to [addr, addr] if the address can't be converted.
 export function addrForms(address) {
   const a = (address || '').toLowerCase();

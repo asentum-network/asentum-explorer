@@ -91,7 +91,7 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Search — flexes to fill remaining row width */}
+        {/* Search: flexes to fill remaining row width */}
         <div className="flex-1 min-w-0 max-w-xl mx-auto">
           <SearchBar />
         </div>

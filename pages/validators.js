@@ -1,12 +1,12 @@
 // asentum-explorer · Validators page. Since 2026-10-11 it reads one shared
 // snapshot (/api/validators-snapshot, rebuilt every 30 s on the server) that
 // bundles these node endpoints plus balances and proposer stats:
-//   /validators         — full bonded set (stake, status, participation)
-//   /participation      — per-validator heartbeat over a sliding window
+//   /validators         full bonded set (stake, status, participation)
+//   /participation      per-validator heartbeat over a sliding window
 //                         (signedBlocks, participationRatio, last seen)
-//   /consensus/state    — current scheduled proposer (height/round/proposer)
+//   /consensus/state    current scheduled proposer (height/round/proposer)
 //
-// Replaces the older "recent proposers via indexer" flow — those counts
+// Replaces the older "recent proposers via indexer" flow; those counts
 // were a proxy for liveness. Phase B's heartbeat data is the ground truth.
 //
 // milkie · 2026
@@ -41,7 +41,7 @@ function compactAse(wei) {
   if (n >= 1e3) return `${cut(n / 1e3)}k`;
   return n.toLocaleString();
 }
-// Heartbeat window. 200 blocks at ~4–5s = ~15 minutes — long enough for a
+// Heartbeat window. 200 blocks at ~4-5s = ~15 minutes, long enough for a
 // briefly-restarted validator not to look dormant, short enough that real
 // outages surface quickly.
 const HEARTBEAT_LOOKBACK = 200;

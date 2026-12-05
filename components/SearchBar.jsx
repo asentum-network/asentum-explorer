@@ -140,7 +140,7 @@ async function resolveQuery(raw) {
     }
   }
 
-  // Hex that doesn't match either length — too short / too long.
+  // Hex that doesn't match either length (too short or too long).
   if (/^0x[0-9a-fA-F]+$/.test(q)) {
     return { kind: 'partial', path: null, message: 'Keep typing, a tx or block hash is 64 hex characters.' };
   }

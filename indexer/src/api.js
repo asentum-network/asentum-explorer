@@ -110,7 +110,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
         return json(res, 200, { ...result, indexedFrom: from.length ? Math.min(...from) : null });
       }
 
-      // /address/:addr/tokens — ARC-20 tokens the address has sent or
+      // /address/:addr/tokens: ARC-20 tokens the address has sent or
       // received, with the current balanceOf for each.
       const tkMatch = path.match(new RegExp(`^/address/${ADDR_PATH}/tokens$`));
       if (tkMatch) {
@@ -157,7 +157,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
         });
       }
 
-      // /tx/:hash/transfers — the indexed transfers of one tx (and its NFT
+      // /tx/:hash/transfers: the indexed transfers of one tx (and its NFT
       // transfers under nfts).
       const txTrMatch = path.match(/^\/tx\/(0x[0-9a-fA-F]{64})\/transfers$/);
       if (txTrMatch) {
@@ -220,7 +220,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
 
       // ---- ARC-721 (see src/nft-db.js; every query is index-only) ----
 
-      // /tx/:hash/nfts — NFT transfers of one tx.
+      // /tx/:hash/nfts: NFT transfers of one tx.
       const txNftMatch = path.match(/^\/tx\/(0x[0-9a-fA-F]{64})\/nfts$/);
       if (txNftMatch) {
         return json(res, 200, { rows: nftTransfersForTx(db, txNftMatch[1]).map(nftTransferOut) });
@@ -236,7 +236,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
         });
       }
 
-      // /nft/collection/:addr?page=&size= — info plus a page of its tokens.
+      // /nft/collection/:addr?page=&size=: info plus a page of its tokens.
       const collMatch = path.match(new RegExp(`^/nft/collection/${ADDR_PATH}$`));
       if (collMatch) {
         const addr = pathAddr(collMatch[1]);
@@ -265,7 +265,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
         return json(res, 200, { page: r.page, size: r.size, total: r.total, rows: r.rows.map((x) => nftTransferOut({ ...x, collection_name: c.name, collection_symbol: c.symbol })) });
       }
 
-      // /nft/token/:addr/:id — one token: owner, metadata, transfer history.
+      // /nft/token/:addr/:id: one token: owner, metadata, transfer history.
       const tokMatch = path.match(new RegExp(`^/nft/token/${ADDR_PATH}/([0-9]{1,78})$`));
       if (tokMatch) {
         const addr = pathAddr(tokMatch[1]);
@@ -283,7 +283,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
         });
       }
 
-      // /address/:addr/nfts?page=&size= — NFTs the address holds now.
+      // /address/:addr/nfts?page=&size=: NFTs the address holds now.
       const ownMatch = path.match(new RegExp(`^/address/${ADDR_PATH}/nfts$`));
       if (ownMatch) {
         const addr = pathAddr(ownMatch[1]);
@@ -309,7 +309,7 @@ export function startApi({ db, rpc, view = null, port, host }) {
         });
       }
 
-      // /address/:addr/nft-transfers?page=&size= — NFTs sent or received.
+      // /address/:addr/nft-transfers?page=&size=: NFTs sent or received.
       const ownTrMatch = path.match(new RegExp(`^/address/${ADDR_PATH}/nft-transfers$`));
       if (ownTrMatch) {
         const addr = pathAddr(ownTrMatch[1]);
