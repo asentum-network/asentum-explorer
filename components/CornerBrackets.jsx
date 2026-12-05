@@ -4,7 +4,7 @@ import React from 'react';
 // Four L-shaped brackets at each corner. On hover, they scale out briefly
 // via the .corner-pop-hover + .corner-mark CSS in globals.css.
 
-export default function CornerBrackets({ children, color = '#26390F', size = 10, thickness = 1, className = '' }) {
+export default function CornerBrackets({ children, color = '#CFCBF7', size = 10, thickness = 1, className = '' }) {
   return (
     <div className={`relative corner-pop-hover ${className}`}>
       <span className="corner-mark absolute top-0 left-0 origin-top-left" style={{ width: size, height: size, borderTopWidth: thickness, borderLeftWidth: thickness, borderTopColor: color, borderLeftColor: color, borderTopStyle: 'solid', borderLeftStyle: 'solid' }} />

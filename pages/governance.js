@@ -21,11 +21,11 @@ function MiniBar({ votesFor, votesAgainst }) {
   const total = toBigWei(votesFor) + toBigWei(votesAgainst);
   const pct = pctOf(votesFor, total);
   return (
-    <div className="h-1 w-24 overflow-hidden flex bg-[#1A1A1A]">
+    <div className="h-1 w-24 overflow-hidden flex bg-[#EFEDE8]">
       {total > 0n && (
         <>
-          <div style={{ width: `${pct}%`, backgroundColor: '#4ADE80' }} />
-          <div style={{ width: `${100 - pct}%`, backgroundColor: '#F87171' }} />
+          <div style={{ width: `${pct}%`, backgroundColor: '#29995C' }} />
+          <div style={{ width: `${100 - pct}%`, backgroundColor: '#C0504D' }} />
         </>
       )}
     </div>
@@ -33,11 +33,11 @@ function MiniBar({ votesFor, votesAgainst }) {
 }
 
 function ProposalTable({ rows, chainHeight, emptyText }) {
-  const th = 'px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]';
+  const th = 'px-4 py-3 text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] font-bold';
   return (
-    <div className="border border-[#1F1F1F] bg-[#0A0A0A] overflow-x-auto">
-      <table className="w-full text-[12px]">
-        <thead className="bg-[#0F0F0F] border-b border-[#1F1F1F]">
+    <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden overflow-x-auto">
+      <table className="w-full text-[14px]">
+        <thead className="bg-[#F3F5F9]/70">
           <tr>
             <th className={`text-left ${th}`}>#</th>
             <th className={`text-left ${th}`}>Proposal</th>
@@ -50,22 +50,22 @@ function ProposalTable({ rows, chainHeight, emptyText }) {
         </thead>
         <tbody>
           {rows === null && (
-            <tr><td colSpan={7} className="px-4 py-6 font-dm-mono text-[12px] text-[#5A5A5A] text-center">Loading...</td></tr>
+            <tr><td colSpan={7} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">Loading...</td></tr>
           )}
           {rows !== null && rows.length === 0 && (
-            <tr><td colSpan={7} className="px-4 py-6 font-dm-mono text-[12px] text-[#5A5A5A] text-center">{emptyText}</td></tr>
+            <tr><td colSpan={7} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">{emptyText}</td></tr>
           )}
           {(rows || []).map((p) => {
             const endsAt = p.votingEndsAt != null ? Number(p.votingEndsAt) : null;
             const blocksLeft = chainHeight != null && endsAt != null ? endsAt - chainHeight : null;
             const isActive = p.status === 'active';
             return (
-              <tr key={p.id} className="border-b border-[#1A1A1A] hover:bg-[#0F0F0F]">
-                <td className="px-4 py-3 font-dm-mono text-[#5A5A5A] tabular-nums align-top">
-                  <Link href={`/governance/${p.id}`} className="hover:text-white">{p.id}</Link>
+              <tr key={p.id} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
+                <td className="px-5 py-4 font-dm-mono text-[#8E8E88] tabular-nums align-top">
+                  <Link href={`/governance/${p.id}`} className="hover:text-[#4949DF]">{p.id}</Link>
                 </td>
-                <td className="px-4 py-3 align-top min-w-[240px]">
-                  <Link href={`/governance/${p.id}`} className="font-plus font-semibold text-[13px] text-white hover:text-[#A6A6FF] break-words">
+                <td className="px-5 py-4 align-top min-w-[240px]">
+                  <Link href={`/governance/${p.id}`} className="fig font-semibold text-[13px] text-[#323232] hover:text-[#4949DF] break-words">
                     {p.title || 'Untitled'}
                   </Link>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -73,18 +73,18 @@ function ProposalTable({ rows, chainHeight, emptyText }) {
                     <MiniBar votesFor={p.votesFor} votesAgainst={p.votesAgainst} />
                   </div>
                 </td>
-                <td className="px-4 py-3 align-top"><StatusBadge status={p.status} /></td>
-                <td className="px-4 py-3 text-right font-dm-mono text-[#4ADE80] tabular-nums align-top whitespace-nowrap">{fmtAse(p.votesFor)} ASE</td>
-                <td className="px-4 py-3 text-right font-dm-mono text-[#F87171] tabular-nums align-top whitespace-nowrap">{fmtAse(p.votesAgainst)} ASE</td>
-                <td className="px-4 py-3 align-top whitespace-nowrap">
-                  <AddrLink addr={p.proposer} className="font-dm-mono text-[11px] text-[#7D7D7D] hover:text-white" />
+                <td className="px-5 py-4 align-top"><StatusBadge status={p.status} /></td>
+                <td className="px-5 py-4 text-right font-dm-mono text-[#29995C] tabular-nums align-top whitespace-nowrap">{fmtAse(p.votesFor)} ASE</td>
+                <td className="px-5 py-4 text-right font-dm-mono text-[#C0504D] tabular-nums align-top whitespace-nowrap">{fmtAse(p.votesAgainst)} ASE</td>
+                <td className="px-5 py-4 align-top whitespace-nowrap">
+                  <AddrLink addr={p.proposer} className="font-dm-mono text-[11px] text-[#6A6A66] hover:text-[#4949DF]" />
                 </td>
-                <td className="px-4 py-3 text-right font-dm-mono text-[#7D7D7D] tabular-nums align-top whitespace-nowrap">
+                <td className="px-5 py-4 text-right font-dm-mono text-[#6A6A66] tabular-nums align-top whitespace-nowrap">
                   {endsAt != null ? (
-                    <Link href={`/block/${endsAt}`} className="hover:text-white">#{endsAt.toLocaleString()}</Link>
+                    <Link href={`/block/${endsAt}`} className="hover:text-[#4949DF]">#{endsAt.toLocaleString()}</Link>
                   ) : '...'}
                   {isActive && blocksLeft !== null && (
-                    <p className="text-[10px] text-[#5A5A5A] mt-0.5">
+                    <p className="text-[10px] text-[#8E8E88] mt-0.5">
                       {blocksLeft >= 0 ? `${blocksLeft.toLocaleString()} blocks left` : 'Voting ended'}
                     </p>
                   )}
@@ -144,11 +144,11 @@ export default function GovernancePage() {
       title="Governance"
       description="On-chain Asentum governance proposals. Vote with ASE, create proposals, and track results."
     >
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
-            <h1 className="font-plus text-[28px] md:text-[36px] font-bold text-white mb-2">Governance</h1>
-            <p className="font-dm-mono text-[12px] text-[#7D7D7D] max-w-2xl leading-relaxed">
+            <h1 className="fig text-[38px] md:text-[56px] font-semibold leading-[1.05] tracking-[-0.02em] text-[#323232] mb-2">Governance</h1>
+            <p className="text-[14px] text-[#6A6A66] max-w-2xl leading-relaxed font-medium">
               Proposals are created and voted on directly on chain. Your voting weight is the ASE you commit to a
               vote, and you can withdraw it once voting on that proposal ends.
             </p>
@@ -157,7 +157,7 @@ export default function GovernancePage() {
             {open && (
               <Link
                 href="/governance/create"
-                className="font-dm-mono text-[11px] tracking-[0.1em] uppercase px-4 py-2 border border-[#2A2A2A] bg-[#1A1A1A] text-[#BABABA] hover:text-white hover:border-[#3A3A3A] transition-colors"
+                className="transition-colors disabled:opacity-50 rounded-full bg-[#4949DF] text-white hover:bg-[#3D3DC9] px-5 py-3 text-[15px] font-bold"
               >
                 Create proposal
               </Link>
@@ -166,7 +166,7 @@ export default function GovernancePage() {
               <button
                 type="button"
                 onClick={openConnect}
-                className="font-dm-mono text-[11px] tracking-[0.1em] uppercase px-4 py-2 border border-[#1A3A1A] bg-[#0A1408] text-[#4ADE80] hover:border-[#2A5A2A] transition-colors cursor-pointer"
+                className="transition-colors cursor-pointer disabled:opacity-50 rounded-full bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4] px-5 py-3 text-[15px] font-bold"
               >
                 Connect wallet to vote
               </button>
@@ -175,10 +175,10 @@ export default function GovernancePage() {
         </div>
       </section>
 
-      <section className="dash-border-t px-[4%] py-8">
-        <div className="max-w-6xl mx-auto">
+      <section className="px-[6%] py-6 md:py-8">
+        <div className="w-full">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <StatCard label="Active" value={active == null ? '...' : active.length} color="#A6A6FF" sub="proposals open for votes" />
+            <StatCard label="Active" value={active == null ? '...' : active.length} color="#4949DF" sub="proposals open for votes" />
             <StatCard
               label="Proposals"
               value={proposals == null ? '...' : proposals.length}
@@ -188,7 +188,7 @@ export default function GovernancePage() {
             <StatCard
               label="Voting"
               value={open ? 'Open' : chainHeight == null && !heightFailed ? '...' : 'Paused'}
-              color={open ? '#4ADE80' : '#F29751'}
+              color={open ? '#29995C' : '#C4622D'}
               sub={chainHeight != null ? `chain height #${chainHeight.toLocaleString()}` : null}
             />
           </div>
@@ -204,16 +204,16 @@ export default function GovernancePage() {
           )}
 
           {loadError && (
-            <p className="mt-6 font-dm-mono text-[12px] text-[#F87171]">{scrubAddresses(loadError)}</p>
+            <p className="mt-6 text-[14px] text-[#C0504D] leading-relaxed font-medium">{scrubAddresses(loadError)}</p>
           )}
         </div>
       </section>
 
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="font-plus font-bold text-white text-[18px] mb-4">
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full">
+          <h2 className="fig font-bold text-[#323232] text-[18px] mb-4">
             Active proposals
-            {active != null && <span className="ml-2 font-dm-mono font-normal text-[12px] text-[#5A5A5A]">{active.length}</span>}
+            {active != null && <span className="ml-2 font-dm-mono font-normal text-[12px] text-[#8E8E88]">{active.length}</span>}
           </h2>
           <ProposalTable
             rows={active}
@@ -224,35 +224,35 @@ export default function GovernancePage() {
       </section>
 
       {concluded != null && concluded.length > 0 && (
-        <section className="dash-border-t px-[4%] py-10">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="font-plus font-bold text-white text-[18px] mb-4">
+        <section className="px-[6%] py-8 md:py-10">
+          <div className="w-full">
+            <h2 className="fig font-bold text-[#323232] text-[18px] mb-4">
               Concluded
-              <span className="ml-2 font-dm-mono font-normal text-[12px] text-[#5A5A5A]">{concluded.length}</span>
+              <span className="ml-2 font-dm-mono font-normal text-[12px] text-[#8E8E88]">{concluded.length}</span>
             </h2>
             {proposals && proposals.length >= PAGE_SIZE && (
-              <p className="font-dm-mono text-[11px] text-[#5A5A5A] mb-4">Showing the {PAGE_SIZE} most recent proposals.</p>
+              <p className="text-[13px] text-[#8E8E88] mb-4 leading-relaxed font-medium">Showing the {PAGE_SIZE} most recent proposals.</p>
             )}
             <ProposalTable rows={concluded} chainHeight={chainHeight} emptyText="" />
           </div>
         </section>
       )}
 
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 md:items-center">
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 md:items-center">
           <div>
-            <h2 className="font-plus font-bold text-white text-[16px] mb-2">How it works</h2>
-            <p className="font-dm-mono text-[12px] text-[#7D7D7D] leading-relaxed max-w-3xl">
+            <h2 className="fig font-bold text-[#323232] text-[16px] mb-2">How it works</h2>
+            <p className="text-[14px] text-[#6A6A66] leading-relaxed max-w-3xl font-medium">
               {open
                 ? 'Any ASE holder can create a proposal by bonding 100 ASE. If quorum is met, the bond is returned when the proposal is executed, whatever the outcome. Without quorum the bond is forfeited. Quorum is 1,000 ASE of votes, not counting the proposer\'s own vote.'
                 : pausedNote}
             </p>
           </div>
-          <div className="flex flex-col gap-2 font-dm-mono text-[12px]">
-            <Link href={`/address/${GOV_ADDR}`} className="text-[#A6A6FF] hover:text-white">
+          <div className="flex flex-col gap-2 text-[14px] leading-relaxed font-medium">
+            <Link href={`/address/${GOV_ADDR}`} className="text-[#4949DF] hover:text-[#4949DF]">
               Governance contract →
             </Link>
-            <a href="https://asentum.com/docs/concepts/governance" className="text-[#A1A1A6] hover:text-white">
+            <a href="https://asentum.com/docs/concepts/governance" className="text-[#55554F] hover:text-[#4949DF]">
               Governance docs →
             </a>
           </div>

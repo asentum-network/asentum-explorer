@@ -39,8 +39,8 @@ export default function WalletButton({ variant = 'desktop', onNavigate }) {
 
   const mobile = variant === 'mobile';
   const base = mobile
-    ? 'w-full justify-center font-dm-mono text-[12px] tracking-[0.1em] uppercase px-3 py-2.5'
-    : 'font-dm-mono text-[11px] tracking-[0.1em] uppercase px-3 py-1.5';
+    ? 'w-full justify-center fig text-[15px] font-bold rounded-full px-4 py-3'
+    : 'fig text-[14px] font-bold rounded-full px-4 py-2.5';
 
   if (!connected) {
     return (
@@ -48,7 +48,7 @@ export default function WalletButton({ variant = 'desktop', onNavigate }) {
         type="button"
         onClick={() => { openConnect(); if (onNavigate) onNavigate(); }}
         disabled={connecting}
-        className={`${base} inline-flex items-center gap-2 flex-shrink-0 border border-[#1A3A1A] bg-[#0A1408] text-[#4ADE80] hover:border-[#2A5A2A] transition-colors disabled:opacity-50 cursor-pointer`}
+        className={`${base} inline-flex items-center gap-2 flex-shrink-0 bg-[#4949DF] text-white hover:bg-[#3B3BC4] transition-colors disabled:opacity-50 cursor-pointer`}
       >
         {connecting ? 'Connecting...' : 'Connect Wallet'}
       </button>
@@ -71,16 +71,16 @@ export default function WalletButton({ variant = 'desktop', onNavigate }) {
         <Link
           href={addressPath(address)}
           onClick={onNavigate}
-          className="flex items-center gap-2 px-3 py-2.5 border border-[#1F1F1F] font-dm-mono text-[12px] text-white hover:bg-[#0F0F0F]"
+          className="flex items-center gap-2 rounded-full px-4 py-3 bg-[#F3F5F9] mono text-[13px] text-[#323232]"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#26CC6B] flex-shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#29995C] flex-shrink-0" />
           <span className="truncate">{shortAse1(address)}</span>
         </Link>
         <div className="flex gap-1">
-          <button type="button" onClick={copy} className="flex-1 font-dm-mono text-[11px] uppercase tracking-[0.1em] px-3 py-2 text-[#A1A1A6] hover:text-white border border-[#1F1F1F] cursor-pointer">
+          <button type="button" onClick={copy} className="flex-1 rounded-full text-[14px] font-bold px-3 py-2.5 text-[#323232] border border-[#E8E6E1] cursor-pointer">
             {copied ? 'Copied' : 'Copy address'}
           </button>
-          <button type="button" onClick={() => { disconnect(); if (onNavigate) onNavigate(); }} className="flex-1 font-dm-mono text-[11px] uppercase tracking-[0.1em] px-3 py-2 text-[#F87171] hover:text-white border border-[#1F1F1F] cursor-pointer">
+          <button type="button" onClick={() => { disconnect(); if (onNavigate) onNavigate(); }} className="flex-1 rounded-full text-[14px] font-bold px-3 py-2.5 text-[#C0504D] border border-[#E8E6E1] cursor-pointer">
             Disconnect
           </button>
         </div>
@@ -94,31 +94,31 @@ export default function WalletButton({ variant = 'desktop', onNavigate }) {
         type="button"
         onClick={() => setMenuOpen((o) => !o)}
         aria-expanded={menuOpen}
-        className={`${base} inline-flex items-center gap-2 border border-[#1F1F1F] hover:border-[#2A2A2A] text-white normal-case tracking-normal transition-colors cursor-pointer`}
+        className={`${base} inline-flex items-center gap-2 bg-[#F3F5F9] hover:bg-[#E9ECF4] text-[#323232] transition-colors cursor-pointer`}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#26CC6B] flex-shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-[#29995C] flex-shrink-0" />
         <span className="tabular-nums">{shortAse1(address)}</span>
       </button>
       {menuOpen && (
-        <div className="absolute right-0 top-[calc(100%+6px)] z-[60] min-w-[180px] border border-[#1F1F1F] bg-[#0A0A0A] shadow-lg">
+        <div className="absolute right-0 top-[calc(100%+6px)] z-[60] min-w-[200px] border border-[#E8E6E1] bg-white rounded-[18px] overflow-hidden shadow-[0_18px_40px_-16px_rgba(10,10,10,0.25)]">
           <Link
             href={addressPath(address)}
             onClick={() => setMenuOpen(false)}
-            className="block px-4 py-2.5 font-dm-mono text-[12px] text-[#A1A1A6] hover:text-white hover:bg-[#0F0F0F]"
+            className="block px-4 py-2.5 text-[14px] font-bold text-[#323232] hover:text-[#4949DF] hover:bg-[#FAFAF8]"
           >
             View address
           </Link>
           <button
             type="button"
             onClick={copy}
-            className="block w-full text-left px-4 py-2.5 font-dm-mono text-[12px] text-[#A1A1A6] hover:text-white hover:bg-[#0F0F0F] cursor-pointer"
+            className="block w-full text-left px-4 py-2.5 text-[14px] font-bold text-[#323232] hover:text-[#4949DF] hover:bg-[#F3F5F9] cursor-pointer"
           >
             {copied ? 'Copied' : 'Copy address'}
           </button>
           <button
             type="button"
             onClick={() => { setMenuOpen(false); disconnect(); }}
-            className="block w-full text-left px-4 py-2.5 font-dm-mono text-[12px] text-[#F87171] hover:text-white hover:bg-[#0F0F0F] border-t border-[#1A1A1A] cursor-pointer"
+            className="block w-full text-left px-4 py-2.5 text-[14px] font-bold text-[#C0504D] hover:bg-[#FBE9E8] border-t border-[#EFEDE8] cursor-pointer"
           >
             Disconnect
           </button>

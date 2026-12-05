@@ -7,23 +7,23 @@ import { formatAddress, addressPath, systemName, scrubAddresses } from '@/lib/fo
 import { fmtAse, toBigWei, pctOf, txPath } from '@/lib/governance-client';
 
 const STATUS_STYLE = {
-  active:    { label: 'Active',    color: '#A6A6FF', bg: '#0A0A20', border: '#1A1A3A' },
-  passed:    { label: 'Passed',    color: '#4ADE80', bg: '#0A1408', border: '#1A3A1A' },
-  rejected:  { label: 'Rejected',  color: '#7D7D7D', bg: '#141414', border: '#2A2A2A' },
-  no_quorum: { label: 'No quorum', color: '#F29751', bg: '#231409', border: '#4A2911' },
+  active:    { label: 'Active',    color: '#4949DF', bg: '#F1F0FF', border: '#DCD9F7' },
+  passed:    { label: 'Passed',    color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
+  rejected:  { label: 'Rejected',  color: '#6A6A66', bg: '#F3F5F9', border: '#DCD9D3' },
+  no_quorum: { label: 'No quorum', color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
 };
 
 const CATEGORY_STYLE = {
-  aip:       { label: 'AIP',       color: '#A6A6FF', bg: '#0A0A20', border: '#1A1A3A' },
-  parameter: { label: 'Parameter', color: '#F29751', bg: '#231409', border: '#4A2911' },
-  library:   { label: 'Library',   color: '#4ADE80', bg: '#0A1408', border: '#1A3A1A' },
-  general:   { label: 'General',   color: '#BABABA', bg: '#141414', border: '#2A2A2A' },
+  aip:       { label: 'AIP',       color: '#4949DF', bg: '#F1F0FF', border: '#DCD9F7' },
+  parameter: { label: 'Parameter', color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
+  library:   { label: 'Library',   color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
+  general:   { label: 'General',   color: '#4F4F4A', bg: '#F3F5F9', border: '#DCD9D3' },
 };
 
 function Badge({ s }) {
   return (
     <span
-      className="inline-block font-dm-mono text-[10px] tracking-[0.1em] uppercase px-2 py-0.5 border whitespace-nowrap"
+      className="inline-block text-[12px] px-2.5 py-1 border whitespace-nowrap font-bold rounded-full"
       style={{ color: s.color, backgroundColor: s.bg, borderColor: s.border }}
     >
       {s.label}
@@ -51,8 +51,8 @@ export function displayAddr(addr, short = true) {
   return d;
 }
 
-export function AddrLink({ addr, short = true, className = 'font-dm-mono text-[#A6A6FF] hover:text-white' }) {
-  if (!addr) return <span className="text-[#5A5A5A]">unknown</span>;
+export function AddrLink({ addr, short = true, className = 'font-dm-mono text-[#4949DF] hover:text-[#4949DF]' }) {
+  if (!addr) return <span className="text-[#8E8E88]">unknown</span>;
   return (
     <Link href={addressPath(addr)} className={className} title={formatAddress(addr)}>
       {displayAddr(addr, short)}
@@ -69,14 +69,14 @@ export function Tally({ votesFor, votesAgainst, small = false }) {
   return (
     <>
       <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 mb-2">
-        <span className={`font-dm-mono ${text} text-[#4ADE80] tabular-nums`}>For: {fmtAse(f)} ASE ({pctFor}%)</span>
-        <span className={`font-dm-mono ${text} text-[#F87171] tabular-nums`}>Against: {fmtAse(a)} ASE ({total > 0n ? 100 - pctFor : 0}%)</span>
+        <span className={`font-dm-mono ${text} text-[#29995C] tabular-nums`}>For: {fmtAse(f)} ASE ({pctFor}%)</span>
+        <span className={`font-dm-mono ${text} text-[#C0504D] tabular-nums`}>Against: {fmtAse(a)} ASE ({total > 0n ? 100 - pctFor : 0}%)</span>
       </div>
-      <div className={`${small ? 'h-1' : 'h-1.5'} overflow-hidden flex bg-[#1A1A1A]`}>
+      <div className={`${small ? 'h-1' : 'h-1.5'} overflow-hidden flex bg-[#EFEDE8]`}>
         {total > 0n && (
           <>
-            <div style={{ width: `${pctFor}%`, backgroundColor: '#4ADE80' }} />
-            <div style={{ width: `${100 - pctFor}%`, backgroundColor: '#F87171' }} />
+            <div style={{ width: `${pctFor}%`, backgroundColor: '#29995C' }} />
+            <div style={{ width: `${100 - pctFor}%`, backgroundColor: '#C0504D' }} />
           </>
         )}
       </div>
@@ -88,9 +88,9 @@ export function TxResult({ result, center = false }) {
   if (!result) return null;
   return (
     <div className={`space-y-1 ${center ? 'text-center' : ''}`}>
-      <p className={`font-dm-mono text-[11px] leading-relaxed ${result.ok ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>{scrubAddresses(result.text)}</p>
+      <p className={`font-dm-mono text-[11px] leading-relaxed ${result.ok ? 'text-[#29995C]' : 'text-[#C0504D]'}`}>{scrubAddresses(result.text)}</p>
       {result.txHash && (
-        <Link href={txPath(result.txHash)} className="inline-block font-dm-mono text-[11px] text-[#A6A6FF] hover:text-white underline">
+        <Link href={txPath(result.txHash)} className="inline-block font-dm-mono text-[11px] text-[#4949DF] hover:text-[#4949DF] hover:underline">
           View transaction →
         </Link>
       )}
@@ -100,8 +100,8 @@ export function TxResult({ result, center = false }) {
 
 export function PausedNote({ children }) {
   return (
-    <div className="border border-[#4A2911] bg-[#140F05] px-4 py-3">
-      <p className="font-dm-mono text-[12px] text-[#F29751] leading-relaxed">{children}</p>
+    <div className="border border-[#F5D3BE] bg-[#FDF6E8] px-4 py-3">
+      <p className="text-[14px] text-[#C4622D] leading-relaxed font-medium">{children}</p>
     </div>
   );
 }

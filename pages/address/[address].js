@@ -24,9 +24,9 @@ const PAGE_SIZE = 25;
 
 function Field({ label, children }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-1 md:gap-4 py-3 border-b border-[#1A1A1A] last:border-b-0">
-      <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#7D7D7D] md:pt-1">{label}</p>
-      <div className="font-dm-mono text-[12px] text-white break-all">{children}</div>
+    <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-1 md:gap-6 px-5 md:px-7 py-4 border-b border-[#EFEDE8] last:border-b-0">
+      <p className="text-[15px] font-medium text-[#6A6A66] md:pt-0.5">{label}</p>
+      <div className="font-dm-mono text-[13px] md:text-[14px] text-[#323232] break-all min-w-0">{children}</div>
     </div>
   );
 }
@@ -211,20 +211,20 @@ export default function AddressDetail() {
 
   return (
     <Layout title={displayAddr ? `Address ${shortHash(displayAddr, 10, 6)}` : 'Address'}>
-      <section className="dash-border-t px-[4%] py-12">
-        <div className="max-w-5xl mx-auto">
-          <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#7D7D7D] mb-1">
+      <section className="px-[6%] py-10 md:py-14">
+        <div className="w-full">
+          <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] mb-1 font-bold">
             {sysName || (isContract ? 'Contract' : 'Address')}
           </p>
           <div className="flex items-center flex-wrap gap-3 mb-4">
-            <h1 className="font-plus text-[18px] md:text-[22px] font-bold text-white break-all">{invalid ? 'Invalid address' : displayAddr}</h1>
+            <h1 className="fig text-[24px] md:text-[32px] font-semibold tracking-[-0.02em] text-[#323232] break-all">{invalid ? 'Invalid address' : displayAddr}</h1>
             {!invalid && <button
               onClick={copyAddress}
-              className="font-dm-mono text-[10px] tracking-[0.1em] uppercase px-2 py-1"
+              className="disabled:opacity-50 rounded-full bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4] px-5 py-3 text-[15px] font-bold transition-colors"
               style={{
-                color: copied ? '#4ADE80' : '#BABABA',
-                backgroundColor: copied ? '#0A1408' : '#1A1A1A',
-                border: `1px solid ${copied ? '#1A3A1A' : '#2A2A2A'}`,
+                color: copied ? '#29995C' : '#4F4F4A',
+                backgroundColor: copied ? '#EEF8F1' : '#EFEDE8',
+                border: `1px solid ${copied ? '#CDEBD6' : '#DCD9D3'}`,
               }}
             >
               {copied ? '✓ Copied' : 'Copy'}
@@ -236,12 +236,12 @@ export default function AddressDetail() {
           {isContract && (cron || usesVault) && (
             <div className="flex flex-wrap gap-2 mb-6">
               {cron && (
-                <span className="inline-flex items-center gap-1.5 font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 text-[#F29751] bg-[#231409] border border-[#4A2911]">
+                <span className="inline-flex items-center gap-1.5 text-[12px] px-2.5 py-1 text-[#C4622D] bg-[#FDF3ED] font-bold rounded-full">
                   <Clock3 className="w-3 h-3" /> Cron · {cron.method}() every {Math.round(Number(cron.intervalMs) / 1000)}s
                 </span>
               )}
               {usesVault && (
-                <span className="inline-flex items-center gap-1.5 font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 text-[#A6A6FF] bg-[#150D20] border border-[#2A1845]">
+                <span className="inline-flex items-center gap-1.5 text-[12px] px-2.5 py-1 text-[#4949DF] bg-[#F1F0FF] font-bold rounded-full">
                   <KeyRound className="w-3 h-3" /> Reads Vault secrets
                 </span>
               )}
@@ -251,10 +251,10 @@ export default function AddressDetail() {
           {nftCollection && (
             <Link
               href={`/nft/${toAse1(nftCollection.address) || ''}`}
-              className="flex items-center gap-2 mb-6 px-3 py-2 border border-[#2A1845] bg-[#150D20] hover:border-[#A6A6FF] transition-colors w-fit"
+              className="flex items-center gap-2 mb-6 px-3 py-2 border border-[#DCD9F7] bg-[#F1F0FF] hover:border-[#4949DF] transition-colors w-fit"
             >
-              <Images className="w-3.5 h-3.5 text-[#A6A6FF]" />
-              <span className="font-dm-mono text-[11px] text-[#A6A6FF]">
+              <Images className="w-3.5 h-3.5 text-[#4949DF]" />
+              <span className="font-dm-mono text-[11px] text-[#4949DF]">
                 ARC-721 collection · {nftCollection.name || 'NFT'}{nftCollection.symbol ? ` (${nftCollection.symbol})` : ''} · {nftCollection.totalSupply ?? nftCollection.tokens} items · View collection
               </span>
             </Link>
@@ -262,15 +262,15 @@ export default function AddressDetail() {
 
           {isContract && <TokenProfilePanel addr={hexAddr} isToken={!!tokenInfo} />}
 
-          {loading && <p className="font-dm-mono text-[12px] text-[#5A5A5A]">Loading…</p>}
-          {error && <p className="font-dm-mono text-[12px] text-[#F87171] mb-4">{scrubAddresses(error)}</p>}
+          {loading && <p className="text-[14px] text-[#8E8E88] leading-relaxed font-medium">Loading…</p>}
+          {error && <p className="text-[14px] text-[#C0504D] mb-4 leading-relaxed font-medium">{scrubAddresses(error)}</p>}
 
           {!loading && !error && balance != null && (
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-                <StatCard label="Balance" value={`${formatAse(balance.toString())} ASE`} color="#4ADE80" />
+                <StatCard label="Balance" value={`${formatAse(balance.toString())} ASE`} color="#29995C" />
                 <StatCard label="Nonce" value={nonce ?? 0} sub="outgoing tx count" />
-                <StatCard label="Type" value={isContract ? 'Contract' : 'EOA'} color={isContract ? '#A6A6FF' : '#FFFFFF'} />
+                <StatCard label="Type" value={isContract ? 'Contract' : 'EOA'} color={isContract ? '#4949DF' : '#323232'} />
                 <StatCard
                   label="Indexed txs"
                   value={stats ? (stats.sent + stats.received + stats.contractsCreated) : '-'}
@@ -278,8 +278,8 @@ export default function AddressDetail() {
                 />
               </div>
 
-              <div className="border border-[#1F1F1F] bg-[#0A0A0A] px-4 py-2 mb-6">
-                <Field label="Address"><span className="text-white">{displayAddr}</span></Field>
+              <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden mb-6">
+                <Field label="Address"><span className="text-[#323232]">{displayAddr}</span></Field>
                 <Field label="Balance (wei)">{balance.toString()}</Field>
                 {isContract && (
                   <Field label="Code size">{Math.floor((code.length - 2) / 2).toLocaleString()} bytes</Field>
@@ -288,19 +288,19 @@ export default function AddressDetail() {
 
               {/* Contract source: eth_getCode returns the readable JS on Asentum */}
               {isContract && source && (
-                <div className="border border-[#1F1F1F] bg-[#0A0A0A] mb-6">
+                <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden mb-6">
                   <button
                     onClick={() => setShowSource((s) => !s)}
-                    className="w-full px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between hover:bg-[#0F0F0F]"
+                    className="w-full px-4 py-3 border-b border-[#E8E6E1] flex items-center justify-between hover:bg-[#FAFAF8]"
                   >
-                    <h2 className="font-plus font-bold text-white text-[14px] flex items-center gap-2">
-                      <FileCode2 className="w-4 h-4 text-[#A6A6FF]" /> Source Code
-                      <span className="font-dm-mono font-normal text-[10px] text-[#7D7D7D]">· JavaScript · read directly from chain, no verification</span>
+                    <h2 className="fig font-bold text-[#323232] text-[14px] flex items-center gap-2">
+                      <FileCode2 className="w-4 h-4 text-[#4949DF]" /> Source Code
+                      <span className="font-dm-mono font-normal text-[12px] text-[#6A6A66]">· JavaScript · read directly from chain, no verification</span>
                     </h2>
-                    <span className="font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#A6A6FF]">{showSource ? 'Hide' : 'Show'}</span>
+                    <span className="text-[12px] uppercase tracking-[0.06em] text-[#4949DF] font-bold">{showSource ? 'Hide' : 'Show'}</span>
                   </button>
                   {showSource && (
-                    <pre className="bg-[#050505] p-4 text-[11px] leading-[1.6] text-[#C8C8CE] overflow-x-auto whitespace-pre">
+                    <pre className="bg-[#F6F6F3] p-4 text-[11px] leading-[1.6] text-[#323232] overflow-x-auto whitespace-pre">
                       {source}
                     </pre>
                   )}
@@ -322,57 +322,57 @@ export default function AddressDetail() {
                   <button
                     key={t.key}
                     onClick={() => setTab(t.key)}
-                    className={`font-dm-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 border transition-colors ${tab === t.key ? 'border-[#A6A6FF] text-[#A6A6FF] bg-[#0A0A0A]' : 'border-[#1F1F1F] text-[#7D7D7D] hover:text-white'}`}
+                    className={`rounded-full text-[13px] font-bold px-4 py-2 border transition-colors ${tab === t.key ? 'border-[#4949DF] text-[#4949DF] bg-[#F1F0FF]' : 'border-[#E8E6E1] text-[#6A6A66] hover:text-[#4949DF]'}`}
                   >
                     {t.label}
                   </button>
                 ))}
-                <span className="font-dm-mono text-[10px] text-[#5A5A5A] self-center ml-2 hidden md:inline">
+                <span className="font-dm-mono text-[12px] text-[#8E8E88] self-center ml-2 hidden md:inline">
                   {tab === 'transfers' ? 'ASE and tokens moved inside transactions, like swap payouts' : tab === 'nfts' ? 'ARC-721 NFTs this address holds, and its NFT transfers' : tab === 'holders' ? `Addresses holding ${tokenInfo?.symbol || 'this token'}, by balance` : 'Transactions this address sent or received'}
                 </span>
               </div>
 
               {tab === 'transfers' && (
-                <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
+                <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden">
                   <AddressTransfers hexAddr={hexAddr} />
                 </div>
               )}
 
               {tab === 'nfts' && (
-                <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
+                <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden">
                   <AddressNfts hexAddr={hexAddr} />
                 </div>
               )}
 
               {tab === 'holders' && tokenInfo && (
-                <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
+                <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden">
                   <AddressHolders hexAddr={hexAddr} />
                 </div>
               )}
 
               {/* Tx history (indexer) */}
               {tab === 'txs' && (
-              <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
-                <div className="px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-3">
-                  <h2 className="font-plus font-bold text-white text-[14px]">
-                    Transactions {txsTotal > 0 && <span className="text-[#7D7D7D] font-normal text-[12px] ml-1">({txsTotal.toLocaleString()})</span>}
+              <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden">
+                <div className="px-5 py-4 border-b border-[#E8E6E1] flex items-center justify-between flex-wrap gap-3">
+                  <h2 className="fig font-bold text-[#323232] text-[14px]">
+                    Transactions {txsTotal > 0 && <span className="text-[#6A6A66] font-normal text-[12px] ml-1">({txsTotal.toLocaleString()})</span>}
                   </h2>
                   {totalPages > 1 && (
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setTxsPage((p) => Math.max(1, p - 1))}
                         disabled={txsPage <= 1 || txsLoading}
-                        className="px-2 py-1 border border-[#1F1F1F] hover:border-[#2A2A2A] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[10px] text-[#A1A1A6] flex items-center gap-1"
+                        className="px-2 py-1 border border-[#E8E6E1] hover:border-[#DCD9D3] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[12px] text-[#55554F] flex items-center gap-1"
                       >
                         <ChevronLeft className="w-3 h-3" /> Prev
                       </button>
-                      <span className="font-dm-mono text-[10px] text-[#7D7D7D]">
+                      <span className="font-dm-mono text-[12px] text-[#6A6A66]">
                         Page {txsPage} of {totalPages}
                       </span>
                       <button
                         onClick={() => setTxsPage((p) => Math.min(totalPages, p + 1))}
                         disabled={txsPage >= totalPages || txsLoading}
-                        className="px-2 py-1 border border-[#1F1F1F] hover:border-[#2A2A2A] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[10px] text-[#A1A1A6] flex items-center gap-1"
+                        className="px-2 py-1 border border-[#E8E6E1] hover:border-[#DCD9D3] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[12px] text-[#55554F] flex items-center gap-1"
                       >
                         Next <ChevronRight className="w-3 h-3" />
                       </button>
@@ -382,35 +382,35 @@ export default function AddressDetail() {
 
                 {txsError && (
                   <div className="p-4 flex items-start gap-3">
-                    <AlertTriangle className="w-4 h-4 text-[#F29751] mt-0.5" />
-                    <div className="font-dm-mono text-[11px] text-[#F29751]">
+                    <AlertTriangle className="w-4 h-4 text-[#C4622D] mt-0.5" />
+                    <div className="text-[13px] text-[#C4622D] leading-relaxed font-medium">
                       Indexer unreachable. Tx history is unavailable until the indexer is running.
-                      <div className="text-[#7D7D7D] mt-1">{scrubAddresses(txsError)}</div>
+                      <div className="text-[#6A6A66] mt-1">{scrubAddresses(txsError)}</div>
                     </div>
                   </div>
                 )}
 
                 {!txsError && txsLoading && txs == null && (
-                  <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">Loading…</p>
+                  <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">Loading…</p>
                 )}
 
                 {!txsError && txs && txs.length === 0 && (
-                  <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">No transactions found for this address.</p>
+                  <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">No transactions found for this address.</p>
                 )}
 
                 {!txsError && txs && txs.length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[12px]">
-                      <thead className="bg-[#0F0F0F] border-b border-[#1F1F1F]">
+                    <table className="w-full text-[14px]">
+                      <thead className="bg-[#F3F5F9]/70">
                         <tr>
-                          <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Hash</th>
-                          <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Method</th>
-                          <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Block</th>
-                          <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Age</th>
-                          <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Role</th>
-                          <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Counterparty</th>
-                          <th className="text-right px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Value</th>
-                          <th className="text-right px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Status</th>
+                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Hash</th>
+                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Method</th>
+                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Block</th>
+                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Age</th>
+                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Role</th>
+                          <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Counterparty</th>
+                          <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Value</th>
+                          <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -418,9 +418,9 @@ export default function AddressDetail() {
                           const isFrom = tx.role === 'from';
                           const counterparty = isFrom ? tx.to_addr : tx.from_addr;
                           return (
-                            <tr key={tx.hash + tx.role} className="border-b border-[#1A1A1A] hover:bg-[#0F0F0F]">
+                            <tr key={tx.hash + tx.role} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
                               <td className="px-4 py-2">
-                                <Link href={`/tx/${tx.hash}`} className="font-dm-mono text-[#A6A6FF] hover:text-white">
+                                <Link href={`/tx/${tx.hash}`} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
                                   {shortHash(tx.hash, 8, 6)}
                                 </Link>
                               </td>
@@ -428,29 +428,29 @@ export default function AddressDetail() {
                                 {tx.method ? (
                                   <span
                                     title={tx.method}
-                                    className="inline-block max-w-[150px] truncate align-middle font-dm-mono text-[10px] px-1.5 py-0.5 text-[#CACACA] bg-[#141414] border border-[#262626]"
+                                    className="inline-block max-w-[150px] truncate align-middle font-dm-mono text-[12px] px-1.5 py-0.5 text-[#45453F] bg-[#F3F5F9] border border-[#E2DFD9]"
                                   >
                                     {tx.method}
                                   </span>
                                 ) : (
-                                  <span className="text-[#5A5A5A]">-</span>
+                                  <span className="text-[#8E8E88]">-</span>
                                 )}
                               </td>
                               <td className="px-4 py-2">
-                                <Link href={`/block/${tx.block_number}`} className="font-dm-mono text-[#A6A6FF] hover:text-white tabular-nums">
+                                <Link href={`/block/${tx.block_number}`} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF] tabular-nums">
                                   #{tx.block_number.toLocaleString()}
                                 </Link>
                               </td>
-                              <td className="px-4 py-2 font-dm-mono text-[#A1A1A6]">{relativeTime(tx.timestamp)}</td>
+                              <td className="px-4 py-2 font-dm-mono text-[#55554F]">{relativeTime(tx.timestamp)}</td>
                               <td className="px-4 py-2">
                                 <span
-                                  className="inline-block font-dm-mono text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5"
+                                  className="inline-block text-[12px] px-2.5 py-1 font-bold rounded-full"
                                   style={
                                     tx.role === 'from'
-                                      ? { color: '#F29751', backgroundColor: '#231409', border: '1px solid #4A2911' }
+                                      ? { color: '#C4622D', backgroundColor: '#FDF3ED', border: '1px solid #F5D3BE' }
                                       : tx.role === 'created'
-                                      ? { color: '#A6A6FF', backgroundColor: '#150D20', border: '1px solid #2A1845' }
-                                      : { color: '#4ADE80', backgroundColor: '#0A1408', border: '1px solid #1A3A1A' }
+                                      ? { color: '#4949DF', backgroundColor: '#F1F0FF', border: '1px solid #DCD9F7' }
+                                      : { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' }
                                   }
                                 >
                                   {tx.role === 'from' ? 'Sent' : tx.role === 'created' ? 'Deploy' : 'Received'}
@@ -458,27 +458,27 @@ export default function AddressDetail() {
                               </td>
                               <td className="px-4 py-2">
                                 {counterparty ? (
-                                  <Link href={addressPath(counterparty)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
+                                  <Link href={addressPath(counterparty)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
                                     <NameLabel addr={counterparty}>{shortHash(formatAddress(counterparty), 10, 6)}</NameLabel>
                                   </Link>
                                 ) : tx.contract_created ? (
-                                  <Link href={addressPath(tx.contract_created)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
-                                    {shortHash(formatAddress(tx.contract_created), 10, 6)} <span className="text-[#5A5A5A]">(new)</span>
+                                  <Link href={addressPath(tx.contract_created)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
+                                    {shortHash(formatAddress(tx.contract_created), 10, 6)} <span className="text-[#8E8E88]">(new)</span>
                                   </Link>
                                 ) : (
-                                  <span className="text-[#5A5A5A]">-</span>
+                                  <span className="text-[#8E8E88]">-</span>
                                 )}
                               </td>
-                              <td className="px-4 py-2 text-right font-dm-mono text-[#26CC6B] tabular-nums">
+                              <td className="px-4 py-2 text-right font-dm-mono text-[#29995C] tabular-nums">
                                 {formatAse(tx.value)} ASE
                               </td>
                               <td className="px-4 py-2 text-right">
                                 {tx.status === 1 ? (
-                                  <span className="font-dm-mono text-[#4ADE80] text-[10px]">OK</span>
+                                  <span className="font-dm-mono text-[#29995C] text-[12px]">OK</span>
                                 ) : tx.status === 0 ? (
-                                  <span className="font-dm-mono text-[#F87171] text-[10px]">REVERT</span>
+                                  <span className="font-dm-mono text-[#C0504D] text-[12px]">REVERT</span>
                                 ) : (
-                                  <span className="font-dm-mono text-[#7D7D7D] text-[10px]">-</span>
+                                  <span className="font-dm-mono text-[#6A6A66] text-[12px]">-</span>
                                 )}
                               </td>
                             </tr>

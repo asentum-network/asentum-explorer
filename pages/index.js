@@ -10,36 +10,42 @@ import Layout from '@/components/Layout';
 import { getBlockNumber, getBlockByNumber, getValidators, getChainInfo, CHAIN_NAME, CHAIN_ID } from '@/lib/rpc';
 import { hexToNumber, formatAse, shortHash, relativeTime, formatAddress, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
 import { NameLabel } from '@/components/NameTag';
+import SearchBar from '@/components/SearchBar';
+import { Box, ArrowLeftRight } from 'lucide-react';
 
-// Inline stat cell for the hero band. No background or border; visually
-// separated from siblings by the page-level dashed rails (top + right).
-function Stat({ label, value, sub, color, top, right }) {
-  // Plain CSS classes for top + right collide because both define
-  // background-image. Use the combined helper class when both are needed.
-  let lineClass = '';
-  if (top && right) lineClass = 'dash-t-and-r-desktop';
-  else if (top) lineClass = 'dash-border-t';
-  else if (right) lineClass = 'dash-sep-r-desktop';
-  const classes = [
-    'flex flex-col items-center justify-center text-center px-6 py-12 min-h-[180px]',
-    lineClass,
-  ].filter(Boolean).join(' ');
+function Stat({ label, value, sub, color }) {
   return (
-    <div className={classes}>
-      <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-3">{label}</p>
-      <p
-        className="font-plus text-[28px] md:text-[36px] font-bold tabular-nums leading-none"
-        style={{ color: color || '#FFFFFF' }}
-      >
-        {value}
-      </p>
-      {sub && <p className="font-dm-mono text-[11px] text-[#7D7D7D] mt-3 leading-relaxed">{sub}</p>}
+    <div className="rounded-[28px] md:rounded-[32px] bg-[#F3F5F9] p-7 md:p-8 min-w-0">
+      <div className="text-[15px] md:text-[16px] font-semibold text-[#6A6A66]">{label}</div>
+      <div className="fig mt-2 text-[34px] md:text-[44px] font-bold tabular-nums leading-tight truncate" style={{ color: color || '#323232' }}>{value}</div>
+      {sub && <div className="mt-1 text-[14px] md:text-[15px] font-semibold text-[#6A6A66] truncate">{sub}</div>}
     </div>
   );
 }
 
-const RECENT_BLOCKS = 13;
-const RECENT_TXS = 13;
+function Row({ href, icon: Icon, a, b, c, pill, pillGreen, right }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 md:gap-4 border-b border-[#EFEDE8] px-4 md:px-6 py-4 last:border-b-0 hover:bg-[#FAFAF8] transition-colors">
+      <span className="flex h-10 w-10 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#F3F5F9] text-[#4949DF]"><Icon size={18} /></span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2 min-w-0"><span className="fig text-[16px] md:text-[17px] font-semibold tabular-nums truncate">{a}</span><span className="text-[13px] md:text-[14px] text-[#6A6A66] whitespace-nowrap">{b}</span></div>
+        <div className="font-dm-mono truncate text-[12px] md:text-[13px] text-[#6A6A66]">{c}</div>
+      </div>
+      <div className="text-right flex-shrink-0">
+        <span className={`inline-block rounded-full px-2.5 py-1 text-[12px] md:text-[13px] font-bold whitespace-nowrap ${pillGreen ? 'bg-[#E6F7EB] text-[#29995C]' : 'bg-[#F3F5F9] text-[#4949DF]'}`}>{pill}</span>
+        <div className="mt-1.5 text-[12px] md:text-[13px] text-[#6A6A66] whitespace-nowrap">{right}</div>
+      </div>
+    </Link>
+  );
+}
+
+const PILLS = [
+  ['Blocks', '/blocks'], ['Validators', '/validators'], ['Governance', '/governance'],
+  ['Names', '/names'], ['NFTs', '/nfts'], ['Contracts', '/contracts'], ['Status', '/status'],
+];
+
+const RECENT_BLOCKS = 8;
+const RECENT_TXS = 8;
 const ONE_ASE = 10n ** 18n;
 
 export default function Home() {
@@ -122,185 +128,115 @@ export default function Home() {
     ? (BigInt(validatorMeta.totalBondedWei) / ONE_ASE).toString()
     : null;
 
+
   return (
     <Layout title="Home" description="Live blocks, transactions, validators, and indexed network stats on the Asentum chain.">
-      {/* Hero */}
-      <section className="dash-border-t px-[4%] py-16 md:py-20 relative overflow-hidden">
-        <div className="max-w-4xl mx-auto text-center space-y-5">
-          <span
-            className="font-dm-mono text-xs font-medium tracking-[0.15em] inline-block px-4 py-2"
-            style={{ color: '#26CC6B', backgroundColor: '#0A1D12' }}
-          >
-            ● {CHAIN_NAME} · LIVE
-          </span>
-          <h1 className="text-[36px] md:text-[56px] font-bold tracking-tight leading-[1.1] font-plus">
-            <span className="text-[#ACACAC]">Asentum </span>
-            <span className="text-white">Block Explorer.</span>
-          </h1>
-          <p className="font-dm-mono text-[14px] text-[#7D7D7D] max-w-2xl mx-auto leading-relaxed">
-            The post-quantum, JavaScript-native L1. Every block, vote, and transaction signed with Dilithium3.
-          </p>
+      <section className="px-[6%] pt-14 md:pt-20 text-center">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#E6F7EB] px-3.5 py-1.5 text-[14px] font-semibold text-[#29995C]">
+          <span className="relative flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-[#29995C]" style={{ animation: 'ex-ping 1.6s ease-out infinite' }} /><span className="relative h-2 w-2 rounded-full bg-[#29995C]" /></span>
+          {CHAIN_NAME} · Live
+        </span>
+        <h1 className="fig mt-6 text-[46px] sm:text-[64px] md:text-[96px] font-semibold leading-none tracking-[-0.02em]">
+          <span className="text-[#6A6A6A]">Asentum</span> Explorer.
+        </h1>
+        <p className="mx-auto mt-6 max-w-[640px] text-[17px] md:text-[20px] font-medium text-[#6A6A66]">
+          Every block, vote and transaction on Asentum, signed with Dilithium3.
+        </p>
+        <div className="mx-auto mt-10 max-w-[820px]">
+          <SearchBar variant="hero" />
+        </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          {PILLS.map(([l, h]) => (
+            <Link key={l} href={h} className="rounded-full bg-[#F3F5F9] px-[18px] py-2.5 text-[15px] md:text-[16px] font-medium text-[#323232] hover:bg-[#E9ECF4] transition-colors">{l}</Link>
+          ))}
         </div>
       </section>
 
-      {/* Primary chain stats: full-width band, dashed separators */}
-      <section className="dash-border-t">
-        <div className="grid grid-cols-1 md:grid-cols-3 px-[4%]">
-          <Stat
-            label="Latest block"
-            value={latest != null ? `#${latest.toLocaleString()}` : '-'}
-            color="#4ADE80"
-            sub={chainMeta?.chainName || CHAIN_NAME}
-            right
-          />
-          <Stat
-            label="Validators"
-            value={validatorCount != null ? validatorCount : '-'}
-            sub={totalBondedAse ? `${Number(totalBondedAse).toLocaleString()} ASE bonded` : 'active set'}
-            right
-          />
-          <Stat
-            label="Signatures"
-            value="Dilithium3"
-            sub="ML-DSA-65 · 3,309 bytes"
-            color="#A6A6FF"
-          />
-
-          <Stat
-            label="Indexed txs"
-            value={indexerStats ? indexerStats.totalTxs.toLocaleString() : '-'}
-            sub="all-time"
-            top
-            right
-          />
-          <Stat
-            label="Unique addresses"
-            value={indexerStats ? indexerStats.distinctAddresses.toLocaleString() : '-'}
-            sub="seen on-chain"
-            top
-            right
-          />
-          <Stat
-            label="Contracts"
-            value={indexerStats ? indexerStats.contractsCreated.toLocaleString() : '-'}
-            sub="deployed"
-            top
-          />
-        </div>
-        {(indexerHealth?.lag > 5 || error) && (
-          <div className="px-[4%] py-3 dash-border-t">
-            {indexerHealth?.lag > 5 && (
-              <p className="font-dm-mono text-[11px] text-[#F29751]">
-                Indexer is {indexerHealth.lag} blocks behind. Catching up…
-              </p>
-            )}
-            {error && (
-              <p className="font-dm-mono text-[11px] text-[#F87171]">
-                RPC error: {scrubAddresses(error)}
-              </p>
-            )}
-          </div>
-        )}
+      <section className="px-[6%] mt-16 grid gap-4 md:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat label="Latest block" value={latest != null ? `#${latest.toLocaleString()}` : '…'} color="#4949DF" sub={`${chainMeta?.chainName || `Asentum ${CHAIN_NAME}`} · live`} />
+        <Stat label="Transactions" value={indexerStats ? indexerStats.totalTxs.toLocaleString() : '…'} sub="All-time, indexed" />
+        <Stat label="Addresses" value={indexerStats ? indexerStats.distinctAddresses.toLocaleString() : '…'} sub="Seen on-chain" />
+        <Stat label="Contracts" value={indexerStats ? indexerStats.contractsCreated.toLocaleString() : '…'} sub="Deployed" />
+        <Stat label="Validators" value={validatorCount != null ? validatorCount.toLocaleString() : '…'} sub={totalBondedAse ? `${Number(totalBondedAse).toLocaleString()} ASE bonded` : 'Bonded validators'} />
+        <Stat label="Signatures" value="Dilithium3" color="#4949DF" sub="ML-DSA-65 · 3,309 bytes" />
       </section>
 
-      {/* Recent blocks + txs */}
-      <section className="dash-border-t px-[4%] py-12">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Recent blocks */}
-          <div>
-            <div className="flex items-end justify-between mb-4">
-              <h2 className="font-plus text-[20px] font-bold text-white">Recent blocks</h2>
-              <Link href="/blocks" className="font-dm-mono text-[11px] text-[#A6A6FF] hover:text-white underline">All blocks →</Link>
-            </div>
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
-              {blocks.length === 0 ? (
-                <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">Loading…</p>
-              ) : (
-                blocks.map((b) => {
-                  const n = hexToNumber(b.number);
-                  const txCount = (b.transactions || []).length;
-                  return (
-                    <Link
-                      key={b.hash}
-                      href={`/block/${n}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#1A1A1A] last:border-b-0 hover:bg-[#0F0F0F] transition-colors"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline gap-2">
-                          <p className="font-dm-mono text-[13px] text-white tabular-nums">#{n.toLocaleString()}</p>
-                          <p className="font-dm-mono text-[10px] text-[#5A5A5A]">{relativeTime(b.timestamp)}</p>
-                        </div>
-                        <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-                          <span className="text-[#5A5A5A]">Proposer </span>
-                          {b.miner ? (
-                            <span className="text-[#A6A6FF]"><NameLabel addr={b.miner}>{addressLabel(b.miner, 10, 6)}</NameLabel></span>
-                          ) : (
-                            <span className="text-[#5A5A5A]">unknown</span>
-                          )}
-                        </p>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-dm-mono text-[12px] tabular-nums" style={{ color: txCount > 0 ? '#26CC6B' : '#5A5A5A' }}>
-                          {txCount} tx
-                        </p>
-                        {b.gasUsed && (
-                          <p className="font-dm-mono text-[10px] text-[#5A5A5A] mt-1">
-                            {hexToNumber(b.gasUsed).toLocaleString()} gas
-                          </p>
-                        )}
-                      </div>
-                    </Link>
-                  );
-                })
-              )}
-            </div>
+      {(indexerHealth?.lag > 5 || error) && (
+        <div className="px-[6%] mt-4">
+          <div className="rounded-[20px] bg-[#FDF3ED] px-5 py-3 text-[14px] font-medium">
+            {indexerHealth?.lag > 5 && <p className="text-[#C4622D]">Indexer is {indexerHealth.lag} blocks behind. Catching up…</p>}
+            {error && <p className="text-[#C0504D]">RPC error: {scrubAddresses(error)}</p>}
           </div>
+        </div>
+      )}
 
-          {/* Recent transactions (indexer-sourced) */}
-          <div>
-            <div className="flex items-end justify-between mb-4">
-              <h2 className="font-plus text-[20px] font-bold text-white">Recent transactions</h2>
-              <span className="font-dm-mono text-[11px] text-[#5A5A5A]">across all blocks</span>
-            </div>
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
-              {recentTxs === null ? (
-                <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">Loading…</p>
-              ) : recentTxs.length === 0 ? (
-                <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">No transactions indexed yet.</p>
-              ) : (
-                recentTxs.map((tx) => (
-                  <Link
-                    key={tx.hash}
-                    href={`/tx/${tx.hash}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#1A1A1A] last:border-b-0 hover:bg-[#0F0F0F] transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <p className="font-dm-mono text-[12px] text-[#A6A6FF]">{shortHash(tx.hash, 8, 6)}</p>
-                        <p className="font-dm-mono text-[10px] text-[#5A5A5A]">{relativeTime(tx.timestamp)}</p>
-                      </div>
-                      <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-                        <span className="text-white"><NameLabel addr={tx.from_addr}>{addressLabel(tx.from_addr, 10, 4)}</NameLabel></span>
-                        {' → '}
-                        {tx.to_addr ? (
-                          <span className="text-white"><NameLabel addr={tx.to_addr}>{addressLabel(tx.to_addr, 10, 4)}</NameLabel></span>
-                        ) : tx.contract_created ? (
-                          <span className="text-[#A6A6FF]">contract deploy</span>
-                        ) : (
-                          <span className="text-[#F29751]">contract creation</span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <p className="font-dm-mono text-[12px] text-[#26CC6B] tabular-nums">{formatAse(tx.value)} ASE</p>
-                      <p className="font-dm-mono text-[10px] text-[#5A5A5A] mt-1">
-                        block #{tx.block_number.toLocaleString()}
-                      </p>
-                    </div>
-                  </Link>
-                ))
-              )}
-            </div>
+      <section className="px-[6%] mt-16 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-6">
+        <div className="min-w-0">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="fig text-[26px] md:text-[32px] font-semibold">Recent blocks</h2>
+            <Link href="/blocks" className="fig text-[15px] md:text-[16px] font-semibold text-[#4949DF] whitespace-nowrap">All blocks →</Link>
+          </div>
+          <div className="overflow-hidden rounded-[28px] border border-[#EFEDE8] bg-white">
+            {blocks.length === 0 ? (
+              <p className="px-6 py-5 text-[15px] text-[#6A6A66]">Loading…</p>
+            ) : blocks.map((b) => {
+              const n = hexToNumber(b.number);
+              const txCount = (b.transactions || []).length;
+              return (
+                <Row
+                  key={b.hash}
+                  href={`/block/${n}`}
+                  icon={Box}
+                  a={`#${n.toLocaleString()}`}
+                  b={relativeTime(b.timestamp)}
+                  c={b.miner ? <>Proposer <span className="text-[#4949DF]"><NameLabel addr={b.miner}>{addressLabel(b.miner, 10, 6)}</NameLabel></span></> : 'Proposer unknown'}
+                  pill={`${txCount} tx${txCount === 1 ? '' : 's'}`}
+                  pillGreen={txCount > 0}
+                  right={b.gasUsed ? `${hexToNumber(b.gasUsed).toLocaleString()} gas` : ''}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="fig text-[26px] md:text-[32px] font-semibold">Recent transactions</h2>
+            <Link href="/blocks" className="fig text-[15px] md:text-[16px] font-semibold text-[#4949DF] whitespace-nowrap">All activity →</Link>
+          </div>
+          <div className="overflow-hidden rounded-[28px] border border-[#EFEDE8] bg-white">
+            {recentTxs === null ? (
+              <p className="px-6 py-5 text-[15px] text-[#6A6A66]">Loading…</p>
+            ) : recentTxs.length === 0 ? (
+              <p className="px-6 py-5 text-[15px] text-[#6A6A66]">No transactions indexed yet.</p>
+            ) : recentTxs.map((tx) => (
+              <Row
+                key={tx.hash}
+                href={`/tx/${tx.hash}`}
+                icon={ArrowLeftRight}
+                a={shortHash(tx.hash, 6, 4)}
+                b={relativeTime(tx.timestamp)}
+                c={<><NameLabel addr={tx.from_addr}>{addressLabel(tx.from_addr, 8, 4)}</NameLabel>{' → '}{tx.to_addr ? <NameLabel addr={tx.to_addr}>{addressLabel(tx.to_addr, 8, 4)}</NameLabel> : 'new contract'}</>}
+                pill={`${formatAse(tx.value)} ASE`}
+                pillGreen={false}
+                right={`Block #${tx.block_number.toLocaleString()}`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-[3%] md:px-[6%] mt-16">
+        <div className="rounded-[32px] md:rounded-[44px] bg-[#F3F5F9] px-6 py-12 md:px-16 md:py-16 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-[620px]">
+            <h2 className="fig text-[36px] md:text-[56px] font-semibold leading-none">Validators</h2>
+            <p className="mt-4 text-[17px] md:text-[18px] font-medium text-[#6A6A66]">
+              Live heartbeat over the last 200 blocks. See who is actually signing, not just who is bonded.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/validators" className="fig rounded-full bg-[#4949DF] px-6 py-3.5 text-[16px] md:text-[17px] font-semibold text-white hover:bg-[#3D3DC9] transition-colors">See all validators</Link>
+            <Link href="/status" className="fig rounded-full bg-white px-6 py-3.5 text-[16px] md:text-[17px] font-semibold text-[#323232] hover:bg-[#FAFAF8] transition-colors">Network status</Link>
           </div>
         </div>
       </section>

@@ -16,13 +16,13 @@ import { TokenLogo, TokenCheck } from '@/components/TokenMark';
 
 const PAGE_SIZE = 25;
 
-const th = 'text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]';
+const th = 'text-left px-4 py-3 text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] font-bold';
 
 function AddrCell({ addr }) {
-  if (!addr) return <span className="text-[#5A5A5A]">-</span>;
+  if (!addr) return <span className="text-[#8E8E88]">-</span>;
   const name = systemName(addr);
   return (
-    <Link href={addressPath(addr)} title={formatAddress(addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
+    <Link href={addressPath(addr)} title={formatAddress(addr)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
       {name || <NameLabel addr={addr}>{shortHash(formatAddress(addr), 10, 6)}</NameLabel>}
     </Link>
   );
@@ -69,27 +69,27 @@ export default function AddressHolders({ hexAddr }) {
 
   return (
     <div>
-      <div className="px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-3">
-        <h2 className="font-plus font-bold text-white text-[14px] flex items-center gap-1.5">
+      <div className="px-5 py-4 border-b border-[#E8E6E1] flex items-center justify-between flex-wrap gap-3">
+        <h2 className="fig font-bold text-[#323232] text-[14px] flex items-center gap-1.5">
           <TokenLogo addr={hexAddr} size={16} />
           Holders
           <TokenCheck addr={hexAddr} size={13} />
-          {total > 0 && <span className="text-[#7D7D7D] font-normal text-[12px] ml-1">({total.toLocaleString()})</span>}
+          {total > 0 && <span className="text-[#6A6A66] font-normal text-[12px] ml-1">({total.toLocaleString()})</span>}
         </h2>
         {totalPages > 1 && (
           <div className="flex items-center gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="px-2 py-1 border border-[#1F1F1F] hover:border-[#2A2A2A] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[10px] text-[#A1A1A6] flex items-center gap-1"
+              className="px-2 py-1 border border-[#E8E6E1] hover:border-[#DCD9D3] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[12px] text-[#55554F] flex items-center gap-1"
             >
               <ChevronLeft className="w-3 h-3" /> Prev
             </button>
-            <span className="font-dm-mono text-[10px] text-[#7D7D7D]">Page {page} of {totalPages}</span>
+            <span className="font-dm-mono text-[12px] text-[#6A6A66]">Page {page} of {totalPages}</span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="px-2 py-1 border border-[#1F1F1F] hover:border-[#2A2A2A] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[10px] text-[#A1A1A6] flex items-center gap-1"
+              className="px-2 py-1 border border-[#E8E6E1] hover:border-[#DCD9D3] disabled:opacity-40 disabled:cursor-not-allowed font-dm-mono text-[12px] text-[#55554F] flex items-center gap-1"
             >
               Next <ChevronRight className="w-3 h-3" />
             </button>
@@ -99,26 +99,26 @@ export default function AddressHolders({ hexAddr }) {
 
       {error && (
         <div className="p-4 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-[#F29751] mt-0.5" />
-          <div className="font-dm-mono text-[11px] text-[#F29751]">
+          <AlertTriangle className="w-4 h-4 text-[#C4622D] mt-0.5" />
+          <div className="text-[13px] text-[#C4622D] leading-relaxed font-medium">
             Holders are unavailable right now.
-            <div className="text-[#7D7D7D] mt-1">{scrubAddresses(error)}</div>
+            <div className="text-[#6A6A66] mt-1">{scrubAddresses(error)}</div>
           </div>
         </div>
       )}
 
-      {!error && loading && !data && <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">Loading…</p>}
+      {!error && loading && !data && <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">Loading…</p>}
 
       {!error && data && rows.length === 0 && (
-        <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">
+        <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">
           {pending > 0 ? 'No holder balances counted yet.' : 'No holders found for this token.'}
         </p>
       )}
 
       {!error && rows.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
-            <thead className="bg-[#0F0F0F] border-b border-[#1F1F1F]">
+          <table className="w-full text-[14px]">
+            <thead className="bg-[#F3F5F9]/70">
               <tr>
                 <th className={th}>Rank</th>
                 <th className={th}>Holder</th>
@@ -128,13 +128,13 @@ export default function AddressHolders({ hexAddr }) {
             </thead>
             <tbody>
               {rows.map((h, i) => (
-                <tr key={h.holder} className="border-b border-[#1A1A1A] hover:bg-[#0F0F0F]">
-                  <td className="px-4 py-2 font-dm-mono text-[#7D7D7D] tabular-nums">{((page - 1) * PAGE_SIZE + i + 1).toLocaleString()}</td>
+                <tr key={h.holder} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
+                  <td className="px-4 py-2 font-dm-mono text-[#6A6A66] tabular-nums">{((page - 1) * PAGE_SIZE + i + 1).toLocaleString()}</td>
                   <td className="px-4 py-2"><AddrCell addr={h.holder} /></td>
-                  <td className="px-4 py-2 text-right font-dm-mono tabular-nums text-white whitespace-nowrap">
-                    {formatUnits(h.balance, decimals)}{symbol && <span className="text-[#7D7D7D]"> {symbol}</span>}
+                  <td className="px-4 py-2 text-right font-dm-mono tabular-nums text-[#323232] whitespace-nowrap">
+                    {formatUnits(h.balance, decimals)}{symbol && <span className="text-[#6A6A66]"> {symbol}</span>}
                   </td>
-                  <td className="px-4 py-2 text-right font-dm-mono tabular-nums text-[#A1A1A6]">{pctLabel(h.pct)}</td>
+                  <td className="px-4 py-2 text-right font-dm-mono tabular-nums text-[#55554F]">{pctLabel(h.pct)}</td>
                 </tr>
               ))}
             </tbody>
@@ -143,7 +143,7 @@ export default function AddressHolders({ hexAddr }) {
       )}
 
       {data && pending > 0 && (
-        <p className="font-dm-mono text-[10px] text-[#5A5A5A] px-4 py-3 border-t border-[#1A1A1A]">
+        <p className="text-[14px] text-[#8E8E88] px-5 py-4 border-t border-[#EFEDE8] leading-relaxed font-medium">
           Holder balances are still being counted ({pending.toLocaleString()} left to check), so the list and shares can still change.
         </p>
       )}

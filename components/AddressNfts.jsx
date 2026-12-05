@@ -44,13 +44,13 @@ export default function AddressNfts({ hexAddr }) {
 
   return (
     <div>
-      <div className="px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-3">
+      <div className="px-5 py-4 border-b border-[#E8E6E1] flex items-center justify-between flex-wrap gap-3">
         <div className="flex gap-1">
           {[{ key: 'held', label: 'Held' }, { key: 'transfers', label: 'NFT transfers' }].map((k) => (
             <button
               key={k.key}
               onClick={() => setView(k.key)}
-              className={`font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 border transition-colors ${view === k.key ? 'border-[#A6A6FF] text-[#A6A6FF]' : 'border-[#1F1F1F] text-[#7D7D7D] hover:text-white'}`}
+              className={`text-[12px] uppercase tracking-[0.06em] px-2 py-1 border transition-colors ${view === k.key ? 'border-[#4949DF] text-[#4949DF]' : 'border-[#E8E6E1] text-[#6A6A66] hover:text-[#4949DF]'} font-bold`}
             >
               {k.label}{view === k.key && cur.data ? ` (${total.toLocaleString()})` : ''}
             </button>
@@ -66,18 +66,18 @@ export default function AddressNfts({ hexAddr }) {
 
       {cur.error && (
         <div className="p-4 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-[#F29751] mt-0.5" />
-          <div className="font-dm-mono text-[11px] text-[#F29751]">
+          <AlertTriangle className="w-4 h-4 text-[#C4622D] mt-0.5" />
+          <div className="text-[13px] text-[#C4622D] leading-relaxed font-medium">
             NFTs are unavailable right now.
-            <div className="text-[#7D7D7D] mt-1">{scrubAddresses(cur.error)}</div>
+            <div className="text-[#6A6A66] mt-1">{scrubAddresses(cur.error)}</div>
           </div>
         </div>
       )}
-      {!cur.error && cur.loading && !cur.data && <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">Loading…</p>}
+      {!cur.error && cur.loading && !cur.data && <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">Loading…</p>}
 
       {view === 'held' && held.data && (
         held.data.rows.length === 0 ? (
-          <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">This address holds no NFTs.</p>
+          <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">This address holds no NFTs.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 p-4">
             {held.data.rows.map((t) => <NftCard key={`${t.collection}:${t.tokenId}`} token={t} showCollection />)}
@@ -87,7 +87,7 @@ export default function AddressNfts({ hexAddr }) {
 
       {view === 'transfers' && moves.data && (
         moves.data.rows.length === 0 ? (
-          <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">No NFT transfers for this address.</p>
+          <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">No NFT transfers for this address.</p>
         ) : (
           <NftTransfersTable rows={moves.data.rows} self={toAse1(hexAddr)} />
         )

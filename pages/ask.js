@@ -159,14 +159,14 @@ function Code({ code, file }) {
     }).catch(() => {});
   };
   return (
-    <div className="border border-[#1F1F1F] bg-[#0A0A0A] my-5">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#1F1F1F]">
-        <span className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A]">{file || 'code'}</span>
-        <button onClick={copy} className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#7D7D7D] hover:text-white transition-colors">
+    <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden my-5">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-[#E8E6E1]">
+        <span className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] font-bold">{file || 'code'}</span>
+        <button onClick={copy} className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] hover:text-[#4949DF] transition-colors font-bold">
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-[12px] leading-[1.65] font-dm-mono text-[#D4D4D4]"><code>{code}</code></pre>
+      <pre className="overflow-x-auto p-4 text-[12px] leading-[1.65] font-dm-mono text-[#323232]"><code>{code}</code></pre>
     </div>
   );
 }
@@ -174,23 +174,23 @@ function Code({ code, file }) {
 function Step({ id, n, title, children }) {
   return (
     <section id={id} className="scroll-mt-24 pt-12 first:pt-0">
-      <p className="font-dm-mono text-[11px] uppercase tracking-[0.15em] text-[#26CC6B] mb-2">Step {n}</p>
-      <h2 className="font-plus font-bold text-[22px] md:text-[28px] text-white tracking-tight mb-4">{title}</h2>
-      <div className="space-y-4 text-[14px] leading-[1.75] text-[#BABABA]">{children}</div>
+      <p className="text-[12px] uppercase tracking-[0.06em] text-[#29995C] mb-2 font-bold">Step {n}</p>
+      <h2 className="fig font-bold text-[22px] md:text-[28px] text-[#323232] tracking-tight mb-4">{title}</h2>
+      <div className="space-y-4 text-[14px] leading-[1.75] text-[#4F4F4A]">{children}</div>
     </section>
   );
 }
 
 const C = ({ children }) => (
-  <code className="font-dm-mono text-[12.5px] text-white bg-[#141414] border border-[#1F1F1F] px-1.5 py-0.5">{children}</code>
+  <code className="font-dm-mono text-[12.5px] text-[#323232] bg-[#F3F5F9] border border-[#E8E6E1] px-1.5 py-0.5 rounded-[16px]">{children}</code>
 );
 
 function Piece({ name, role, children }) {
   return (
-    <div className="border border-[#1F1F1F] bg-[#0A0A0A] p-5">
-      <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-1">{role}</p>
-      <p className="font-plus font-bold text-white text-[16px] mb-2">{name}</p>
-      <p className="text-[13px] leading-[1.65] text-[#9A9A9A]">{children}</p>
+    <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-5">
+      <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-1 font-bold">{role}</p>
+      <p className="fig font-bold text-[#323232] text-[16px] mb-2">{name}</p>
+      <p className="text-[13px] leading-[1.65] text-[#77776F]">{children}</p>
     </div>
   );
 }
@@ -198,22 +198,22 @@ function Piece({ name, role, children }) {
 // A picture of an IDE form, filled in the way the step says.
 function Screen({ place, title, fields, button }) {
   return (
-    <div className="border border-[#1F1F1F] bg-[#050505] my-5">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#1F1F1F]">
-        <span className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A]">{place}</span>
-        <span className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#A6A6FF]">{title}</span>
+    <div className="border border-[#E8E6E1] bg-[#F6F6F3] my-5">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-[#E8E6E1]">
+        <span className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] font-bold">{place}</span>
+        <span className="text-[12px] uppercase tracking-[0.06em] text-[#4949DF] font-bold">{title}</span>
       </div>
       <div className="p-4 space-y-3">
         {fields.map(([label, value, note]) => (
           <div key={label}>
-            <p className="font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D] mb-1">{label}</p>
-            <p className="font-dm-mono text-[12px] text-white bg-[#141414] border border-[#1F1F1F] px-3 py-2 break-all">{value}</p>
-            {note && <p className="font-dm-mono text-[10px] text-[#5A5A5A] mt-1">{note}</p>}
+            <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] mb-1 font-bold">{label}</p>
+            <p className="font-dm-mono text-[12px] text-[#323232] bg-[#F3F5F9] border border-[#E8E6E1] px-3 py-2 break-all rounded-[16px]">{value}</p>
+            {note && <p className="text-[14px] text-[#8E8E88] mt-1 leading-relaxed font-medium">{note}</p>}
           </div>
         ))}
         {button && (
           <div className="flex justify-end">
-            <span className="font-dm-mono text-[11px] px-4 py-2 bg-[#A6A6FF] text-[#0A0A0A]">{button}</span>
+            <span className="font-dm-mono text-[11px] px-4 py-2 bg-[#4949DF] text-white rounded-full">{button}</span>
           </div>
         )}
       </div>
@@ -222,7 +222,7 @@ function Screen({ place, title, fields, button }) {
 }
 
 const A = ({ href, children }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="underline text-white hover:text-[#26CC6B]">{children}</a>
+  <a href={href} target="_blank" rel="noopener noreferrer" className="underline text-[#323232] hover:text-[#29995C]">{children}</a>
 );
 
 const TOC = [
@@ -247,29 +247,29 @@ function QuestionCard({ q, job, mine, onRefund, busy }) {
   const failed = job && job.status === 'error';
   const late = job && job.status === 'pending' && old;
   let answer;
-  if (q.status === 'refunded') answer = <p className="text-[#7D7D7D] italic">Refunded.</p>;
-  else if (job && job.status === 'ok' && text) answer = <p className="text-white whitespace-pre-wrap">{text}</p>;
-  else if (failed || (job && job.status === 'ok' && !text)) answer = <p className="text-[#F87171]">The AI call failed.</p>;
-  else answer = <p className="text-[#7D7D7D] italic">{old ? 'No answer came back.' : 'Thinking…'}</p>;
+  if (q.status === 'refunded') answer = <p className="text-[#6A6A66] italic">Refunded.</p>;
+  else if (job && job.status === 'ok' && text) answer = <p className="text-[#323232] whitespace-pre-wrap">{text}</p>;
+  else if (failed || (job && job.status === 'ok' && !text)) answer = <p className="text-[#C0504D]">The AI call failed.</p>;
+  else answer = <p className="text-[#6A6A66] italic">{old ? 'No answer came back.' : 'Thinking…'}</p>;
   return (
-    <div className="border border-[#1F1F1F] bg-[#0A0A0A] p-4">
-      <div className="flex justify-between gap-3 font-dm-mono text-[10px] text-[#5A5A5A] mb-2">
+    <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-4">
+      <div className="flex justify-between gap-3 text-[14px] text-[#8E8E88] mb-2 leading-relaxed font-medium">
         <span>{shortAse1(q.asker)}</span>
         <span>{utc(q.askedAt)}</span>
       </div>
-      <p className="text-[13px] text-[#BABABA] mb-2">{q.question}</p>
-      <div className="text-[13px] leading-[1.6] border-l-2 border-[#1A3A1A] pl-3">{answer}</div>
+      <p className="text-[13px] text-[#4F4F4A] mb-2">{q.question}</p>
+      <div className="text-[13px] leading-[1.6] border-l-2 border-[#CDEBD6] pl-3">{answer}</div>
       {job && job.status !== 'pending' && job.fulfilledAt && (
-        <p className="mt-2 font-dm-mono text-[10px] text-[#5A5A5A]">
+        <p className="mt-2 text-[14px] text-[#8E8E88] leading-relaxed font-medium">
           Answer written on chain by the Worker in{' '}
-          <Link href={`/block/${job.fulfilledAt}`} className="underline hover:text-white">block {Number(job.fulfilledAt).toLocaleString()}</Link>
+          <Link href={`/block/${job.fulfilledAt}`} className="underline hover:text-[#4949DF]">block {Number(job.fulfilledAt).toLocaleString()}</Link>
         </p>
       )}
       {mine && q.status !== 'refunded' && (failed || late) && (
         <button
           onClick={() => onRefund(q.id)}
           disabled={busy}
-          className="mt-3 font-dm-mono text-[11px] uppercase tracking-[0.15em] text-[#26CC6B] hover:text-white disabled:opacity-50"
+          className="mt-3 text-[12px] uppercase tracking-[0.06em] text-[#29995C] hover:text-[#4949DF] disabled:opacity-50 font-bold"
         >
           Take my ASE back
         </button>
@@ -353,8 +353,8 @@ function Demo() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div>
-        <div className="border border-[#1F1F1F] bg-[#0A0A0A] p-5">
-          <label htmlFor="q" className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A]">Your question</label>
+        <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-5">
+          <label htmlFor="q" className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] font-bold">Your question</label>
           <textarea
             id="q"
             value={question}
@@ -362,49 +362,49 @@ function Demo() {
             onChange={(e) => setQuestion(e.target.value)}
             rows={4}
             placeholder="What is a validator, in one sentence?"
-            className="mt-2 w-full bg-black border border-[#1F1F1F] focus:border-[#3A3A3A] outline-none p-3 text-[14px] text-white resize-none"
+            className="mt-2 w-full rounded-[18px] bg-[#F3F5F9] border border-transparent focus:bg-white focus:border-[#4949DF]/40 outline-none p-4 text-[15px] text-[#323232] resize-none transition"
           />
-          <div className="flex items-center justify-between mt-2 font-dm-mono text-[11px] text-[#5A5A5A]">
+          <div className="flex items-center justify-between mt-2 text-[13px] text-[#8E8E88] leading-relaxed font-medium">
             <span>{question.length}/{MAX_QUESTION}</span>
             <span>{fee != null ? `${fmtAse(fee)} ASE per question` : '…'}</span>
           </div>
           <div className="mt-4">
             {connected ? (
               <button onClick={ask} disabled={busy} className="w-full disabled:opacity-50">
-                <CornerBrackets color="#1A3A1A" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
-                  <span className="font-dm-mono text-[13px] font-medium text-[#26CC6B] tracking-[0.15em] uppercase">
+                <CornerBrackets color="#CDEBD6" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
+                  <span className="text-[13px] font-medium text-[#29995C] tracking-[0.06em] uppercase">
                     {busy ? 'Working…' : `Ask · ${fee != null ? fmtAse(fee) : '…'} ASE`}
                   </span>
                 </CornerBrackets>
               </button>
             ) : (
               <button onClick={openConnect} className="w-full">
-                <CornerBrackets color="#3A3A3A" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
-                  <span className="font-dm-mono text-[13px] font-medium text-[#BABABA] tracking-[0.15em] uppercase">Connect wallet to ask</span>
+                <CornerBrackets color="#C9C5BE" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
+                  <span className="text-[13px] font-medium text-[#4F4F4A] tracking-[0.06em] uppercase">Connect wallet to ask</span>
                 </CornerBrackets>
               </button>
             )}
           </div>
           {status && (
-            <p className={`mt-3 font-dm-mono text-[12px] ${status.err ? 'text-[#F87171]' : 'text-[#9A9A9A]'}`}>
+            <p className={`mt-3 font-dm-mono text-[12px] ${status.err ? 'text-[#C0504D]' : 'text-[#77776F]'}`}>
               {status.text}
               {status.txHash && (
                 <>
                   {' '}
-                  <Link href={txPath(status.txHash)} className="underline hover:text-white">{shortHash(status.txHash, 8, 6)}</Link>
+                  <Link href={txPath(status.txHash)} className="underline hover:text-[#4949DF]">{shortHash(status.txHash, 8, 6)}</Link>
                 </>
               )}
             </p>
           )}
-          <dl className="mt-5 pt-4 border-t border-[#1F1F1F] grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-dm-mono text-[11px]">
-            <dt className="text-[#5A5A5A]">Model</dt>
-            <dd className="text-[#BABABA]">{model}, via Asentum</dd>
-            <dt className="text-[#5A5A5A]">Contract</dt>
-            <dd className="truncate"><Link href={`/address/${ASK_AI}`} className="text-[#BABABA] hover:text-white underline">{ASK_AI}</Link></dd>
-            <dt className="text-[#5A5A5A]">Asked so far</dt>
-            <dd className="text-[#BABABA]">{config?.asked ?? '…'}</dd>
+          <dl className="mt-5 pt-4 border-t border-[#E8E6E1] grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-dm-mono text-[11px]">
+            <dt className="text-[#8E8E88]">Model</dt>
+            <dd className="text-[#4F4F4A]">{model}, via Asentum</dd>
+            <dt className="text-[#8E8E88]">Contract</dt>
+            <dd className="truncate"><Link href={`/address/${ASK_AI}`} className="text-[#4F4F4A] hover:text-[#4949DF] hover:underline">{ASK_AI}</Link></dd>
+            <dt className="text-[#8E8E88]">Asked so far</dt>
+            <dd className="text-[#4F4F4A]">{config?.asked ?? '…'}</dd>
           </dl>
-          <p className="mt-4 text-[12px] leading-[1.6] text-[#7D7D7D]">
+          <p className="mt-4 text-[12px] leading-[1.6] text-[#6A6A66]">
             Testnet ASE only. Your question goes on chain in your transaction, then the Worker writes the
             answer on chain in its own transaction a little later. Both are public. If the AI fails or
             doesn&apos;t answer within 10 minutes, a button appears to take your ASE back.
@@ -413,9 +413,9 @@ function Demo() {
 
         {connected && (
           <div className="mt-8">
-            <p className="font-dm-mono text-[11px] uppercase tracking-[0.15em] text-[#7D7D7D] mb-3">Your questions</p>
+            <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] mb-3 font-bold">Your questions</p>
             <div className="space-y-3">
-              {mine.length === 0 && <p className="text-[13px] text-[#5A5A5A]">No questions yet.</p>}
+              {mine.length === 0 && <p className="text-[13px] text-[#8E8E88]">No questions yet.</p>}
               {mine.map(({ q, job }) => (
                 <QuestionCard key={q.id} q={q} job={job} mine onRefund={refund} busy={busy} />
               ))}
@@ -425,9 +425,9 @@ function Demo() {
       </div>
 
       <div>
-        <p className="font-dm-mono text-[11px] uppercase tracking-[0.15em] text-[#7D7D7D] mb-3">Recent questions</p>
+        <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] mb-3 font-bold">Recent questions</p>
         <div className="space-y-3">
-          {recent.length === 0 && <p className="text-[13px] text-[#5A5A5A]">No questions yet. Be the first.</p>}
+          {recent.length === 0 && <p className="text-[13px] text-[#8E8E88]">No questions yet. Be the first.</p>}
           {recent.map(({ q, job }) => (
             <QuestionCard key={q.id} q={q} job={job} />
           ))}
@@ -449,30 +449,30 @@ export default function AskPage() {
     >
       {/* Hero: same split layout as the asentum.com homepage */}
       <section className="relative min-h-[90vh] flex items-center px-[4%] md:py-20 overflow-hidden hero-bg">
-        <div className="w-full max-w-7xl mx-auto flex items-end min-h-[70vh]">
+        <div className="w-full w-full flex items-end min-h-[70vh]">
           <div className="w-full lg:w-[55%] space-y-4 md:space-y-8 text-center lg:text-left pb-0">
-            <p className="font-dm-mono text-[12px] tracking-[0.2em] uppercase text-[#26CC6B]">Build guide · Cron + Vault</p>
-            <h1 className="text-[28px] md:text-[48px] font-bold tracking-tight leading-[1.15] font-plus">
-              <span className="text-[#ACACAC]">Build an AI app that calls a paid API, </span>
-              <span className="text-white">hosted entirely on chain.</span>
+            <p className="text-[12px] tracking-[0.06em] uppercase text-[#29995C] font-bold">Build guide · Cron + Vault</p>
+            <h1 className="text-[28px] md:text-[48px] font-bold tracking-tight leading-[1.15] fig">
+              <span className="text-[#6A6A6A]">Build an AI app that calls a paid API, </span>
+              <span className="text-[#323232]">hosted entirely on chain.</span>
             </h1>
-            <p className="text-sm font-dm-mono text-[#BABABA] leading-relaxed max-w-xl md:px-0 px-4 mx-auto lg:mx-0">
+            <p className="text-sm text-[#4F4F4A] leading-relaxed max-w-xl md:px-0 px-4 mx-auto lg:mx-0 font-medium">
               Ask the AI is one contract. It takes a question and a fee, has the Vault call OpenRouter
               with an API key nobody can read, and lets the chain cron clean up after it. No server, no
               backend, no key in your code. Try it below, then build your own in the IDE in about ten minutes.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start md:gap-8 gap-4">
               <a href="#try">
-                <CornerBrackets color="#3A3A3A" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
-                  <span className="font-dm-mono text-[13px] font-medium text-[#BABABA] tracking-[0.15em] uppercase">Try it live</span>
+                <CornerBrackets color="#C9C5BE" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
+                  <span className="text-[13px] font-medium text-[#4F4F4A] tracking-[0.06em] uppercase">Try it live</span>
                 </CornerBrackets>
               </a>
               <a href="#walkthrough">
-                <CornerBrackets color="#1A3A1A" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
-                  <span className="font-dm-mono text-[13px] font-medium text-[#26CC6B] tracking-[0.15em] uppercase">Read the guide</span>
+                <CornerBrackets color="#CDEBD6" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
+                  <span className="text-[13px] font-medium text-[#29995C] tracking-[0.06em] uppercase">Read the guide</span>
                 </CornerBrackets>
               </a>
-              <a href={IDE_TEMPLATE_URL} target="_blank" rel="noopener noreferrer" className="font-dm-mono text-[13px] font-medium text-[#777777] hover:text-white tracking-[0.15em] underline transition-colors">
+              <a href={IDE_TEMPLATE_URL} target="_blank" rel="noopener noreferrer" className="font-dm-mono text-[13px] font-medium text-[#77776F] hover:text-[#4949DF] tracking-[0.15em] hover:underline transition-colors">
                 Open the IDE
               </a>
             </div>
@@ -481,23 +481,23 @@ export default function AskPage() {
       </section>
 
       {/* Live demo */}
-      <section id="try" className="scroll-mt-20 px-[4%] py-16 border-t border-[#1A1A1A]">
-        <div className="max-w-7xl mx-auto">
-          <p className="font-dm-mono text-[11px] uppercase tracking-[0.15em] text-[#26CC6B] mb-2">Live on testnet</p>
-          <h2 className="font-plus font-bold text-[24px] md:text-[32px] text-white tracking-tight mb-8">Ask the AI</h2>
+      <section id="try" className="scroll-mt-20 px-[4%] py-16 border-t border-[#EFEDE8]">
+        <div className="w-full">
+          <p className="text-[12px] uppercase tracking-[0.06em] text-[#29995C] mb-2 font-bold">Live on testnet</p>
+          <h2 className="fig font-bold text-[24px] md:text-[32px] text-[#323232] tracking-tight mb-8">Ask the AI</h2>
           <Demo />
         </div>
       </section>
 
       {/* Walkthrough */}
-      <section id="walkthrough" className="scroll-mt-20 px-[4%] py-16 border-t border-[#1A1A1A]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-12">
+      <section id="walkthrough" className="scroll-mt-20 px-[4%] py-16 border-t border-[#EFEDE8]">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-12">
           <aside className="hidden lg:block">
             <nav className="sticky top-24 space-y-2">
-              <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-3">On this page</p>
+              <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">On this page</p>
               {TOC.map(([id, label], i) => (
-                <a key={id} href={`#${id}`} className="block font-dm-mono text-[12px] text-[#7D7D7D] hover:text-white transition-colors">
-                  <span className="text-[#3A3A3A] mr-2">{String(i).padStart(2, '0')}</span>{label}
+                <a key={id} href={`#${id}`} className="block font-dm-mono text-[12px] text-[#6A6A66] hover:text-[#4949DF] transition-colors">
+                  <span className="text-[#C9C5BE] mr-2">{String(i).padStart(2, '0')}</span>{label}
                 </a>
               ))}
             </nav>
@@ -536,7 +536,7 @@ export default function AskPage() {
               <p>
                 Your app runs on your key and your credit, so make one for it. Sign in at{' '}
                 <A href="https://openrouter.ai">openrouter.ai</A>, add a few dollars of credit, then open{' '}
-                <span className="text-white">Keys</span> and create a key. It starts with <C>sk-or-</C>.
+                <span className="text-[#323232]">Keys</span> and create a key. It starts with <C>sk-or-</C>.
               </p>
               <p>
                 A good habit: give this key a monthly spending limit on OpenRouter. Gemini 2.5 Flash Lite, the model
@@ -548,7 +548,7 @@ export default function AskPage() {
               <p>
                 Open the <A href={IDE_TEMPLATE_URL}>Ask the AI template</A> in the IDE. The whole contract is in the
                 editor, ready to go. Connect your wallet in the top right, then press{' '}
-                <span className="text-white">Deploy</span> and confirm in your wallet.
+                <span className="text-[#323232]">Deploy</span> and confirm in your wallet.
               </p>
               <p>
                 When it lands, the IDE switches to your deployed contract. Its address (starting <C>ase1</C>) is at
@@ -559,7 +559,7 @@ export default function AskPage() {
             <Step id="secret" n="3" title="Add your key to the Vault">
               <p>
                 Open the <A href={IDE_VAULT_URL}>Vault page</A> in the IDE and fill in{' '}
-                <span className="text-white">Add a secret</span>. Put the whole header value in, with{' '}
+                <span className="text-[#323232]">Add a secret</span>. Put the whole header value in, with{' '}
                 <C>Bearer</C> and a space in front of the key, because the Worker sends it exactly as you stored it.
               </p>
               <Screen
@@ -575,7 +575,7 @@ export default function AskPage() {
               <p>
                 Your key is encrypted in your browser before anything is sent, so what goes on chain can only be
                 opened by the Worker. Only the contracts you list can have it used for them, so nobody else can spend
-                your credit. When it&apos;s saved, the page shows a <span className="text-white">secret id</span>{' '}
+                your credit. When it&apos;s saved, the page shows a <span className="text-[#323232]">secret id</span>{' '}
                 (sid). Copy it. The sid isn&apos;t secret, it just points at your encrypted key.
               </p>
             </Step>
@@ -606,7 +606,7 @@ export default function AskPage() {
               <p>
                 Each wallet can have two questions waiting at a time. <C>sweep()</C> closes questions older than 10
                 minutes, so people can ask again. Rather than run it yourself, let the chain do it. Open the{' '}
-                <A href={IDE_CRON_URL}>Cron page</A> and press <span className="text-white">New job</span>.
+                <A href={IDE_CRON_URL}>Cron page</A> and press <span className="text-[#323232]">New job</span>.
               </p>
               <Screen
                 place="ide.asentum.com/cron"
@@ -635,8 +635,8 @@ export default function AskPage() {
               </p>
               <p>
                 A few seconds later the answer is on chain. To see it, open the Vault page, pick your job under{' '}
-                <span className="text-white">Recent jobs</span>, and read the{' '}
-                <span className="text-white">Response</span>. Or call the free views <C>recent</C> and{' '}
+                <span className="text-[#323232]">Recent jobs</span>, and read the{' '}
+                <span className="text-[#323232]">Response</span>. Or call the free views <C>recent</C> and{' '}
                 <C>question</C> on the Interact tab: each question has a <C>jobId</C>, and the answer sits on that
                 Vault job.
               </p>
@@ -655,7 +655,7 @@ export default function AskPage() {
                 call with a message if something is wrong.
               </p>
               <p>
-                <span className="text-white">Asking.</span> <C>ask()</C> checks the question and the fee, then
+                <span className="text-[#323232]">Asking.</span> <C>ask()</C> checks the question and the fee, then
                 writes out the exact HTTP request it wants made: URL, headers, body. The API key isn&apos;t in it.{' '}
                 <C>secretAs</C> tells the Worker to put the key in the <C>Authorization</C> header. <C>E(vault)</C>{' '}
                 calls the Vault, and <C>requestDecryption</C> opens the job. The Vault checks your contract is
@@ -663,13 +663,13 @@ export default function AskPage() {
               </p>
               <Code code={CODE_ASK} file="ask-ai.js · ask()" />
               <p>
-                <span className="text-white">Cleaning up.</span> <C>sweep()</C> walks the open questions and closes
+                <span className="text-[#323232]">Cleaning up.</span> <C>sweep()</C> walks the open questions and closes
                 the old ones. It only touches the contract&apos;s own storage, which keeps it cheap and safe to run on
                 a timer.
               </p>
               <Code code={CODE_SWEEP} file="ask-ai.js · sweep()" />
               <p>
-                <span className="text-white">Refunds.</span> If the AI call failed, or never came back within 10
+                <span className="text-[#323232]">Refunds.</span> If the AI call failed, or never came back within 10
                 minutes, the asker calls <C>refund()</C>. It asks the Vault what happened to the job and sends the fee
                 back with <C>transfer</C>. The demo above shows a button for this automatically.
               </p>
@@ -679,37 +679,37 @@ export default function AskPage() {
             <Step id="run" n="8" title="Running it">
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <span className="text-white">Fees.</span> Fees collect in the contract. Take them out with{' '}
+                  <span className="text-[#323232]">Fees.</span> Fees collect in the contract. Take them out with{' '}
                   <C>withdraw</C> (amount in ASE) to cover your API bill.
                 </li>
                 <li>
-                  <span className="text-white">Changing the key.</span> On the Vault page, open your secret and use{' '}
-                  <span className="text-white">Replace value</span>. The sid stays the same, so the contract keeps
+                  <span className="text-[#323232]">Changing the key.</span> On the Vault page, open your secret and use{' '}
+                  <span className="text-[#323232]">Replace value</span>. The sid stays the same, so the contract keeps
                   working.
                 </li>
                 <li>
-                  <span className="text-white">Fee and model.</span> <C>setConfig</C> changes the fee, the model
+                  <span className="text-[#323232]">Fee and model.</span> <C>setConfig</C> changes the fee, the model
                   or the answer length, no redeploy needed.
                 </li>
                 <li>
-                  <span className="text-white">Answer length.</span> The Worker returns the first 1,024 characters
+                  <span className="text-[#323232]">Answer length.</span> The Worker returns the first 1,024 characters
                   of the API&apos;s response, so ask the API for short answers or just the fields you need.
                 </li>
                 <li>
-                  <span className="text-white">Trust.</span> The Worker is run by Asentum. Your key is never on chain
+                  <span className="text-[#323232]">Trust.</span> The Worker is run by Asentum. Your key is never on chain
                   in readable form and only your contracts can use it, but the Worker does see it in memory while it
                   makes the call.
                 </li>
                 <li>
-                  <span className="text-white">Beyond AI.</span> Nothing here is AI specific. Change the URL, body
+                  <span className="text-[#323232]">Beyond AI.</span> Nothing here is AI specific. Change the URL, body
                   and header and the same pattern works for any API with a key: weather, prices, search, email,
                   images.
                 </li>
               </ul>
               <div className="pt-4">
                 <a href={IDE_TEMPLATE_URL} target="_blank" rel="noopener noreferrer" className="inline-block">
-                  <CornerBrackets color="#1A3A1A" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
-                    <span className="font-dm-mono text-[13px] font-medium text-[#26CC6B] tracking-[0.15em] uppercase">Open the template in the IDE</span>
+                  <CornerBrackets color="#CDEBD6" size={12} thickness={1} className="flex items-center justify-center h-12 px-8 cursor-pointer">
+                    <span className="text-[13px] font-medium text-[#29995C] tracking-[0.06em] uppercase">Open the template in the IDE</span>
                   </CornerBrackets>
                 </a>
               </div>

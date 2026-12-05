@@ -70,10 +70,10 @@ export default function ContractsPage() {
 
   return (
     <Layout title="Contracts">
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="font-plus text-[28px] md:text-[36px] font-bold text-white mb-2">Contracts</h1>
-          <p className="font-dm-mono text-[12px] text-[#7D7D7D]">
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full">
+          <h1 className="fig text-[38px] md:text-[56px] font-semibold leading-[1.05] tracking-[-0.02em] text-[#323232] mb-2">Contracts</h1>
+          <p className="text-[14px] text-[#6A6A66] leading-relaxed font-medium">
             Every contract deployed on the chain, detected from deploy receipts. Community contracts
             deployed through the IDE appear here automatically.
           </p>
@@ -84,14 +84,14 @@ export default function ContractsPage() {
       <section className="dash-border-t">
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div className="flex flex-col items-center justify-center text-center px-6 py-8 min-h-[120px] dash-sep-r-desktop">
-            <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-3">Total deployed</p>
-            <p className="font-plus text-[26px] md:text-[32px] font-bold tabular-nums leading-none text-white">
+            <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">Total deployed</p>
+            <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none text-[#323232]">
               {contracts == null ? '-' : list.length}
             </p>
           </div>
           <div className="flex flex-col items-center justify-center text-center px-6 py-8 min-h-[120px]">
-            <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-3">Ecosystem</p>
-            <p className="font-plus text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: '#A6A6FF' }}>
+            <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">Ecosystem</p>
+            <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: '#4949DF' }}>
               {contracts == null ? '-' : labelled}
             </p>
           </div>
@@ -99,58 +99,58 @@ export default function ContractsPage() {
       </section>
 
       {error && (
-        <section className="dash-border-t px-[4%] py-4">
-          <p className="font-dm-mono text-[12px] text-[#F87171]">{scrubAddresses(error)}</p>
+        <section className="px-[6%] py-4">
+          <p className="text-[14px] text-[#C0504D] leading-relaxed font-medium">{scrubAddresses(error)}</p>
         </section>
       )}
 
       {/* Contracts table */}
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto">
-          <div className="border border-[#1F1F1F] bg-[#0A0A0A] overflow-x-auto">
-            <table className="w-full text-[12px]">
-              <thead className="bg-[#0F0F0F] border-b border-[#1F1F1F]">
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full">
+          <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden overflow-x-auto">
+            <table className="w-full text-[14px]">
+              <thead className="bg-[#F3F5F9]/70">
                 <tr>
-                  <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Contract</th>
-                  <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Label</th>
-                  <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Deployer</th>
-                  <th className="text-right px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Calls</th>
-                  <th className="text-right px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">Deployed</th>
+                  <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Contract</th>
+                  <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Label</th>
+                  <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Deployer</th>
+                  <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Calls</th>
+                  <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Deployed</th>
                 </tr>
               </thead>
               <tbody>
                 {contracts == null && (
-                  <tr><td colSpan={5} className="px-4 py-6 font-dm-mono text-[12px] text-[#5A5A5A] text-center">Loading…</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">Loading…</td></tr>
                 )}
                 {contracts != null && list.length === 0 && (
-                  <tr><td colSpan={5} className="px-4 py-6 font-dm-mono text-[12px] text-[#5A5A5A] text-center">No contracts indexed yet.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">No contracts indexed yet.</td></tr>
                 )}
                 {list.map((c) => {
                   const addr = (c.address || '');
                   const label = KNOWN_LABELS[addr.toLowerCase()] || systemName(addr) || null;
                   return (
-                    <tr key={addr} className="border-b border-[#1A1A1A] hover:bg-[#0F0F0F]">
-                      <td className="px-4 py-3">
-                        <Link href={addressPath(addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
+                    <tr key={addr} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
+                      <td className="px-5 py-4">
+                        <Link href={addressPath(addr)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
                           {shortAddr(addr)}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 font-dm-mono text-[12px]" style={{ color: label ? '#CACACA' : '#5A5A5A' }}>
+                      <td className="px-5 py-4 font-dm-mono text-[12px]" style={{ color: label ? '#45453F' : '#8E8E88' }}>
                         {label || '-'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         {c.deployer ? (
-                          <Link href={addressPath(c.deployer)} className="font-dm-mono text-[11px] text-[#7D7D7D] hover:text-white">
+                          <Link href={addressPath(c.deployer)} className="font-dm-mono text-[11px] text-[#6A6A66] hover:text-[#4949DF]">
                             {shortAddr(c.deployer)}
                           </Link>
-                        ) : <span className="text-[#5A5A5A]">-</span>}
+                        ) : <span className="text-[#8E8E88]">-</span>}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono text-[#CACACA] tabular-nums">
+                      <td className="px-5 py-4 text-right font-dm-mono text-[#45453F] tabular-nums">
                         {typeof c.txCount === 'number' ? c.txCount.toLocaleString() : '-'}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono text-[#7D7D7D] tabular-nums">
+                      <td className="px-5 py-4 text-right font-dm-mono text-[#6A6A66] tabular-nums">
                         {c.deployTx ? (
-                          <Link href={`/tx/${c.deployTx}`} className="text-[#7D7D7D] hover:text-white" title={c.timestamp ? relativeTime(c.timestamp) : ''}>
+                          <Link href={`/tx/${c.deployTx}`} className="text-[#6A6A66] hover:text-[#4949DF]" title={c.timestamp ? relativeTime(c.timestamp) : ''}>
                             #{Number(c.deployBlock).toLocaleString()}
                           </Link>
                         ) : `#${Number(c.deployBlock).toLocaleString()}`}

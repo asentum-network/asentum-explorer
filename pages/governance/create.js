@@ -19,8 +19,8 @@ const CATEGORIES = [
   { id: 'aip', label: 'AIP', desc: 'Asentum improvement proposal' },
 ];
 
-const INPUT = 'w-full px-3 py-2.5 bg-[#050505] border border-[#1F1F1F] text-white placeholder:text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] transition-colors font-dm-mono text-[13px]';
-const LABEL = 'block font-dm-mono text-[10px] text-[#7D7D7D] tracking-[0.15em] uppercase mb-2';
+const INPUT = 'w-full px-3 py-2.5 bg-[#F6F6F3] border border-[#E8E6E1] text-[#323232] placeholder:text-[#C9C5BE] focus:outline-none focus:border-[#C9C5BE] transition-colors font-dm-mono text-[13px]';
+const LABEL = 'block text-[12px] text-[#6A6A66] tracking-[0.06em] uppercase mb-2 font-bold';
 
 export default function CreateProposal() {
   const client = useAsentum();
@@ -91,52 +91,52 @@ export default function CreateProposal() {
 
   return (
     <Layout title="Create proposal">
-      <section className="dash-border-t px-[4%] py-12">
+      <section className="px-[6%] py-10 md:py-14">
         <div className="max-w-3xl mx-auto">
-          <Link href="/governance" className="inline-flex items-center gap-1 font-dm-mono text-[11px] uppercase tracking-[0.1em] text-[#7D7D7D] hover:text-white mb-4">
+          <Link href="/governance" className="inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] hover:text-[#4949DF] mb-4 font-bold">
             <ChevronLeft className="w-3.5 h-3.5" /> Governance
           </Link>
 
-          <h1 className="font-plus text-[28px] md:text-[36px] font-bold text-white mb-2">Create proposal</h1>
-          <p className="font-dm-mono text-[12px] text-[#7D7D7D] leading-relaxed mb-8">
+          <h1 className="fig text-[38px] md:text-[56px] font-semibold leading-[1.05] tracking-[-0.02em] text-[#323232] mb-2">Create proposal</h1>
+          <p className="text-[14px] text-[#6A6A66] leading-relaxed mb-8 font-medium">
             Requires a 100 ASE bond. If the proposal reaches quorum (1,000 ASE of votes, not counting your own vote),
             the bond is returned when it is executed, whatever the outcome. Without quorum the bond is forfeited.
           </p>
 
           {!open ? (
             chainHeight == null && !heightFailed ? (
-              <p className="font-dm-mono text-[12px] text-[#5A5A5A]">Loading...</p>
+              <p className="text-[14px] text-[#8E8E88] leading-relaxed font-medium">Loading...</p>
             ) : (
               <PausedNote>{governancePausedNote(chainHeight, heightFailed)}</PausedNote>
             )
           ) : !connected ? (
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <p className="font-dm-mono text-[12px] text-[#7D7D7D]">Connect your Asentum wallet to create a proposal.</p>
+            <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <p className="text-[14px] text-[#6A6A66] leading-relaxed font-medium">Connect your Asentum wallet to create a proposal.</p>
               <button
                 type="button"
                 onClick={openConnect}
-                className="flex-shrink-0 px-4 py-2.5 font-dm-mono text-[11px] tracking-[0.1em] uppercase border border-[#1A3A1A] bg-[#0A1408] text-[#4ADE80] hover:border-[#2A5A2A] transition-colors cursor-pointer"
+                className="flex-shrink-0 transition-colors cursor-pointer disabled:opacity-50 rounded-full bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4] px-5 py-3 text-[15px] font-bold"
               >
                 Connect wallet
               </button>
             </div>
           ) : txHash ? (
-            <div className="border border-[#1A3A1A] bg-[#0A1408] p-6 space-y-3">
-              <p className="font-plus font-bold text-[18px] text-[#4ADE80]">
+            <div className="border border-[#CDEBD6] bg-[#EEF8F1] p-6 space-y-3">
+              <p className="fig font-bold text-[18px] text-[#29995C]">
                 Proposal created{newId != null ? ` (#${newId})` : ''}
               </p>
-              <div className="flex flex-col gap-2 font-dm-mono text-[12px]">
+              <div className="flex flex-col gap-2 text-[14px] leading-relaxed font-medium">
                 {newId != null && (
-                  <Link href={`/governance/${newId}`} className="text-[#A6A6FF] hover:text-white">Open the proposal →</Link>
+                  <Link href={`/governance/${newId}`} className="text-[#4949DF] hover:text-[#4949DF]">Open the proposal →</Link>
                 )}
-                <Link href={txPath(txHash)} className="text-[#A6A6FF] hover:text-white">View transaction →</Link>
-                <Link href="/governance" className="text-[#A1A1A6] hover:text-white">Back to governance →</Link>
+                <Link href={txPath(txHash)} className="text-[#4949DF] hover:text-[#4949DF]">View transaction →</Link>
+                <Link href="/governance" className="text-[#55554F] hover:text-[#4949DF]">Back to governance →</Link>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="border border-[#1F1F1F] bg-[#0A0A0A] p-5 md:p-6 space-y-6">
-              <div className="flex items-center gap-2 font-dm-mono text-[11px] text-[#7D7D7D]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#26CC6B]" />
+            <form onSubmit={handleSubmit} className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-5 md:p-6 space-y-6">
+              <div className="flex items-center gap-2 text-[13px] text-[#6A6A66] leading-relaxed font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#29995C]" />
                 Proposing as {displayAddr(address)}
               </div>
 
@@ -163,10 +163,10 @@ export default function CreateProposal() {
                       type="button"
                       onClick={() => setCategory(c.id)}
                       aria-pressed={category === c.id}
-                      className={`text-left p-3 border transition-colors cursor-pointer ${category === c.id ? 'border-[#1A1A3A] bg-[#0A0A20]' : 'border-[#1F1F1F] bg-[#050505] hover:border-[#2A2A2A]'}`}
+                      className={`text-left p-3 border transition-colors cursor-pointer ${category === c.id ? 'border-[#DCD9F7] bg-[#F1F0FF]' : 'border-[#E8E6E1] bg-[#F6F6F3] hover:border-[#DCD9D3]'}`}
                     >
-                      <p className={`font-plus font-semibold text-[13px] ${category === c.id ? 'text-[#A6A6FF]' : 'text-[#BABABA]'}`}>{c.label}</p>
-                      <p className="font-dm-mono text-[10px] text-[#5A5A5A] mt-0.5">{c.desc}</p>
+                      <p className={`fig font-semibold text-[13px] ${category === c.id ? 'text-[#4949DF]' : 'text-[#4F4F4A]'}`}>{c.label}</p>
+                      <p className="text-[14px] text-[#8E8E88] mt-0.5 leading-relaxed font-medium">{c.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -206,15 +206,15 @@ export default function CreateProposal() {
                 <button
                   type="submit"
                   disabled={submitting || !title.trim() || !description.trim()}
-                  className="w-full py-3 font-dm-mono text-[12px] tracking-[0.1em] uppercase border border-[#1A3A1A] bg-[#0A1408] text-[#4ADE80] hover:border-[#2A5A2A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full py-3 text-[12px] tracking-[0.06em] uppercase border border-[#CDEBD6] bg-[#EEF8F1] text-[#29995C] hover:border-[#BFE6CC] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-bold"
                 >
                   {submitting ? 'Waiting for confirmation...' : 'Submit proposal (100 ASE bond)'}
                 </button>
 
-                {error && <p className="font-dm-mono text-[12px] text-[#F87171] mt-4">{scrubAddresses(error)}</p>}
+                {error && <p className="text-[14px] text-[#C0504D] mt-4 leading-relaxed font-medium">{scrubAddresses(error)}</p>}
                 {errorTx && (
                   <p className="mt-2">
-                    <Link href={txPath(errorTx)} className="font-dm-mono text-[11px] text-[#A6A6FF] hover:text-white underline">
+                    <Link href={txPath(errorTx)} className="font-dm-mono text-[11px] text-[#4949DF] hover:text-[#4949DF] hover:underline">
                       View transaction →
                     </Link>
                   </p>

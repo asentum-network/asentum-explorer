@@ -76,25 +76,12 @@ function isHiddenDormant(v, head, seated) {
   return true;
 }
 
-function Stat({ label, value, sub, color, top, right }) {
-  let lineClass = '';
-  if (top && right) lineClass = 'dash-t-and-r-desktop';
-  else if (top) lineClass = 'dash-border-t';
-  else if (right) lineClass = 'dash-sep-r-desktop';
-  const classes = [
-    'flex flex-col items-center justify-center text-center px-6 py-10 min-h-[160px]',
-    lineClass,
-  ].filter(Boolean).join(' ');
+function Stat({ label, value, sub, color }) {
   return (
-    <div className={classes}>
-      <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-3">{label}</p>
-      <p
-        className="font-plus text-[26px] md:text-[32px] font-bold tabular-nums leading-none"
-        style={{ color: color || '#FFFFFF' }}
-      >
-        {value}
-      </p>
-      {sub && <p className="font-dm-mono text-[11px] text-[#7D7D7D] mt-2 leading-relaxed">{sub}</p>}
+    <div className="rounded-[24px] md:rounded-[28px] bg-[#F3F5F9] p-6 md:p-7 min-w-0">
+      <p className="text-[14px] md:text-[15px] font-semibold text-[#6A6A66]">{label}</p>
+      <p className="fig mt-1 text-[30px] md:text-[40px] font-bold tabular-nums leading-tight" style={{ color: color || '#323232' }}>{value}</p>
+      {sub && <p className="text-[13px] md:text-[14px] font-semibold text-[#6A6A66] mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -109,17 +96,17 @@ const STATUS_STYLE = {
   // seated = holds a seat in the current epoch's committee (/v3/committee).
   // Since the committee lottery a seat is either a core seat (top stakes)
   // or a lottery seat (drawn by stake from the rest).
-  seated:               { label: 'SEATED',        color: '#4ADE80', bg: '#0A1408', border: '#1A3A1A' },
-  core:                 { label: 'SEATED · CORE',    color: '#4ADE80', bg: '#0A1408', border: '#1A3A1A' },
-  lottery:              { label: 'SEATED · LOTTERY', color: '#2DD4BF', bg: '#06171A', border: '#123A3A' },
+  seated:               { label: 'SEATED',        color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
+  core:                 { label: 'Seated · Core',    color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
+  lottery:              { label: 'Seated · Lottery', color: '#1F9E8E', bg: '#EAF7F5', border: '#CDEDE8' },
   // signing = signed recently, but not necessarily seated this epoch.
-  signing:              { label: 'ACTIVE',        color: '#2DAEFF', bg: '#081720', border: '#12324A' },
-  waiting_epoch_entry:  { label: 'WAITING EPOCH', color: '#A6A6FF', bg: '#0A0A20', border: '#1A1A3A' },
-  dormant:              { label: 'DORMANT',       color: '#F29751', bg: '#231409', border: '#4A2911' },
-  pending_bond:         { label: 'PENDING BOND',  color: '#7D7D7D', bg: '#141414', border: '#2A2A2A' },
-  tombstoned:           { label: 'TOMBSTONED',    color: '#F87171', bg: '#200A0A', border: '#3A1A1A' },
+  signing:              { label: 'Active',        color: '#2B7FD9', bg: '#EBF4FC', border: '#CFE3F7' },
+  waiting_epoch_entry:  { label: 'Waiting epoch', color: '#4949DF', bg: '#F1F0FF', border: '#DCD9F7' },
+  dormant:              { label: 'Dormant',       color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
+  pending_bond:         { label: 'Pending bond',  color: '#6A6A66', bg: '#F3F5F9', border: '#DCD9D3' },
+  tombstoned:           { label: 'Tombstoned',    color: '#C0504D', bg: '#FBE9E8', border: '#F0C6C4' },
   // Legacy fallback labels used before committeeState existed.
-  idle:                 { label: 'IDLE',          color: '#F29751', bg: '#231409', border: '#4A2911' },
+  idle:                 { label: 'Idle',          color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
 };
 const STATUS_RANK = {
   core: 0,
@@ -315,11 +302,11 @@ export default function ValidatorsPage() {
 
   return (
     <Layout title="Validators">
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="font-plus text-[28px] md:text-[36px] font-bold text-white mb-2">Validators</h1>
-          <p className="font-dm-mono text-[12px] text-[#7D7D7D]">
-            Live Phase B heartbeat over the last {HEARTBEAT_LOOKBACK} blocks
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full">
+          <h1 className="fig text-[38px] md:text-[56px] font-semibold leading-[1.05] tracking-[-0.02em] text-[#323232] mb-2">Validators</h1>
+          <p className="mt-3 max-w-[720px] text-[17px] md:text-[18px] font-medium text-[#6A6A66]">
+            Live heartbeat over the last {HEARTBEAT_LOOKBACK} blocks
             {heartbeatFrom != null && heartbeatHead != null
               ? <> (#{heartbeatFrom.toLocaleString()} → #{heartbeatHead.toLocaleString()})</>
               : null}.
@@ -329,8 +316,8 @@ export default function ValidatorsPage() {
       </section>
 
       {/* Stats band */}
-      <section className="dash-border-t">
-        <div className="grid grid-cols-1 md:grid-cols-3">
+      <section className="px-[6%]">
+        <div className="w-full grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           <Stat
             label="Seated"
             value={committee ? seatedSet.size : '-'}
@@ -339,47 +326,40 @@ export default function ValidatorsPage() {
                 ? `${coreCount} core · ${lotteryCount} lottery · epoch ${Number(committee.epoch).toLocaleString()}`
                 : committee?.epoch ? `in the epoch ${Number(committee.epoch).toLocaleString()} committee` : 'in the current committee'
             }
-            color="#4ADE80"
-            right
+            color="#29995C"
           />
           <Stat
             label="Active"
             value={signingCount != null ? signingCount : '-'}
             sub="signed recently · not all hold a seat this epoch"
-            color="#2DAEFF"
-            right
+            color="#2B7FD9"
           />
           <Stat
             label="Dormant"
             value={dormantCount != null ? dormantCount : '-'}
             sub="not signing · back in the draw after an epoch entry"
-            color="#F29751"
+            color="#C4622D"
           />
           <Stat
             label="Total bonded"
             value={total != null ? total : '-'}
             sub={`${Number(totalBondedAse).toLocaleString()} ASE bonded by listed validators`}
-            top
-            right
           />
           <Stat
             label="Min self-bond"
             value="500"
             sub="ASE per validator (chain-enforced)"
-            top
-            right
           />
           <Stat
             label="Reward cap"
             value="10%"
             sub="per-block, anti-concentration"
-            color="#F29751"
-            top
+            color="#C4622D"
           />
         </div>
         {hiddenCount > 0 && (
-          <div className="px-[4%] py-3 dash-border-t">
-            <p className="max-w-6xl mx-auto font-dm-mono text-[11px] text-[#5A5A5A]">
+          <div className="pt-4">
+            <p className="w-full text-[14px] font-medium text-[#6A6A66]">
               Hiding {hiddenCount} validator{hiddenCount === 1 ? '' : 's'} that {hiddenCount === 1 ? 'has' : 'have'} not signed in the last {DORMANT_HIDE_AFTER_BLOCKS.toLocaleString()} blocks.
             </p>
           </div>
@@ -388,18 +368,18 @@ export default function ValidatorsPage() {
 
       {/* Currently scheduled */}
       {scheduledProposer && (
-        <section className="dash-border-t px-[4%] py-6">
-          <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-              <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#5A5A5A] mb-1">Currently proposing</p>
+        <section className="px-[6%] py-5">
+          <div className="w-full flex flex-col md:flex-row md:items-center gap-3 md:gap-4 rounded-[24px] border border-[#EFEDE8] bg-white px-6 md:px-7 py-5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0 flex-1">
+              <span className="flex items-center gap-2.5 font-bold"><span className="h-2.5 w-2.5 rounded-full bg-[#29995C]" />Currently proposing</span>
               <Link
                 href={addressPath(scheduledProposer)}
-                className="font-dm-mono text-[14px] text-[#A6A6FF] hover:text-white"
+                className="font-dm-mono text-[14px] text-[#4949DF] hover:underline break-all"
               >
                 {scheduledProposer}
               </Link>
             </div>
-            <div className="font-dm-mono text-[11px] text-[#7D7D7D] tabular-nums">
+            <div className="font-dm-mono text-[11px] text-[#6A6A66] tabular-nums">
               h={consensusHeight ?? '-'} · r={consensusRound ?? '-'} · phase={consensus?.phase || '-'}
             </div>
           </div>
@@ -407,107 +387,113 @@ export default function ValidatorsPage() {
       )}
 
       {error && (
-        <section className="dash-border-t px-[4%] py-4">
-          <p className="font-dm-mono text-[12px] text-[#F87171]">{scrubAddresses(error)}</p>
+        <section className="px-[6%] py-4">
+          <p className="text-[14px] text-[#C0504D] leading-relaxed font-medium">{scrubAddresses(error)}</p>
         </section>
       )}
 
       {/* Validator table */}
-      <section className="dash-border-t px-[4%] py-10">
-        <div className="max-w-6xl mx-auto">
+      <section className="px-[6%] py-8 md:py-10">
+        <div className="w-full">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
-            <h2 className="font-plus font-bold text-white text-[18px]">All validators</h2>
+            <h2 className="fig font-semibold text-[#323232] text-[28px] md:text-[36px]">All validators</h2>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by address (ase1…)"
               spellCheck={false}
-              className="w-full md:w-[340px] bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#3A3A3A] outline-none px-3 py-2 font-dm-mono text-[12px] text-white"
+              className="w-full md:w-[340px] h-11 rounded-full bg-[#F3F5F9] border border-transparent focus:bg-white focus:border-[#4949DF]/40 outline-none px-5 text-[14px] font-medium text-[#323232] transition"
             />
           </div>
           {query.trim() && (
-            <p className="font-dm-mono text-[11px] text-[#5A5A5A] mb-3">
+            <p className="text-[13px] text-[#8E8E88] mb-3 leading-relaxed font-medium">
               {rows.length} match{rows.length === 1 ? '' : 'es'}, including validators normally hidden for not signing recently.
             </p>
           )}
-          <div className="border border-[#1F1F1F] bg-[#0A0A0A] overflow-x-auto">
-            <table className="w-full text-[12px]">
-              <thead className="bg-[#0F0F0F] border-b border-[#1F1F1F]">
+          <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden overflow-x-auto">
+            <table className="w-full min-w-[1000px] text-[14px]">
+              <thead className="bg-[#F3F5F9]/70">
                 <tr>
-                  <th className="text-left px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] text-[#7D7D7D]">#</th>
+                  <th className="text-left px-4 py-3.5 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">#</th>
                   {COLUMNS.map((c) => (
                     <th
                       key={c.key}
                       title={c.title}
                       onClick={() => setSort((cur) => (cur.key === c.key ? { key: c.key, dir: cur.dir === 'asc' ? 'desc' : 'asc' } : { key: c.key, dir: c.dir }))}
-                      className={`${c.align === 'right' ? 'text-right' : 'text-left'} px-4 py-3 font-dm-mono text-[10px] uppercase tracking-[0.1em] cursor-pointer select-none whitespace-nowrap ${sort.key === c.key ? 'text-white' : 'text-[#7D7D7D] hover:text-[#BABABA]'}`}
+                      className={`${c.align === 'right' ? 'text-right' : 'text-left'} px-4 py-3.5 text-[12px] uppercase tracking-[0.08em] cursor-pointer select-none whitespace-nowrap ${sort.key === c.key ? 'text-[#4949DF]' : 'text-[#6A6A66] hover:text-[#323232]'} font-semibold`}
                     >
                       {c.label}
-                      <span className="ml-1 text-[#5A5A5A]">{sort.key === c.key ? (sort.dir === 'asc' ? '▲' : '▼') : ''}</span>
+                      <span className="ml-1 text-[#8E8E88]">{sort.key === c.key ? (sort.dir === 'asc' ? '▲' : '▼') : ''}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={COLUMNS.length + 1} className="px-4 py-6 font-dm-mono text-[12px] text-[#5A5A5A] text-center">{!data ? 'Loading…' : query.trim() ? 'No validator matches that address.' : 'No validators to show.'}</td></tr>
+                  <tr><td colSpan={COLUMNS.length + 1} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">{!data ? 'Loading…' : query.trim() ? 'No validator matches that address.' : 'No validators to show.'}</td></tr>
                 )}
                 {rows.map((r, i) => {
                   const style = STATUS_STYLE[r.status] || STATUS_STYLE.dormant;
                   return (
                     <tr
                       key={r.addr || i}
-                      className="border-b border-[#1A1A1A] hover:bg-[#0F0F0F]"
-                      style={r.isScheduled ? { backgroundColor: '#080A14' } : null}
+                      className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0"
+                      style={r.isScheduled ? { backgroundColor: '#F1F0FF' } : null}
                     >
-                      <td className="px-4 py-3 font-dm-mono text-[#5A5A5A] tabular-nums">
+                      <td className="px-4 py-3.5 text-[#8E8E88] tabular-nums">
                         {i + 1}
-                        {r.isScheduled && <span className="ml-2 text-[#A6A6FF]" title="Currently scheduled proposer">●</span>}
+                        {r.isScheduled && <span className="ml-2 text-[#4949DF]" title="Currently scheduled proposer">●</span>}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         {r.addr ? (
-                          <Link href={addressPath(r.addr)} title={formatAddress(r.addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
+                          <Link href={addressPath(r.addr)} title={formatAddress(r.addr)} className="font-dm-mono text-[13px] text-[#4949DF] hover:underline whitespace-nowrap">
                             <NameLabel addr={r.addr}>{shortAse1(r.addr)}</NameLabel>
                           </Link>
-                        ) : <span className="text-[#5A5A5A]">-</span>}
+                        ) : <span className="text-[#8E8E88]">-</span>}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono text-white tabular-nums" title={`${wholeAse(r.stake)} ASE`}>
+                      <td className="px-4 py-3.5 text-right font-bold text-[#323232] tabular-nums whitespace-nowrap" title={`${wholeAse(r.stake)} ASE`}>
                         {compactAse(r.stake)}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono tabular-nums" style={{ color: r.produced > 0 ? '#A6A6FF' : '#5A5A5A' }}>
+                      <td className="px-4 py-3.5 text-right tabular-nums" style={{ color: r.produced > 0 ? '#4949DF' : '#8E8E88' }}>
                         {r.produced.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono text-[#4ADE80] tabular-nums">
+                      <td className="px-4 py-3.5 text-right text-[#29995C] tabular-nums whitespace-nowrap">
                         {r.balance != null ? wholeAse(r.balance) : '-'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         <span
-                          className="inline-block font-dm-mono text-[10px] tracking-[0.1em] uppercase px-2 py-1 whitespace-nowrap"
-                          style={{ color: style.color, backgroundColor: style.bg, border: `1px solid ${style.border}` }}
+                          className="inline-block rounded-full text-[13px] px-3 py-1 whitespace-nowrap font-bold"
+                          style={{ color: style.color, backgroundColor: style.bg }}
                         >
                           {style.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono tabular-nums" style={{ color: r.ratio == null ? '#5A5A5A' : r.ratio >= 0.9 ? '#4ADE80' : r.ratio >= 0.5 ? '#F29751' : '#7D7D7D' }}>
-                        {r.ratio == null ? '-' : `${(r.ratio * 100).toFixed(0)}%`}
-                        {r.signedBlocks != null && (
-                          <span className="text-[#5A5A5A] ml-1">({r.signedBlocks}/{HEARTBEAT_LOOKBACK})</span>
-                        )}
+                      <td className="px-4 py-3.5">
+                        {r.ratio == null ? <span className="text-[#8E8E88]">-</span> : (() => {
+                          const c = r.ratio >= 0.9 ? '#29995C' : r.ratio > 0 ? '#D97726' : '#C0504D';
+                          return (
+                            <div className="flex items-center justify-end gap-2.5 whitespace-nowrap">
+                              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#F3F5F9]"><div className="h-full rounded-full" style={{ width: `${Math.round(r.ratio * 100)}%`, background: c }} /></div>
+                              <span className="font-bold tabular-nums w-10 text-right" style={{ color: c }}>{(r.ratio * 100).toFixed(0)}%</span>
+                              {r.signedBlocks != null && <span className="text-[#8E8E88] tabular-nums text-[13px]">{r.signedBlocks}/{HEARTBEAT_LOOKBACK}</span>}
+                            </div>
+                          );
+                        })()}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono tabular-nums" style={{ color: r.missed == null ? '#5A5A5A' : r.missed === 0 ? '#4ADE80' : r.missed < 100 ? '#F29751' : '#F87171' }}>
+                      <td className="px-4 py-3.5 text-right font-bold tabular-nums" style={{ color: r.missed == null ? '#8E8E88' : r.missed === 0 ? '#29995C' : r.missed < 100 ? '#C4622D' : '#C0504D' }}>
                         {r.missed == null ? '-' : r.missed.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono text-[#CACACA] tabular-nums">
+                      <td className="px-4 py-3.5 text-right text-[#45453F] tabular-nums whitespace-nowrap">
                         {r.lastSigned != null ? (
                           <>
                             #{r.lastSigned.toLocaleString()}
                             {r.blocksSince != null && r.blocksSince > 0 && (
-                              <span className="text-[#5A5A5A] ml-1">(−{r.blocksSince})</span>
+                              <span className="text-[#8E8E88] ml-1">(−{r.blocksSince})</span>
                             )}
                           </>
                         ) : '-'}
                       </td>
-                      <td className="px-4 py-3 text-right font-dm-mono text-[#7D7D7D] tabular-nums">
+                      <td className="px-4 py-3.5 text-right text-[#6A6A66] tabular-nums whitespace-nowrap">
                         {r.bondedAt != null ? `#${r.bondedAt.toLocaleString()}` : '-'}
                       </td>
                     </tr>
@@ -517,9 +503,9 @@ export default function ValidatorsPage() {
             </table>
           </div>
           {data?.stakingContract && (
-            <p className="font-dm-mono text-[11px] text-[#5A5A5A] mt-3">
+            <p className="text-[13px] text-[#8E8E88] mt-3 leading-relaxed font-medium">
               Staking contract:{' '}
-              <Link href={addressPath(data.stakingContract)} className="text-[#A6A6FF] hover:text-white underline">
+              <Link href={addressPath(data.stakingContract)} className="text-[#4949DF] hover:text-[#4949DF] hover:underline">
                 {formatAddress(data.stakingContract)}
               </Link>
             </p>

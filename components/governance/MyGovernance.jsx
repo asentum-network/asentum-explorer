@@ -67,24 +67,24 @@ export default function MyGovernance({ address, open, proposals = [], compact = 
   if (compact && nothing && !msg) return null;
 
   return (
-    <div className={`border border-[#1F1F1F] bg-[#0A0A0A] ${compact ? 'p-4' : 'p-5'}`}>
-      <p className="font-dm-mono text-[10px] text-[#5A5A5A] tracking-[0.15em] uppercase mb-4">My governance</p>
+    <div className={`rounded-[20px] border border-[#E8E6E1] bg-white ${compact ? 'p-4' : 'p-5'}`}>
+      <p className="text-[12px] text-[#8E8E88] tracking-[0.06em] uppercase mb-4 font-bold">My governance</p>
 
       <div className={`grid grid-cols-2 ${compact ? '' : 'md:max-w-md'} gap-4 mb-4`}>
         <div>
-          <p className="font-dm-mono text-[10px] text-[#7D7D7D] uppercase tracking-[0.1em] mb-1">Locked in open votes</p>
-          <p className={`font-plus font-bold text-white tabular-nums ${compact ? 'text-[15px]' : 'text-[20px]'}`}>{fmtAse(data.locked)} ASE</p>
+          <p className="text-[12px] text-[#6A6A66] uppercase tracking-[0.06em] mb-1 font-bold">Locked in open votes</p>
+          <p className={`fig font-bold text-[#323232] tabular-nums ${compact ? 'text-[15px]' : 'text-[20px]'}`}>{fmtAse(data.locked)} ASE</p>
         </div>
         <div>
-          <p className="font-dm-mono text-[10px] text-[#7D7D7D] uppercase tracking-[0.1em] mb-1">Ready to withdraw</p>
-          <p className={`font-plus font-bold tabular-nums ${data.withdrawable > 0n ? 'text-[#4ADE80]' : 'text-white'} ${compact ? 'text-[15px]' : 'text-[20px]'}`}>
+          <p className="text-[12px] text-[#6A6A66] uppercase tracking-[0.06em] mb-1 font-bold">Ready to withdraw</p>
+          <p className={`fig font-bold tabular-nums ${data.withdrawable > 0n ? 'text-[#29995C]' : 'text-[#323232]'} ${compact ? 'text-[15px]' : 'text-[20px]'}`}>
             {fmtAse(data.withdrawable)} ASE
           </p>
         </div>
       </div>
 
       {data.locked > 0n && (
-        <p className="font-dm-mono text-[10px] text-[#5A5A5A] leading-relaxed mb-4">
+        <p className="text-[14px] text-[#8E8E88] leading-relaxed mb-4 font-medium">
           Locked ASE becomes withdrawable once voting on that proposal ends.
         </p>
       )}
@@ -94,7 +94,7 @@ export default function MyGovernance({ address, open, proposals = [], compact = 
           type="button"
           onClick={() => run('withdraw', 'withdraw', [], `Withdrew ${fmtAse(data.withdrawable)} ASE.`)}
           disabled={!!busy}
-          className="w-full md:w-auto md:px-6 py-2.5 mb-4 font-dm-mono text-[11px] tracking-[0.1em] uppercase border border-[#1A3A1A] bg-[#0A1408] text-[#4ADE80] hover:border-[#2A5A2A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full md:w-auto md:px-6 py-2.5 mb-4 text-[12px] tracking-[0.06em] uppercase border border-[#CDEBD6] bg-[#EEF8F1] text-[#29995C] hover:border-[#BFE6CC] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-bold"
         >
           {busy === 'withdraw' ? 'Waiting for confirmation...' : `Withdraw ${fmtAse(data.withdrawable)} ASE`}
         </button>
@@ -103,10 +103,10 @@ export default function MyGovernance({ address, open, proposals = [], compact = 
       {open && claimable.length > 0 && (
         <div className="space-y-2 mb-2">
           {claimable.map((p) => (
-            <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-[#1F1F1F] bg-[#050505] px-3 py-2.5">
-              <span className="font-dm-mono text-[11px] text-[#BABABA] min-w-0 truncate">
+            <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-[#E8E6E1] bg-[#F6F6F3] px-3 py-2.5 rounded-[16px]">
+              <span className="font-dm-mono text-[11px] text-[#4F4F4A] min-w-0 truncate">
                 Bond for{' '}
-                <Link href={`/governance/${p.id}`} className="text-[#A6A6FF] hover:text-white">
+                <Link href={`/governance/${p.id}`} className="text-[#4949DF] hover:text-[#4949DF]">
                   #{p.id}
                 </Link>{' '}
                 ({fmtAse(p.bond || '0')} ASE)
@@ -115,7 +115,7 @@ export default function MyGovernance({ address, open, proposals = [], compact = 
                 type="button"
                 onClick={() => run(`bond:${p.id}`, 'claimBond', [Number(p.id)], `Bond for proposal #${p.id} claimed.`)}
                 disabled={!!busy}
-                className="flex-shrink-0 px-4 py-2 font-dm-mono text-[10px] tracking-[0.1em] uppercase border border-[#2A2A2A] bg-[#1A1A1A] text-[#BABABA] hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="flex-shrink-0 px-4 py-2 text-[12px] tracking-[0.06em] uppercase border border-[#DCD9D3] bg-[#EFEDE8] text-[#4F4F4A] hover:text-[#4949DF] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-bold"
               >
                 {busy === `bond:${p.id}` ? 'Waiting...' : 'Claim bond'}
               </button>

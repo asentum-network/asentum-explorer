@@ -1,111 +1,63 @@
-@import url('https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,100..900;1,100..900&family=DM+Mono:wght@400;500&family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+/* Asentum Explorer, light redesign (Dec 2026). Matches asentum.com:
+   Figtree for headings, Satoshi for body text, DM Mono for hashes. */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap');
 @import "tailwindcss";
 
-.font-inter { font-family: "Inter Tight", sans-serif; }
-.font-dm-mono { font-family: "DM Mono", monospace; }
-.font-plus { font-family: "Plus Jakarta Sans", sans-serif; }
-
-body { font-family: "Albert Sans", sans-serif; }
+.fig, .font-inter, .font-plus { font-family: "Figtree", sans-serif; letter-spacing: -0.01em; }
+.font-dm-mono, .mono { font-family: "DM Mono", ui-monospace, monospace; }
 
 @theme {
-  --font-sans: "Albert Sans", sans-serif;
-  --font-title: "Inter Tight", sans-serif;
+  --font-sans: "Satoshi", "Figtree", system-ui, sans-serif;
+  --font-title: "Figtree", sans-serif;
 }
 
 :root {
-  --background: #000000;
-  --foreground: #FFFFFF;
-  --card: #0A0A0A;
-  --card-foreground: #FFFFFF;
-  --border: #1F1F1F;
-  --muted: #141414;
-  --muted-foreground: #A1A1A6;
-  --accent-green: #26CC6B;
-  --accent-green-bright: #4ADE80;
-  --accent-violet: #A6A6FF;
+  --background: #FFFFFF;
+  --foreground: #323232;
+  --card: #FFFFFF;
+  --border: #E8E6E1;
+  --muted: #F3F5F9;
+  --muted-foreground: #6A6A66;
+  --indigo: #4949DF;
+  --green: #29995C;
 }
 
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: light; }
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: "Albert Sans", sans-serif;
+    font-family: "Satoshi", "Figtree", system-ui, sans-serif;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: #1A3A1A; color: #4ADE80; }
+  ::selection { background: #DCDAFB; color: #23238F; }
+  input, textarea, select { color: #323232; }
+  input::placeholder, textarea::placeholder { color: #9A9A96; }
 }
 
-/* Dashed rails matching the marketing site. */
-.dash-border-t {
-  border-top: none !important;
-  background-image: repeating-linear-gradient(to right, #363636 0, #363636 16px, transparent 16px, transparent 28px);
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: top;
-}
-.dash-border-b {
-  border-bottom: none !important;
-  background-image: repeating-linear-gradient(to right, #363636 0, #363636 16px, transparent 16px, transparent 28px);
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: bottom;
-}
-
-/* Vertical dashed grid lines at 4% margins. */
-body::before,
-body::after {
-  content: '';
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  z-index: 9999;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    #363636 0,
-    #363636 16px,
-    transparent 16px,
-    transparent 28px
-  );
-}
-body::before { left: 4%; }
-body::after { right: 4%; }
-
+/* Section separators (were dashed rails on the dark theme). */
+.dash-border-t { border-top: 1px solid #EFEDE8; }
+.dash-border-b { border-bottom: 1px solid #EFEDE8; }
 @media (min-width: 768px) {
-  .dash-sep-r-desktop {
-    background-image: repeating-linear-gradient(to bottom, #363636 0, #363636 16px, transparent 16px, transparent 28px);
-    background-size: 1px 100%;
-    background-repeat: no-repeat;
-    background-position: right;
-  }
-  /* Combined top + right. Plain CSS only supports one background-image per
-     rule, so cells that need BOTH must use this multi-background class
-     instead of composing `dash-border-t` and `dash-sep-r-desktop`. */
-  .dash-t-and-r-desktop {
-    background-image:
-      repeating-linear-gradient(to right, #363636 0, #363636 16px, transparent 16px, transparent 28px),
-      repeating-linear-gradient(to bottom, #363636 0, #363636 16px, transparent 16px, transparent 28px);
-    background-size: 100% 1px, 1px 100%;
-    background-repeat: no-repeat, no-repeat;
-    background-position: top, right;
-  }
+  .dash-sep-r-desktop { border-right: 1px solid #EFEDE8; }
+  .dash-t-and-r-desktop { border-top: 1px solid #EFEDE8; border-right: 1px solid #EFEDE8; }
 }
 @media (max-width: 767px) {
-  /* On mobile the grid collapses to a single column, so the right-edge
-     line is irrelevant. Only the top horizontal line survives. */
-  .dash-t-and-r-desktop {
-    border-top: none !important;
-    background-image: repeating-linear-gradient(to right, #363636 0, #363636 16px, transparent 16px, transparent 28px);
-    background-size: 100% 1px;
-    background-repeat: no-repeat;
-    background-position: top;
-  }
+  .dash-t-and-r-desktop { border-top: 1px solid #EFEDE8; }
 }
 
 html { scroll-behavior: smooth; }
 
-/* Homepage hero + corner brackets, for the /ask build guide (2026-10-11). */
+/* Soft dotted panel used behind visuals. */
+.dots {
+  background-color: #F7F6F2;
+  background-image: radial-gradient(rgba(50, 50, 50, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* /ask build guide hero (2026-10-11). */
 .hero-bg {
   background-image: url(/images/header.png);
   background-repeat: no-repeat;
@@ -126,3 +78,7 @@ html { scroll-behavior: smooth; }
 .corner-pop-hover:hover .corner-mark {
   animation: corner-pop 0.3s ease-out;
 }
+
+@keyframes ex-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.ex-in { animation: ex-in .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes ex-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.4); opacity: 0; } }

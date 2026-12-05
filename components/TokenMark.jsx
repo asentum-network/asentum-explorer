@@ -26,8 +26,8 @@ export function VerifiedCheck({ size = 13, className = '', title = 'Verified tok
       <svg width={size} height={size} viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path
           d="M11 1.5l2.6 1.4 2.94-.5.5 2.94L19.44 8 18 10.5l1.44 2.5-2.4 1.66-.5 2.94-2.94-.5L11 18.5l-2.6-1.4-2.94.5-.5-2.94L2.56 13 4 10.5 2.56 8 4.96 6.34l.5-2.94 2.94.5L11 1.5z"
-          fill="#3da9fc"
-          stroke="#3da9fc"
+          fill="#2B7FD9"
+          stroke="#2B7FD9"
         />
         <path d="M7.4 11.4l2.5 2.5 5-5.4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
@@ -49,7 +49,7 @@ export function TokenLogoImage({ src, size = 16, className = '' }) {
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`inline-block rounded-full object-cover shrink-0 bg-[#141414] align-middle ${className}`}
+      className={`inline-block rounded-full object-cover shrink-0 bg-[#F3F5F9] align-middle ${className}`}
       style={{ width: size, height: size }}
     />
   );

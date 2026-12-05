@@ -6,21 +6,21 @@ import Link from 'next/link';
 import { relativeTime, shortHash, formatAddress, addressPath, formatAse } from '@/lib/format';
 
 const KIND_STYLE = {
-  Registered: { label: 'Registered', color: '#4ADE80', bg: '#0A1408', border: '#1A3A1A' },
-  ReservedReleased: { label: 'Released', color: '#4ADE80', bg: '#0A1408', border: '#1A3A1A' },
-  Transferred: { label: 'Transferred', color: '#F29751', bg: '#231409', border: '#4A2911' },
-  PrimarySet: { label: 'Primary set', color: '#C4B5FD', bg: '#150D20', border: '#2A1845' },
-  PrimaryCleared: { label: 'Primary cleared', color: '#7D7D7D', bg: '#141414', border: '#262626' },
-  RecordSet: { label: 'Record', color: '#A1A1A6', bg: '#141414', border: '#262626' },
-  ReservedAdded: { label: 'Reserved', color: '#7D7D7D', bg: '#141414', border: '#262626' },
-  ReservedRemoved: { label: 'Unreserved', color: '#7D7D7D', bg: '#141414', border: '#262626' },
+  Registered: { label: 'Registered', color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
+  ReservedReleased: { label: 'Released', color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
+  Transferred: { label: 'Transferred', color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
+  PrimarySet: { label: 'Primary set', color: '#6C5CE0', bg: '#F1F0FF', border: '#DCD9F7' },
+  PrimaryCleared: { label: 'Primary cleared', color: '#6A6A66', bg: '#F3F5F9', border: '#E2DFD9' },
+  RecordSet: { label: 'Record', color: '#55554F', bg: '#F3F5F9', border: '#E2DFD9' },
+  ReservedAdded: { label: 'Reserved', color: '#6A6A66', bg: '#F3F5F9', border: '#E2DFD9' },
+  ReservedRemoved: { label: 'Unreserved', color: '#6A6A66', bg: '#F3F5F9', border: '#E2DFD9' },
 };
 
 export function KindPill({ kind }) {
-  const k = KIND_STYLE[kind] || { label: kind, color: '#A1A1A6', bg: '#141414', border: '#262626' };
+  const k = KIND_STYLE[kind] || { label: kind, color: '#55554F', bg: '#F3F5F9', border: '#E2DFD9' };
   return (
     <span
-      className="inline-block font-dm-mono text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5 whitespace-nowrap"
+      className="inline-block text-[12px] px-2.5 py-1 whitespace-nowrap font-bold rounded-full"
       style={{ color: k.color, backgroundColor: k.bg, border: `1px solid ${k.border}` }}
     >
       {k.label}
@@ -29,9 +29,9 @@ export function KindPill({ kind }) {
 }
 
 export function ShortAddr({ addr }) {
-  if (!addr) return <span className="text-[#5A5A5A]">-</span>;
+  if (!addr) return <span className="text-[#8E8E88]">-</span>;
   return (
-    <Link href={addressPath(addr)} title={formatAddress(addr)} className="font-dm-mono text-[#A6A6FF] hover:text-white">
+    <Link href={addressPath(addr)} title={formatAddress(addr)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
       {shortHash(formatAddress(addr), 10, 6)}
     </Link>
   );
@@ -51,7 +51,7 @@ function detail(e) {
       return <>for <ShortAddr addr={e.address} /></>;
     case 'RecordSet':
       return d.value
-        ? <>{String(d.key)} set to <span className="text-white break-all">{String(d.value)}</span></>
+        ? <>{String(d.key)} set to <span className="text-[#323232] break-all">{String(d.value)}</span></>
         : <>{String(d.key)} removed</>;
     default:
       return null;
@@ -61,17 +61,17 @@ function detail(e) {
 /** One history row. Values are owner-written text and rendered as text. */
 export function NameEventLine({ e, showName = false }) {
   return (
-    <div className="px-4 py-2.5 flex items-center gap-3 flex-wrap font-dm-mono text-[11px] text-[#A1A1A6]">
+    <div className="px-4 py-2.5 flex items-center gap-3 flex-wrap text-[13px] text-[#55554F] leading-relaxed font-medium">
       <KindPill kind={e.kind} />
       {showName && (
-        <Link href={`/name/${encodeURIComponent(e.name)}`} className="text-[#C4B5FD] hover:text-white">@{e.name}</Link>
+        <Link href={`/name/${encodeURIComponent(e.name)}`} className="text-[#6C5CE0] hover:text-[#4949DF]">@{e.name}</Link>
       )}
       <span className="min-w-0">{detail(e)}</span>
-      {!e.verified && <span className="text-[#F29751]" title="Emitted inside a call to another contract; being checked against the registry">(checking)</span>}
+      {!e.verified && <span className="text-[#C4622D]" title="Emitted inside a call to another contract; being checked against the registry">(checking)</span>}
       <span className="ml-auto flex items-center gap-3">
-        <Link href={`/block/${e.blockNumber}`} className="text-[#A6A6FF] hover:text-white tabular-nums">#{Number(e.blockNumber).toLocaleString()}</Link>
-        <Link href={`/tx/${e.txHash}`} className="text-[#A6A6FF] hover:text-white">{shortHash(e.txHash, 8, 4)}</Link>
-        <span className="text-[#5A5A5A]">{relativeTime(e.timestamp)}</span>
+        <Link href={`/block/${e.blockNumber}`} className="text-[#4949DF] hover:text-[#4949DF] tabular-nums">#{Number(e.blockNumber).toLocaleString()}</Link>
+        <Link href={`/tx/${e.txHash}`} className="text-[#4949DF] hover:text-[#4949DF]">{shortHash(e.txHash, 8, 4)}</Link>
+        <span className="text-[#8E8E88]">{relativeTime(e.timestamp)}</span>
       </span>
     </div>
   );

@@ -21,8 +21,8 @@ import { checkName, nameFeeWei, NAME_FEES_ASE, NAME_REGISTRY_ASE1, NAME_CAP_PER_
 import { useNamesStatus, registryView, forgetPrimaryName } from '@/lib/names-client';
 import { sendGovTx, fmtAse, txPath } from '@/lib/governance-client';
 
-const card = 'border border-[#1F1F1F] bg-[#0A0A0A]';
-const label = 'font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#7D7D7D]';
+const card = 'border border-[#EFEDE8] bg-white rounded-[24px]';
+const label = 'text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] font-bold';
 
 function fmtDuration(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return 'any moment now';
@@ -72,30 +72,30 @@ function Countdown({ status, height, blockMs }) {
   return (
     <div className={`${card} p-5 mb-6`}>
       <div className="flex items-center gap-2 mb-3">
-        <Clock3 className="w-4 h-4 text-[#F29751]" />
-        <p className="font-plus font-bold text-white text-[15px]">@names go live at block {at != null ? Number(at).toLocaleString() : '-'}</p>
+        <Clock3 className="w-4 h-4 text-[#C4622D]" />
+        <p className="fig font-bold text-[#323232] text-[15px]">@names go live at block {at != null ? Number(at).toLocaleString() : '-'}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <p className={label}>Current block</p>
-          <p className="font-plus text-[22px] font-bold tabular-nums text-white">{height != null ? height.toLocaleString() : '-'}</p>
+          <p className="fig text-[22px] font-bold tabular-nums text-[#323232]">{height != null ? height.toLocaleString() : '-'}</p>
         </div>
         <div>
           <p className={label}>Blocks to go</p>
-          <p className="font-plus text-[22px] font-bold tabular-nums text-[#F29751]">{left != null ? left.toLocaleString() : '-'}</p>
+          <p className="fig text-[22px] font-bold tabular-nums text-[#C4622D]">{left != null ? left.toLocaleString() : '-'}</p>
         </div>
         <div>
           <p className={label}>Estimated</p>
-          <p className="font-plus text-[16px] font-bold text-white mt-1">{eta ? fmtDuration(eta - Date.now()) : '-'}</p>
-          {eta && <p className="font-dm-mono text-[10px] text-[#5A5A5A]">{eta.toISOString().replace('T', ' ').slice(0, 16)} UTC, from the recent block time</p>}
+          <p className="fig text-[16px] font-bold text-[#323232] mt-1">{eta ? fmtDuration(eta - Date.now()) : '-'}</p>
+          {eta && <p className="text-[14px] text-[#8E8E88] leading-relaxed font-medium">{eta.toISOString().replace('T', ' ').slice(0, 16)} UTC, from the recent block time</p>}
         </div>
       </div>
       {status?.supported === false && (
-        <p className="font-dm-mono text-[11px] text-[#7D7D7D] mt-4">
+        <p className="text-[13px] text-[#6A6A66] mt-4 leading-relaxed font-medium">
           The node behind this explorer does not serve names yet (it needs release 0.9.0). Everything here switches on once it does.
         </p>
       )}
-      <p className="font-dm-mono text-[11px] text-[#7D7D7D] mt-4">
+      <p className="text-[13px] text-[#6A6A66] mt-4 leading-relaxed font-medium">
         You can check names now. Registering opens at the activation block.
       </p>
     </div>
@@ -108,13 +108,13 @@ function FeeTable() {
       <p className={`${label} mb-3`}>Fees (one time, testnet: no expiry)</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {[['3 characters', NAME_FEES_ASE[3]], ['4 characters', NAME_FEES_ASE[4]], ['5 characters', NAME_FEES_ASE[5]], ['6 to 24', NAME_FEES_ASE.long]].map(([k, v]) => (
-          <div key={k} className="border border-[#1A1A1A] px-3 py-2">
-            <p className="font-dm-mono text-[10px] text-[#7D7D7D]">{k}</p>
-            <p className="font-plus font-bold text-white text-[16px] tabular-nums">{v} ASE</p>
+          <div key={k} className="bg-[#F3F5F9] px-4 py-3 rounded-[16px]">
+            <p className="text-[14px] text-[#6A6A66] leading-relaxed font-medium">{k}</p>
+            <p className="fig font-bold text-[#323232] text-[16px] tabular-nums">{v} ASE</p>
           </div>
         ))}
       </div>
-      <ul className="font-dm-mono text-[11px] text-[#7D7D7D] mt-4 space-y-1 list-disc pl-4">
+      <ul className="text-[13px] text-[#6A6A66] mt-4 space-y-1 list-disc pl-4 leading-relaxed font-medium">
         <li>3 to 24 characters: a to z, 0 to 9 and hyphens. No hyphen at the start or end, no double hyphen.</li>
         <li>Half of each fee is burned and half goes to the treasury.</li>
         <li>A name points to your address. Your address stays your account; wallets show both before you sign.</li>
@@ -122,8 +122,8 @@ function FeeTable() {
         <li>Up to {NAME_CAP_PER_WINDOW} registrations per address per day (43,200 blocks).</li>
         <li>Testnet names do not carry over to mainnet.</li>
       </ul>
-      <p className="font-dm-mono text-[10px] text-[#5A5A5A] mt-3">
-        Registry contract: <Link href={addressPath(NAME_REGISTRY_ASE1)} className="text-[#A6A6FF] hover:text-white">{NAME_REGISTRY_ASE1}</Link>
+      <p className="text-[14px] text-[#8E8E88] mt-3 leading-relaxed font-medium">
+        Registry contract: <Link href={addressPath(NAME_REGISTRY_ASE1)} className="text-[#4949DF] hover:text-[#4949DF]">{NAME_REGISTRY_ASE1}</Link>
       </p>
     </div>
   );
@@ -247,27 +247,28 @@ export default function NamesPage() {
 
   return (
     <Layout title="Get your @name" description="Register a native @username on Asentum.">
-      <section className="dash-border-t px-[4%] py-10">
+      <section className="px-[6%] py-8 md:py-10">
         <div className="max-w-4xl mx-auto">
-          <h1 className="font-plus text-[28px] md:text-[36px] font-bold text-white mb-2 flex items-center gap-3">
-            <AtSign className="w-7 h-7 text-[#C4B5FD]" /> Get your @name
-          </h1>
-          <p className="font-dm-mono text-[12px] text-[#7D7D7D] max-w-2xl">
-            Native usernames on Asentum. Send to @name instead of a 42-character address: every wallet and app
-            reads the same registry on chain.
-          </p>
+          <div className="text-center pt-6 md:pt-10">
+            <h1 className="fig text-[46px] sm:text-[64px] md:text-[88px] font-semibold leading-none tracking-[-0.02em] text-[#323232]">
+              <span className="text-[#6A6A6A]">Get your</span> @name.
+            </h1>
+            <p className="mx-auto mt-6 max-w-[620px] text-[17px] md:text-[20px] font-medium text-[#6A6A66]">
+              Native usernames on Asentum. Send to @name instead of a 42-character address: every wallet and app reads the same registry on chain.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="dash-border-t px-[4%] py-8">
+      <section className="px-[6%] py-6 md:py-8">
         <div className="max-w-4xl mx-auto">
           {status && !active && <Countdown status={status} height={height} blockMs={blockMs} />}
 
           {/* Search */}
           <div className={`${card} p-5 mb-6`}>
             <p className={`${label} mb-2`}>Search a name</p>
-            <div className="flex items-center border border-[#2A2A2A] focus-within:border-[#A6A6FF] bg-black">
-              <span className="pl-3 font-dm-mono text-[16px] text-[#C4B5FD]">@</span>
+            <div className="flex items-center border border-[rgba(50,50,50,0.12)] focus-within:border-[#4949DF]/50 bg-white rounded-full overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+              <span className="pl-6 fig text-[20px] font-semibold text-[#4949DF]">@</span>
               <input
                 type="text"
                 value={q}
@@ -276,33 +277,33 @@ export default function NamesPage() {
                 spellCheck="false"
                 autoComplete="off"
                 autoCapitalize="off"
-                className="flex-1 min-w-0 px-2 py-3 bg-transparent outline-none font-dm-mono text-[16px] text-white placeholder-[#3A3A3A]"
+                className="flex-1 min-w-0 px-2 h-[60px] bg-transparent outline-none text-[18px] font-medium text-[#323232] placeholder-[#9A9A96]"
               />
-              {checking && <Loader2 className="w-4 h-4 mr-3 text-[#5A5A5A] animate-spin" />}
+              {checking && <Loader2 className="w-4 h-4 mr-3 text-[#8E8E88] animate-spin" />}
             </div>
 
             {local && !local.ok && (
-              <p className="font-dm-mono text-[12px] text-[#F87171] mt-3 flex items-center gap-2"><X className="w-3.5 h-3.5" /> {local.reason}</p>
+              <p className="text-[14px] text-[#C0504D] mt-3 flex items-center gap-2 leading-relaxed font-medium"><X className="w-3.5 h-3.5" /> {local.reason}</p>
             )}
 
             {local?.ok && (
               <div className="mt-4">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="font-plus font-bold text-white text-[20px] break-all">@{local.name}</span>
+                  <span className="fig font-bold text-[#323232] text-[20px] break-all">@{local.name}</span>
                   {active && avail && (avail.available ? (
-                    <span className="inline-flex items-center gap-1 font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 text-[#4ADE80] bg-[#0A1408] border border-[#1A3A1A]"><Check className="w-3 h-3" /> Available</span>
+                    <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-1 text-[#29995C] bg-[#EEF8F1] font-bold rounded-full"><Check className="w-3 h-3" /> Available</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 text-[#F87171] bg-[#1A0808] border border-[#3A1A1A]"><X className="w-3 h-3" /> {avail.reason === 'taken' ? 'Taken' : avail.reason === 'reserved' ? 'Reserved' : 'Not available'}</span>
+                    <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-1 text-[#C0504D] bg-[#FBE9E8] font-bold rounded-full"><X className="w-3 h-3" /> {avail.reason === 'taken' ? 'Taken' : avail.reason === 'reserved' ? 'Reserved' : 'Not available'}</span>
                   ))}
                   {feeWei != null && (
-                    <span className="font-dm-mono text-[12px] text-[#CACACA]">Fee {fmtAse(feeWei)} ASE{local.name.length >= 6 ? '' : ` (${local.name.length}-character name)`}</span>
+                    <span className="font-dm-mono text-[12px] text-[#45453F]">Fee {fmtAse(feeWei)} ASE{local.name.length >= 6 ? '' : ` (${local.name.length}-character name)`}</span>
                   )}
                 </div>
 
                 {active && avail && !avail.available && (
-                  <p className="font-dm-mono text-[11px] text-[#7D7D7D] mt-2">
+                  <p className="text-[13px] text-[#6A6A66] mt-2 leading-relaxed font-medium">
                     {avail.reason === 'taken' ? (
-                      <>Someone owns it. <Link href={`/name/${local.name}`} className="text-[#A6A6FF] hover:text-white">See @{local.name}</Link></>
+                      <>Someone owns it. <Link href={`/name/${local.name}`} className="text-[#4949DF] hover:text-[#4949DF]">See @{local.name}</Link></>
                     ) : avail.reason === 'reserved' ? (
                       'Reserved names can only be released by the registrar.'
                     ) : (
@@ -310,7 +311,7 @@ export default function NamesPage() {
                     )}
                   </p>
                 )}
-                {checkErr && <p className="font-dm-mono text-[11px] text-[#F29751] mt-2">{scrubAddresses(checkErr)}</p>}
+                {checkErr && <p className="text-[13px] text-[#C4622D] mt-2 leading-relaxed font-medium">{scrubAddresses(checkErr)}</p>}
 
                 {active && avail?.available && (
                   <div className="mt-4 flex items-center gap-3 flex-wrap">
@@ -318,26 +319,26 @@ export default function NamesPage() {
                       type="button"
                       onClick={register}
                       disabled={!!busy || capFull}
-                      className="inline-flex items-center gap-2 font-dm-mono text-[12px] uppercase tracking-[0.1em] px-4 py-2.5 border border-[#2A1845] bg-[#150D20] text-[#C4B5FD] hover:border-[#A6A6FF] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer rounded-full bg-[#4949DF] text-white hover:bg-[#3D3DC9] px-5 py-3 text-[15px] font-bold transition-colors"
                     >
                       {busy === 'register' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       {!connected ? 'Connect wallet to register' : `Register @${local.name} for ${fmtAse(feeWei)} ASE`}
                     </button>
-                    {busy === 'register' && <span className="font-dm-mono text-[11px] text-[#7D7D7D]">Approve it in your wallet, then wait for the block.</span>}
-                    {capFull && <span className="font-dm-mono text-[11px] text-[#F29751]">Daily limit reached ({cap.used} of {cap.limit}). It resets at block {Number(cap.windowEndsAt).toLocaleString()}.</span>}
+                    {busy === 'register' && <span className="font-dm-mono text-[11px] text-[#6A6A66]">Approve it in your wallet, then wait for the block.</span>}
+                    {capFull && <span className="font-dm-mono text-[11px] text-[#C4622D]">Daily limit reached ({cap.used} of {cap.limit}). It resets at block {Number(cap.windowEndsAt).toLocaleString()}.</span>}
                   </div>
                 )}
                 {!active && (
-                  <p className="font-dm-mono text-[11px] text-[#7D7D7D] mt-3">Availability is checked on chain once names are live.</p>
+                  <p className="text-[13px] text-[#6A6A66] mt-3 leading-relaxed font-medium">Availability is checked on chain once names are live.</p>
                 )}
               </div>
             )}
 
             {txMsg && (
-              <div className={`mt-4 px-3 py-2 border font-dm-mono text-[12px] ${txMsg.ok ? 'border-[#1A3A1A] bg-[#0A1408] text-[#4ADE80]' : 'border-[#3A1A1A] bg-[#1A0808] text-[#F87171]'}`}>
+              <div className={`mt-4 px-3 py-2 border font-dm-mono text-[12px] ${txMsg.ok ? 'border-[#CDEBD6] bg-[#EEF8F1] text-[#29995C]' : 'border-[#F0C6C4] bg-[#FBE9E8] text-[#C0504D]'}`}>
                 {!txMsg.ok && <AlertTriangle className="w-3.5 h-3.5 inline mr-2 -mt-0.5" />}
                 {txMsg.text}
-                {txMsg.txHash && <> <Link href={txPath(txMsg.txHash)} className="underline hover:text-white">View transaction</Link></>}
+                {txMsg.txHash && <> <Link href={txPath(txMsg.txHash)} className="underline hover:text-[#4949DF]">View transaction</Link></>}
               </div>
             )}
           </div>
@@ -345,32 +346,32 @@ export default function NamesPage() {
           {/* The connected wallet's names */}
           {active && connected && (
             <div className={`${card} mb-6`}>
-              <div className="px-5 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-2">
-                <h2 className="font-plus font-bold text-white text-[14px]">Your names</h2>
-                <span className="font-dm-mono text-[10px] text-[#7D7D7D]">
-                  <Link href={addressPath(myAse1)} className="text-[#A6A6FF] hover:text-white">{shortHash(myAse1 || '', 10, 6)}</Link>
+              <div className="px-5 py-3 border-b border-[#E8E6E1] flex items-center justify-between flex-wrap gap-2">
+                <h2 className="fig font-bold text-[#323232] text-[14px]">Your names</h2>
+                <span className="font-dm-mono text-[12px] text-[#6A6A66]">
+                  <Link href={addressPath(myAse1)} className="text-[#4949DF] hover:text-[#4949DF]">{shortHash(myAse1 || '', 10, 6)}</Link>
                   {cap && <> · {cap.used} of {cap.limit} registrations used today</>}
                 </span>
               </div>
               {mine == null ? (
-                <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-5">Loading…</p>
+                <p className="text-[14px] text-[#8E8E88] p-5 leading-relaxed font-medium">Loading…</p>
               ) : myNames.length === 0 ? (
-                <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-5">No names yet. Search one above.</p>
+                <p className="text-[14px] text-[#8E8E88] p-5 leading-relaxed font-medium">No names yet. Search one above.</p>
               ) : (
-                <div className="divide-y divide-[#1A1A1A]">
+                <div className="divide-y divide-[#EFEDE8]">
                   {myNames.map((n) => (
                     <div key={n.name} className="px-5 py-3 flex items-center gap-3 flex-wrap">
-                      <Link href={`/name/${n.name}`} className="font-plus font-bold text-[#C4B5FD] hover:text-white text-[15px]">@{n.name}</Link>
-                      <span className="font-dm-mono text-[10px] text-[#5A5A5A]">since block {Number(n.registeredBlock).toLocaleString()}{n.registeredAt ? `, ${relativeTime(n.registeredAt)}` : ''}</span>
+                      <Link href={`/name/${n.name}`} className="fig font-bold text-[#6C5CE0] hover:text-[#4949DF] text-[15px]">@{n.name}</Link>
+                      <span className="font-dm-mono text-[12px] text-[#8E8E88]">since block {Number(n.registeredBlock).toLocaleString()}{n.registeredAt ? `, ${relativeTime(n.registeredAt)}` : ''}</span>
                       <span className="ml-auto">
                         {primary === n.name ? (
-                          <span className="font-dm-mono text-[9px] uppercase tracking-[0.1em] px-1.5 py-0.5 text-[#4ADE80] bg-[#0A1408] border border-[#1A3A1A]">Primary</span>
+                          <span className="text-[12px] px-2.5 py-1 text-[#29995C] bg-[#EEF8F1] font-bold rounded-full">Primary</span>
                         ) : (
                           <button
                             type="button"
                             onClick={() => makePrimary(n.name)}
                             disabled={!!busy}
-                            className="inline-flex items-center gap-1.5 font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 border border-[#1F1F1F] text-[#A1A1A6] hover:text-white hover:border-[#2A2A2A] disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.06em] px-2 py-1 border border-[#E8E6E1] text-[#55554F] hover:text-[#4949DF] hover:border-[#DCD9D3] disabled:opacity-50 cursor-pointer font-bold"
                           >
                             {busy === `primary:${n.name}` && <Loader2 className="w-3 h-3 animate-spin" />}
                             Set as primary
@@ -381,7 +382,7 @@ export default function NamesPage() {
                   ))}
                 </div>
               )}
-              <p className="font-dm-mono text-[10px] text-[#5A5A5A] px-5 py-3 border-t border-[#1A1A1A]">
+              <p className="text-[14px] text-[#8E8E88] px-5 py-3 border-t border-[#EFEDE8] leading-relaxed font-medium">
                 The list comes from the explorer index and can trail the chain by a few blocks.
               </p>
             </div>

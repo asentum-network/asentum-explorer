@@ -152,7 +152,7 @@ function PreviewCard({ result }) {
   if (!result) return null;
   if (result.kind === 'partial' || result.kind === 'miss') {
     return (
-      <div className="px-4 py-3 font-dm-mono text-[11px]" style={{ color: result.kind === 'miss' ? '#F87171' : '#7D7D7D' }}>
+      <div className="px-5 py-4 font-dm-mono text-[11px]" style={{ color: result.kind === 'miss' ? '#C0504D' : '#6A6A66' }}>
         {result.message}
       </div>
     );
@@ -160,32 +160,32 @@ function PreviewCard({ result }) {
   if (result.kind === 'block') {
     const d = result.data;
     return (
-      <div className="px-4 py-3 flex items-start gap-3">
-        <Cuboid className="w-4 h-4 text-[#4ADE80] mt-0.5 flex-shrink-0" />
+      <div className="px-5 py-4 flex items-start gap-3">
+        <Cuboid className="w-4 h-4 text-[#29995C] mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="font-plus font-bold text-white text-[14px] tabular-nums">Block #{d.number.toLocaleString()}</span>
-            <span className="font-dm-mono text-[10px] text-[#7D7D7D]">{relativeTime(d.timestamp)}</span>
+            <span className="fig font-bold text-[#323232] text-[14px] tabular-nums">Block #{d.number.toLocaleString()}</span>
+            <span className="font-dm-mono text-[12px] text-[#6A6A66]">{relativeTime(d.timestamp)}</span>
             {d.isBlockHash && (
-              <span className="font-dm-mono text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5 text-[#A6A6FF] bg-[#150D20] border border-[#2A1845]">
+              <span className="text-[11px] tracking-[0.06em] uppercase px-2.5 py-1 text-[#4949DF] bg-[#F1F0FF] border border-[#DCD9F7] font-bold rounded-full">
                 matched by hash
               </span>
             )}
           </div>
-          <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-            <span className="text-[#5A5A5A]">Proposer </span>
-            {d.miner ? <span className="text-[#A6A6FF]">{shortHash(formatAddress(d.miner), 10, 6)}</span> : <span className="text-[#5A5A5A]">unknown</span>}
-            <span className="text-[#2A2A2A] mx-2">·</span>
-            <span className="text-[#26CC6B]">{d.txCount} tx</span>
+          <p className="font-dm-mono text-[12px] text-[#6A6A66] mt-1 truncate">
+            <span className="text-[#8E8E88]">Proposer </span>
+            {d.miner ? <span className="text-[#4949DF]">{shortHash(formatAddress(d.miner), 10, 6)}</span> : <span className="text-[#8E8E88]">unknown</span>}
+            <span className="text-[#DCD9D3] mx-2">·</span>
+            <span className="text-[#29995C]">{d.txCount} tx</span>
             {d.gasUsed && (
               <>
-                <span className="text-[#2A2A2A] mx-2">·</span>
-                <span className="text-[#7D7D7D]">{hexToNumber(d.gasUsed).toLocaleString()} gas</span>
+                <span className="text-[#DCD9D3] mx-2">·</span>
+                <span className="text-[#6A6A66]">{hexToNumber(d.gasUsed).toLocaleString()} gas</span>
               </>
             )}
           </p>
         </div>
-        <ArrowRight className="w-3.5 h-3.5 text-[#5A5A5A] mt-1 flex-shrink-0" />
+        <ArrowRight className="w-3.5 h-3.5 text-[#8E8E88] mt-1 flex-shrink-0" />
       </div>
     );
   }
@@ -194,91 +194,92 @@ function PreviewCard({ result }) {
     const isPending = !d.blockNumber;
     const isSuccess = d.status === 1;
     return (
-      <div className="px-4 py-3 flex items-start gap-3">
-        <FileText className="w-4 h-4 text-[#A6A6FF] mt-0.5 flex-shrink-0" />
+      <div className="px-5 py-4 flex items-start gap-3">
+        <FileText className="w-4 h-4 text-[#4949DF] mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="font-plus font-bold text-white text-[14px]">Transaction</span>
-            <span className="font-dm-mono text-[10px] text-[#A6A6FF]">{shortHash(d.hash, 8, 6)}</span>
+            <span className="fig font-bold text-[#323232] text-[14px]">Transaction</span>
+            <span className="font-dm-mono text-[12px] text-[#4949DF]">{shortHash(d.hash, 8, 6)}</span>
             <span
-              className="font-dm-mono text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5"
+              className="text-[11px] tracking-[0.06em] uppercase px-2.5 py-1 font-bold rounded-full"
               style={
                 isPending
-                  ? { color: '#F29751', backgroundColor: '#231409', border: '1px solid #4A2911' }
+                  ? { color: '#C4622D', backgroundColor: '#FDF3ED', border: '1px solid #F5D3BE' }
                   : isSuccess
-                  ? { color: '#4ADE80', backgroundColor: '#0A1408', border: '1px solid #1A3A1A' }
-                  : { color: '#F87171', backgroundColor: '#1A0808', border: '1px solid #3A1A1A' }
+                  ? { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' }
+                  : { color: '#C0504D', backgroundColor: '#FBE9E8', border: '1px solid #F0C6C4' }
               }
             >
               {isPending ? 'Pending' : isSuccess ? 'Success' : 'Reverted'}
             </span>
           </div>
-          <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-            <span className="text-white">{d.from ? shortHash(formatAddress(d.from), 10, 4) : '-'}</span>
+          <p className="font-dm-mono text-[12px] text-[#6A6A66] mt-1 truncate">
+            <span className="text-[#323232]">{d.from ? shortHash(formatAddress(d.from), 10, 4) : '-'}</span>
             <span className="mx-1">→</span>
-            {d.to ? <span className="text-white">{shortHash(formatAddress(d.to), 10, 4)}</span> : d.contractCreated ? <span className="text-[#A6A6FF]">deployed contract</span> : <span className="text-[#F29751]">contract creation</span>}
-            <span className="text-[#2A2A2A] mx-2">·</span>
-            <span className="text-[#26CC6B]">{formatAse(d.value)} ASE</span>
+            {d.to ? <span className="text-[#323232]">{shortHash(formatAddress(d.to), 10, 4)}</span> : d.contractCreated ? <span className="text-[#4949DF]">deployed contract</span> : <span className="text-[#C4622D]">contract creation</span>}
+            <span className="text-[#DCD9D3] mx-2">·</span>
+            <span className="text-[#29995C]">{formatAse(d.value)} ASE</span>
             {d.blockNumber != null && (
               <>
-                <span className="text-[#2A2A2A] mx-2">·</span>
-                <span className="text-[#7D7D7D]">block #{d.blockNumber.toLocaleString()}</span>
+                <span className="text-[#DCD9D3] mx-2">·</span>
+                <span className="text-[#6A6A66]">block #{d.blockNumber.toLocaleString()}</span>
               </>
             )}
           </p>
         </div>
-        <ArrowRight className="w-3.5 h-3.5 text-[#5A5A5A] mt-1 flex-shrink-0" />
+        <ArrowRight className="w-3.5 h-3.5 text-[#8E8E88] mt-1 flex-shrink-0" />
       </div>
     );
   }
   if (result.kind === 'name') {
     const d = result.data;
     return (
-      <div className="px-4 py-3 flex items-start gap-3">
-        <AtSign className="w-4 h-4 text-[#C4B5FD] mt-0.5 flex-shrink-0" />
+      <div className="px-5 py-4 flex items-start gap-3">
+        <AtSign className="w-4 h-4 text-[#6C5CE0] mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="font-plus font-bold text-white text-[14px]">@{d.name}</span>
+            <span className="fig font-bold text-[#323232] text-[14px]">@{d.name}</span>
             {!d.address && (
-              <span className="font-dm-mono text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5 text-[#4ADE80] bg-[#0A1408] border border-[#1A3A1A]">not registered</span>
+              <span className="text-[11px] tracking-[0.06em] uppercase px-2.5 py-1 text-[#29995C] bg-[#EEF8F1] border border-[#CDEBD6] font-bold rounded-full">not registered</span>
             )}
           </div>
-          <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-            {d.address ? <span className="text-[#A6A6FF]">{shortHash(formatAddress(d.address), 12, 6)}</span> : 'See if you can register it'}
+          <p className="font-dm-mono text-[12px] text-[#6A6A66] mt-1 truncate">
+            {d.address ? <span className="text-[#4949DF]">{shortHash(formatAddress(d.address), 12, 6)}</span> : 'See if you can register it'}
           </p>
         </div>
-        <ArrowRight className="w-3.5 h-3.5 text-[#5A5A5A] mt-1 flex-shrink-0" />
+        <ArrowRight className="w-3.5 h-3.5 text-[#8E8E88] mt-1 flex-shrink-0" />
       </div>
     );
   }
   if (result.kind === 'address') {
     const d = result.data;
     return (
-      <div className="px-4 py-3 flex items-start gap-3">
-        <User className="w-4 h-4 text-[#F29751] mt-0.5 flex-shrink-0" />
+      <div className="px-5 py-4 flex items-start gap-3">
+        <User className="w-4 h-4 text-[#C4622D] mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="font-plus font-bold text-white text-[14px]">{d.isContract ? 'Contract' : 'Address'}</span>
-            <span className="font-dm-mono text-[10px] text-[#A6A6FF]">{shortHash(formatAddress(d.address), 12, 6)}</span>
+            <span className="fig font-bold text-[#323232] text-[14px]">{d.isContract ? 'Contract' : 'Address'}</span>
+            <span className="font-dm-mono text-[12px] text-[#4949DF]">{shortHash(formatAddress(d.address), 12, 6)}</span>
           </div>
-          <p className="font-dm-mono text-[10px] text-[#7D7D7D] mt-1 truncate">
-            <span className="text-[#26CC6B]">{formatAse(d.balance)} ASE</span>
+          <p className="font-dm-mono text-[12px] text-[#6A6A66] mt-1 truncate">
+            <span className="text-[#29995C]">{formatAse(d.balance)} ASE</span>
             {d.isContract && (
               <>
-                <span className="text-[#2A2A2A] mx-2">·</span>
-                <span className="text-[#7D7D7D]">{d.codeSize.toLocaleString()} bytes deployed</span>
+                <span className="text-[#DCD9D3] mx-2">·</span>
+                <span className="text-[#6A6A66]">{d.codeSize.toLocaleString()} bytes deployed</span>
               </>
             )}
           </p>
         </div>
-        <ArrowRight className="w-3.5 h-3.5 text-[#5A5A5A] mt-1 flex-shrink-0" />
+        <ArrowRight className="w-3.5 h-3.5 text-[#8E8E88] mt-1 flex-shrink-0" />
       </div>
     );
   }
   return null;
 }
 
-export default function SearchBar() {
+export default function SearchBar({ variant = 'compact' }) {
+  const hero = variant === 'hero';
   const router = useRouter();
   const [q, setQ] = useState('');
   const [result, setResult] = useState(null);
@@ -347,8 +348,8 @@ export default function SearchBar() {
   };
 
   return (
-    <div ref={wrapperRef} className="relative w-full">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#5A5A5A] pointer-events-none" />
+    <div ref={wrapperRef} className="relative w-full text-left">
+      <Search className={`absolute top-1/2 -translate-y-1/2 text-[#6A6A66] pointer-events-none ${hero ? 'left-7 w-[19px] h-[19px]' : 'left-4 w-4 h-4'}`} />
       <input
         ref={inputRef}
         type="text"
@@ -356,29 +357,40 @@ export default function SearchBar() {
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        placeholder="Block / tx hash / ase1 / @name…"
-        className="w-full pl-9 pr-9 py-2 bg-[#0A0A0A] border border-[#1F1F1F] focus:border-[#2A2A2A] outline-none font-dm-mono text-[12px] text-white placeholder-[#5A5A5A]"
+        placeholder={hero ? 'Search by block, tx hash, ase1 address or @name' : 'Search'}
+        className={hero
+          ? 'w-full h-[68px] pl-[60px] pr-[132px] rounded-full bg-white border border-[rgba(50,50,50,0.12)] shadow-[0_8px_24px_rgba(0,0,0,0.06)] focus:border-[#4949DF]/50 transition outline-none text-[16px] md:text-[17px] font-medium text-[#323232] placeholder-[#8E8E88]'
+          : 'w-full h-11 pl-11 pr-10 rounded-full bg-[#F3F5F9] border border-transparent focus:bg-white focus:border-[#4949DF]/40 focus:shadow-[0_6px_20px_rgba(73,73,223,0.08)] transition outline-none text-[14px] font-medium text-[#323232] placeholder-[#8E8E88]'}
         spellCheck="false"
         autoComplete="off"
       />
-      {loading && (
-        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#5A5A5A] animate-spin" />
+      {hero && (
+        <button
+          type="button"
+          onClick={commit}
+          className="fig absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-[#4949DF] px-5 md:px-6 py-3 md:py-3.5 text-[16px] md:text-[17px] font-semibold text-white hover:bg-[#3D3DC9] transition-colors"
+        >
+          {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Search'}
+        </button>
+      )}
+      {loading && !hero && (
+        <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8E8E88] animate-spin" />
       )}
 
       {open && q.trim() && (result || loading) && (
-        <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-[#0A0A0A] border border-[#1F1F1F] shadow-xl">
+        <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-white rounded-[20px] overflow-hidden border border-[#EFEDE8] shadow-[0_16px_40px_rgba(0,0,0,0.08)] ex-in">
           {result?.path ? (
             <button
               type="button"
               onClick={() => { commit(); setOpen(false); }}
-              className="block w-full text-left hover:bg-[#0F0F0F] transition-colors"
+              className="block w-full text-left hover:bg-[#F3F5F9] transition-colors"
             >
               <PreviewCard result={result} />
             </button>
           ) : result ? (
             <PreviewCard result={result} />
           ) : (
-            <div className="px-4 py-3 font-dm-mono text-[11px] text-[#5A5A5A] flex items-center gap-2">
+            <div className="px-5 py-4 font-dm-mono text-[11px] text-[#8E8E88] flex items-center gap-2">
               <Loader2 className="w-3 h-3 animate-spin" /> looking up…
             </div>
           )}

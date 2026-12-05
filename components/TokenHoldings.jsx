@@ -40,19 +40,19 @@ export default function TokenHoldings({ hexAddr }) {
   const empty = all.length - held.length - unknown;
 
   return (
-    <div className="border border-[#1F1F1F] bg-[#0A0A0A] mb-6">
-      <div className="px-4 py-3 border-b border-[#1F1F1F] flex items-center justify-between flex-wrap gap-2">
-        <h2 className="font-plus font-bold text-white text-[14px] flex items-center gap-2">
-          <Coins className="w-4 h-4 text-[#A6A6FF]" /> Token holdings
-          <span className="text-[#7D7D7D] font-normal text-[12px]">({held.length})</span>
+    <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden mb-6">
+      <div className="px-5 py-4 border-b border-[#E8E6E1] flex items-center justify-between flex-wrap gap-2">
+        <h2 className="fig font-bold text-[#323232] text-[14px] flex items-center gap-2">
+          <Coins className="w-4 h-4 text-[#4949DF]" /> Token holdings
+          <span className="text-[#6A6A66] font-normal text-[12px]">({held.length})</span>
         </h2>
-        <span className="font-dm-mono text-[10px] text-[#5A5A5A]">
+        <span className="font-dm-mono text-[12px] text-[#8E8E88]">
           ARC-20 tokens this address has sent or received
           {empty > 0 ? ` · ${empty} with a zero balance not shown` : ''}
         </span>
       </div>
       {held.length === 0 ? (
-        <p className="font-dm-mono text-[12px] text-[#5A5A5A] p-4">No token balance right now.</p>
+        <p className="text-[14px] text-[#8E8E88] p-4 leading-relaxed font-medium">No token balance right now.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {held.map((t) => (
@@ -60,19 +60,19 @@ export default function TokenHoldings({ hexAddr }) {
               key={t.address}
               href={addressPath(t.address)}
               title={formatAddress(t.address)}
-              className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#1A1A1A] hover:bg-[#0F0F0F]"
+              className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0"
             >
               <span className="min-w-0 flex items-center gap-2">
                 <TokenLogo addr={t.address} size={20} />
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1 font-dm-mono text-[12px] text-[#A6A6FF] min-w-0">
+                  <span className="flex items-center gap-1 font-dm-mono text-[12px] text-[#4949DF] min-w-0">
                     <span className="truncate">{t.symbol || shortHash(formatAddress(t.address), 8, 4)}</span>
                     <TokenCheck addr={t.address} size={12} />
                   </span>
-                  {t.name && <span className="block font-dm-mono text-[10px] text-[#5A5A5A] truncate">{t.name}</span>}
+                  {t.name && <span className="block font-dm-mono text-[12px] text-[#8E8E88] truncate">{t.name}</span>}
                 </span>
               </span>
-              <span className="font-dm-mono text-[12px] text-white tabular-nums whitespace-nowrap">
+              <span className="font-dm-mono text-[12px] text-[#323232] tabular-nums whitespace-nowrap">
                 {formatUnits(t.balance, t.decimals ?? 18)}
               </span>
             </Link>
@@ -80,7 +80,7 @@ export default function TokenHoldings({ hexAddr }) {
         </div>
       )}
       {all.length >= (data.limit || Infinity) && (
-        <p className="font-dm-mono text-[10px] text-[#5A5A5A] px-4 py-3">Showing the first {data.limit} tokens this address has used.</p>
+        <p className="text-[14px] text-[#8E8E88] px-5 py-4 leading-relaxed font-medium">Showing the first {data.limit} tokens this address has used.</p>
       )}
     </div>
   );

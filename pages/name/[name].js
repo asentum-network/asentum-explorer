@@ -22,9 +22,9 @@ import { fmtAse } from '@/lib/governance-client';
 
 function Field({ label, children }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 py-3 border-b border-[#1A1A1A] last:border-b-0">
-      <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#7D7D7D] md:pt-1">{label}</p>
-      <div className="font-dm-mono text-[12px] text-white break-all">{children}</div>
+    <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 py-3 border-b border-[#EFEDE8] last:border-b-0">
+      <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] md:pt-1 font-bold">{label}</p>
+      <div className="font-dm-mono text-[12px] text-[#323232] break-all">{children}</div>
     </div>
   );
 }
@@ -85,52 +85,52 @@ export default function NamePage() {
 
   return (
     <Layout title={name ? `@${name}` : 'Name'}>
-      <section className="dash-border-t px-[4%] py-12">
-        <div className="max-w-5xl mx-auto">
-          <p className="font-dm-mono text-[10px] uppercase tracking-[0.15em] text-[#7D7D7D] mb-1">Name</p>
+      <section className="px-[6%] py-10 md:py-14">
+        <div className="w-full">
+          <p className="text-[12px] uppercase tracking-[0.06em] text-[#6A6A66] mb-1 font-bold">Name</p>
           <div className="flex items-center gap-4 mb-6 flex-wrap">
             {avatar && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={avatar} alt="" referrerPolicy="no-referrer" className="w-14 h-14 object-cover border border-[#1F1F1F] bg-[#0A0A0A]" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              <img src={avatar} alt="" referrerPolicy="no-referrer" className="w-14 h-14 object-cover border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             )}
-            <h1 className="font-plus text-[24px] md:text-[32px] font-bold text-white break-all flex items-center gap-2">
-              <AtSign className="w-6 h-6 text-[#C4B5FD]" />
+            <h1 className="fig text-[30px] md:text-[44px] font-semibold tracking-[-0.02em] text-[#323232] break-all flex items-center gap-2">
+              <AtSign className="w-6 h-6 text-[#6C5CE0]" />
               {name || (raw ? 'Invalid name' : '')}
             </h1>
             {chain?.primary && (
-              <span className="font-dm-mono text-[10px] uppercase tracking-[0.1em] px-2 py-1 text-[#4ADE80] bg-[#0A1408] border border-[#1A3A1A]">Primary name of its owner</span>
+              <span className="text-[12px] px-2.5 py-1 text-[#29995C] bg-[#EEF8F1] font-bold rounded-full">Primary name of its owner</span>
             )}
           </div>
 
-          {raw != null && !name && <p className="font-dm-mono text-[12px] text-[#F87171]">Not a valid name: {v?.reason}.</p>}
+          {raw != null && !name && <p className="text-[14px] text-[#C0504D] leading-relaxed font-medium">Not a valid name: {v?.reason}.</p>}
 
           {name && status && !active && (
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A] p-5">
-              <p className="font-dm-mono text-[12px] text-[#CACACA]">
+            <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-5">
+              <p className="text-[14px] text-[#45453F] leading-relaxed font-medium">
                 @names go live at block {Number(status.activatesAt).toLocaleString()}.{' '}
-                <Link href={`/names?name=${name}`} className="text-[#C4B5FD] hover:text-white">See the countdown</Link>
+                <Link href={`/names?name=${name}`} className="text-[#6C5CE0] hover:text-[#4949DF]">See the countdown</Link>
               </p>
             </div>
           )}
 
-          {name && active && chain === undefined && <p className="font-dm-mono text-[12px] text-[#5A5A5A]">Loading…</p>}
-          {error && <p className="font-dm-mono text-[12px] text-[#F87171] mb-4">{scrubAddresses(error)}</p>}
+          {name && active && chain === undefined && <p className="text-[14px] text-[#8E8E88] leading-relaxed font-medium">Loading…</p>}
+          {error && <p className="text-[14px] text-[#C0504D] mb-4 leading-relaxed font-medium">{scrubAddresses(error)}</p>}
 
           {name && active && chain === null && !error && (
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A] p-5 mb-6">
-              <p className="font-plus font-bold text-white text-[15px] mb-1">@{name} is not registered</p>
+            <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden p-5 mb-6">
+              <p className="fig font-bold text-[#323232] text-[15px] mb-1">@{name} is not registered</p>
               {avail && !avail.available ? (
-                <p className="font-dm-mono text-[12px] text-[#7D7D7D]">
+                <p className="text-[14px] text-[#6A6A66] leading-relaxed font-medium">
                   {avail.reason === 'reserved' ? 'It is reserved. Reserved names can only be released by the registrar.' : scrubAddresses(String(avail.reason || 'It cannot be registered.'))}
                 </p>
               ) : (
                 <>
-                  <p className="font-dm-mono text-[12px] text-[#7D7D7D] mb-4">
+                  <p className="text-[14px] text-[#6A6A66] mb-4 leading-relaxed font-medium">
                     It is free to register for {fmtAse(avail?.fee && /^\d+$/.test(String(avail.fee)) ? BigInt(avail.fee) : nameFeeWei(name))} ASE.
                   </p>
                   <Link
                     href={`/names?name=${name}`}
-                    className="inline-flex items-center gap-2 font-dm-mono text-[12px] uppercase tracking-[0.1em] px-4 py-2.5 border border-[#2A1845] bg-[#150D20] text-[#C4B5FD] hover:border-[#A6A6FF]"
+                    className="inline-flex items-center gap-2 disabled:opacity-50 rounded-full bg-[#4949DF] text-white hover:bg-[#3D3DC9] px-5 py-3 text-[15px] font-bold transition-colors"
                   >
                     Register @{name}
                   </Link>
@@ -140,17 +140,17 @@ export default function NamePage() {
           )}
 
           {name && active && chain && (
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A] px-4 py-2 mb-6">
+            <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden px-4 py-2 mb-6">
               <Field label="Points to">
-                <Link href={addressPath(owner)} className="text-[#A6A6FF] hover:text-white underline">{formatAddress(owner)}</Link>
-                <button type="button" onClick={copy} className="ml-3 inline-flex items-center gap-1 align-middle font-dm-mono text-[10px] uppercase tracking-[0.1em] px-1.5 py-0.5 text-[#BABABA] bg-[#1A1A1A] border border-[#2A2A2A] cursor-pointer">
+                <Link href={addressPath(owner)} className="text-[#4949DF] hover:text-[#4949DF] hover:underline">{formatAddress(owner)}</Link>
+                <button type="button" onClick={copy} className="ml-3 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 rounded-full bg-[#F3F5F9] text-[#323232] hover:bg-[#E9ECF4] px-5 py-3 text-[15px] font-bold transition-colors">
                   {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />} {copied ? 'Copied' : 'Copy'}
                 </button>
               </Field>
               <Field label="Registered">
-                block <Link href={`/block/${chain.registeredAt}`} className="text-[#A6A6FF] hover:text-white">#{Number(chain.registeredAt).toLocaleString()}</Link>
-                {idx?.info?.via === 'registrar' && <span className="text-[#7D7D7D]"> · released by the registrar</span>}
-                {idx?.info?.fee && idx.info.via !== 'registrar' && <span className="text-[#7D7D7D]"> · fee {fmtAse(idx.info.fee)} ASE</span>}
+                block <Link href={`/block/${chain.registeredAt}`} className="text-[#4949DF] hover:text-[#4949DF]">#{Number(chain.registeredAt).toLocaleString()}</Link>
+                {idx?.info?.via === 'registrar' && <span className="text-[#6A6A66]"> · released by the registrar</span>}
+                {idx?.info?.fee && idx.info.via !== 'registrar' && <span className="text-[#6A6A66]"> · fee {fmtAse(idx.info.fee)} ASE</span>}
               </Field>
               <Field label="Primary">{chain.primary ? 'Yes, shown next to the owner\'s address' : 'No'}</Field>
               {NAME_RECORD_KEYS.filter((k) => typeof records[k] === 'string' && records[k]).map((k) => {
@@ -158,11 +158,11 @@ export default function NamePage() {
                 return (
                   <Field key={k} label={RECORD_LABEL[k] || k}>
                     {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-[#A6A6FF] hover:text-white underline">
+                      <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-[#4949DF] hover:text-[#4949DF] hover:underline">
                         {k === 'x' ? `@${records[k]}` : records[k]}
                       </a>
                     ) : (
-                      <span className="text-[#CACACA] whitespace-pre-wrap">{records[k]}</span>
+                      <span className="text-[#45453F] whitespace-pre-wrap">{records[k]}</span>
                     )}
                   </Field>
                 );
@@ -171,11 +171,11 @@ export default function NamePage() {
           )}
 
           {name && active && history.length > 0 && (
-            <div className="border border-[#1F1F1F] bg-[#0A0A0A]">
-              <div className="px-4 py-3 border-b border-[#1F1F1F]">
-                <h2 className="font-plus font-bold text-white text-[14px]">History</h2>
+            <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E8E6E1]">
+                <h2 className="fig font-bold text-[#323232] text-[14px]">History</h2>
               </div>
-              <div className="divide-y divide-[#1A1A1A]">
+              <div className="divide-y divide-[#EFEDE8]">
                 {history.map((e) => <NameEventLine key={`${e.txHash}-${e.logIndex}`} e={e} />)}
               </div>
             </div>

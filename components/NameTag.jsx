@@ -19,7 +19,7 @@ import { usePrimaryName } from '@/lib/names-client';
 export function NameLabel({ addr, children }) {
   const name = usePrimaryName(addr);
   if (!name) return <>{children}</>;
-  return <span className="text-[#C4B5FD]">@{name}</span>;
+  return <span className="text-[#6C5CE0]">@{name}</span>;
 }
 
 export function NameBadge({ addr, className = '' }) {
@@ -29,7 +29,7 @@ export function NameBadge({ addr, className = '' }) {
     <Link
       href={`/name/${encodeURIComponent(name)}`}
       title={`@${name} is this address's primary name`}
-      className={`inline-flex items-center font-dm-mono text-[11px] px-1.5 py-0.5 text-[#C4B5FD] bg-[#150D20] border border-[#2A1845] hover:border-[#A6A6FF] transition-colors no-underline ${className}`}
+      className={`inline-flex items-center font-dm-mono text-[11px] px-1.5 py-0.5 text-[#6C5CE0] bg-[#F1F0FF] border border-[#DCD9F7] hover:border-[#4949DF] transition-colors no-underline ${className}`}
     >
       @{name}
     </Link>
