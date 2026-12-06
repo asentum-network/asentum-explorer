@@ -10,7 +10,7 @@ export default function Layout({ title, description, children }) {
         <title>{pageTitle}</title>
         {description && <meta name="description" content={description} />}
       </Head>
-      <div className="min-h-screen flex flex-col bg-white text-[#323232]">
+      <div className="ex-page min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

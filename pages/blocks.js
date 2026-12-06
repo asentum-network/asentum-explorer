@@ -125,7 +125,7 @@ export default function Blocks() {
                           </Link>
                         ) : <span className="text-[#8E8E88]">-</span>}
                       </td>
-                      <td className="px-5 py-4 text-right font-dm-mono tabular-nums" style={{ color: txCount > 0 ? '#29995C' : '#8E8E88' }}>
+                      <td className="px-5 py-4 text-right font-dm-mono tabular-nums" style={{ color: txCount > 0 ? 'var(--x-29995C)' : 'var(--x-8E8E88)' }}>
                         {txCount}
                       </td>
                       <td className="px-5 py-4 text-right font-dm-mono text-[#55554F] tabular-nums">

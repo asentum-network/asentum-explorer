@@ -45,7 +45,7 @@ function BlockBadge({ className = 'hidden sm:flex' }) {
     >
       <span className="relative flex h-2 w-2 flex-shrink-0">
         {!failed && <span className="absolute inset-0 rounded-full bg-[#29995C]" style={{ animation: 'ex-ping 1.6s ease-out infinite' }} />}
-        <span className="relative h-2 w-2 rounded-full" style={{ backgroundColor: failed ? '#C0504D' : '#29995C' }} />
+        <span className="relative h-2 w-2 rounded-full" style={{ backgroundColor: failed ? 'var(--x-C0504D)' : 'var(--x-29995C)' }} />
       </span>
       <span className="text-[13px] font-bold text-[#29995C]">{CHAIN_NAME}</span>
       <span className="font-dm-mono text-[12px] tabular-nums text-[#323232]">

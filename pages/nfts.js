@@ -61,7 +61,7 @@ export default function NftCollections() {
           </div>
           <div className="flex flex-col items-center justify-center text-center px-6 py-8 min-h-[120px]">
             <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">Items{totalPages > 1 ? ' on this page' : ''}</p>
-            <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: '#4949DF' }}>
+            <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: 'var(--x-4949DF)' }}>
               {data == null ? '-' : items.toLocaleString()}
             </p>
           </div>

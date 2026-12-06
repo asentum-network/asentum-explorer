@@ -82,3 +82,174 @@ html { scroll-behavior: smooth; }
 @keyframes ex-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .ex-in { animation: ex-in .45s cubic-bezier(.22,1,.36,1) both; }
 @keyframes ex-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.4); opacity: 0; } }
+
+
+/* ─── Dark mode (Dec 2026) ─────────────────────────────────────────────
+   Matches the developer console: #1A1A1A page, #232323 cards, soft
+   #2F2F2F borders, white headings and lavender links. The light theme is
+   written as fixed hex classes, so dark mode maps each of those classes
+   (and the inline colours a few components set) to its dark twin here.
+   These rules sit outside @layer so they win over the utilities. */
+html.dark {
+  color-scheme: dark;
+  --background: #1A1A1A;
+  --foreground: #F2F2F2;
+  --card: #232323;
+  --border: #2F2F2F;
+  --muted: #2A2A2A;
+  --muted-foreground: #A3A3A3;
+}
+.ex-page { background: var(--background); color: var(--foreground); }
+html.dark body { background: #1A1A1A; color: #F2F2F2; }
+html.dark ::selection { background: #3A3970; color: #FFFFFF; }
+html.dark input, html.dark textarea, html.dark select { color: #F2F2F2; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #6E6E6E; }
+html.dark .dash-border-t { border-top-color: #2A2A2A; }
+html.dark .dash-border-b { border-bottom-color: #2A2A2A; }
+@media (min-width: 768px) {
+  html.dark .dash-sep-r-desktop, html.dark .dash-t-and-r-desktop { border-color: #2A2A2A; }
+}
+html.dark .dots {
+  background-color: #202020;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+}
+html.dark .shadow-xl, html.dark [class*="shadow-[0_"] { --tw-shadow-color: rgba(0, 0, 0, 0.5); }
+
+/* Floating theme switch */
+.ex-theme-toggle { background: rgba(255, 255, 255, 0.9); border: 1px solid #EFEDE8; }
+.ex-theme-btn { color: #8E8E88; }
+.ex-theme-btn:hover { color: #323232; }
+.ex-theme-btn.is-on { background: #F3F5F9; color: #4949DF; }
+html.dark .ex-theme-toggle { background: rgba(35, 35, 35, 0.9); border-color: #333333; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); }
+html.dark .ex-theme-btn { color: #7D7D7D; }
+html.dark .ex-theme-btn:hover { color: #F2F2F2; }
+html.dark .ex-theme-btn.is-on { background: #333333; color: #F2F2F2; }
+
+/* Utility classes → dark (generated from every colour class in use) */
+html.dark .text-\[\#6A6A66\]{color:#A3A3A3}
+html.dark .text-\[\#323232\]{color:#F2F2F2}
+html.dark .text-\[\#8E8E88\]{color:#7D7D7D}
+html.dark .hover\:text-\[\#4949DF\]:hover{color:#9A9AF7}
+html.dark .text-\[\#4949DF\]{color:#9A9AF7}
+html.dark .border-\[\#EFEDE8\]{border-color:#2F2F2F}
+html.dark .border-\[\#E8E6E1\]{border-color:#333333}
+html.dark .text-\[\#29995C\]{color:#4CC47E}
+html.dark .bg-\[\#F3F5F9\]{background-color:#2A2A2A}
+html.dark .text-\[\#C4622D\]{color:#E8925E}
+html.dark .text-\[\#C0504D\]{color:#EB7B78}
+html.dark .text-\[\#55554F\]{color:#C4C4C4}
+html.dark .hover\:bg-\[\#FAFAF8\]:hover{background-color:#262626}
+html.dark .text-\[\#4F4F4A\]{color:#C4C4C4}
+html.dark .hover\:bg-\[\#E9ECF4\]:hover{background-color:#353535}
+html.dark .hover\:border-\[\#DCD9D3\]:hover{border-color:#3A3A3A}
+html.dark .text-\[\#6C5CE0\]{color:#A79CF7}
+html.dark .text-\[\#45453F\]{color:#C4C4C4}
+html.dark .bg-\[\#EEF8F1\]{background-color:#1D3527}
+html.dark .bg-\[\#F3F5F9\]\/70{background-color:#262626}
+html.dark .bg-\[\#E6F7EB\]{background-color:#1D3527}
+html.dark .bg-\[\#F1F0FF\]{background-color:#2A2948}
+html.dark .border-\[\#CDEBD6\]{border-color:#2A4A35}
+html.dark .bg-\[\#F6F6F3\]{background-color:#222222}
+html.dark .text-\[\#DCD9D3\]{color:#4A4A4A}
+html.dark .text-\[\#6A6A6A\]{color:#8F8F8F}
+html.dark .divide-\[\#EFEDE8\] > :not(:last-child){border-color:#2F2F2F}
+html.dark .bg-\[\#FBE9E8\]{background-color:#3B2323}
+html.dark .border-\[\#DCD9F7\]{border-color:#3E3C6E}
+html.dark .border-\[\#4949DF\]{border-color:#6B6BF0}
+html.dark .bg-\[\#FDF3ED\]{background-color:#3A2A1F}
+html.dark .focus\:border-\[\#4949DF\]\/40:focus{border-color:rgba(140,140,250,0.45)}
+html.dark .bg-\[\#EFEDE8\]{background-color:#2E2E2E}
+html.dark .text-\[\#77776F\]{color:#8A8A8A}
+html.dark .hover\:text-\[\#323232\]:hover{color:#F2F2F2}
+html.dark .hover\:border-\[\#BFE6CC\]:hover{border-color:#2F5A3E}
+html.dark .hover\:border-\[\#4949DF\]:hover{border-color:#6B6BF0}
+html.dark .placeholder-\[\#8E8E88\]::placeholder{color:#7D7D7D}
+html.dark .hover\:bg-\[\#F3F5F9\]:hover{background-color:#2A2A2A}
+html.dark .group:hover .group-hover\:text-\[\#4949DF\]{color:#9A9AF7}
+html.dark .border-\[rgba\(50\,50\,50\,0\.12\)\]{border-color:rgba(255,255,255,0.1)}
+html.dark .border-\[\#DCD9D3\]{border-color:#3A3A3A}
+html.dark .bg-\[\#F3F5F9\]\/60{background-color:#262626}
+html.dark .text-\[\#C9C5BE\]{color:#707070}
+html.dark .placeholder\:text-\[\#C9C5BE\]::placeholder{color:#5A5A5A}
+html.dark .placeholder\:text-\[\#9A9A96\]::placeholder{color:#6E6E6E}
+html.dark .placeholder-\[\#9A9A96\]::placeholder{color:#6E6E6E}
+html.dark .hover\:text-\[\#29995C\]:hover{color:#4CC47E}
+html.dark .hover\:bg-\[\#FBE9E8\]:hover{background-color:#3B2323}
+html.dark .focus\:border-\[\#C9C5BE\]:focus{border-color:#4A4A4A}
+html.dark .focus\:border-\[\#4949DF\]\/50:focus{border-color:rgba(140,140,250,0.5)}
+html.dark .focus-within\:border-\[\#4949DF\]\/50:focus-within{border-color:rgba(140,140,250,0.5)}
+html.dark .border-\[\#F5D3BE\]{border-color:#52382A}
+html.dark .border-\[\#F0C6C4\]{border-color:#553030}
+html.dark .border-\[\#E3E6EE\]{border-color:#363636}
+html.dark .bg-\[\#FDF6E8\]{background-color:#38301F}
+html.dark .bg-white{background-color:#232323}
+html.dark .bg-white\/85{background-color:rgba(26,26,26,0.85)}
+
+
+/* Inline colours set from JS (stat values, status pills, badges) read these vars */
+:root {
+  --x-F0EFEB: #F0EFEB;
+  --x-2B7FD9: #2B7FD9;
+  --x-29995C: #29995C;
+  --x-323232: #323232;
+  --x-45453F: #45453F;
+  --x-4949DF: #4949DF;
+  --x-4F4F4A: #4F4F4A;
+  --x-55554F: #55554F;
+  --x-6A6A66: #6A6A66;
+  --x-6C5CE0: #6C5CE0;
+  --x-8E8E88: #8E8E88;
+  --x-B4B4AE: #B4B4AE;
+  --x-C0504D: #C0504D;
+  --x-C4622D: #C4622D;
+  --x-CDEBD6: #CDEBD6;
+  --x-CDEDE8: #CDEDE8;
+  --x-CFCBF7: #CFCBF7;
+  --x-CFE3F7: #CFE3F7;
+  --x-DCD9D3: #DCD9D3;
+  --x-DCD9F7: #DCD9F7;
+  --x-E2DFD9: #E2DFD9;
+  --x-E8E6E1: #E8E6E1;
+  --x-EAF7F5: #EAF7F5;
+  --x-EBF4FC: #EBF4FC;
+  --x-EEF8F1: #EEF8F1;
+  --x-F0C6C4: #F0C6C4;
+  --x-F1F0FF: #F1F0FF;
+  --x-F3F5F9: #F3F5F9;
+  --x-F5D3BE: #F5D3BE;
+  --x-FBE9E8: #FBE9E8;
+  --x-FDF3ED: #FDF3ED;
+}
+html.dark {
+  --x-F0EFEB: #2C2C2C;
+  --x-2B7FD9: #6AA8F0;
+  --x-29995C: #4CC47E;
+  --x-323232: #F2F2F2;
+  --x-45453F: #C4C4C4;
+  --x-4949DF: #9A9AF7;
+  --x-4F4F4A: #C4C4C4;
+  --x-55554F: #C4C4C4;
+  --x-6A6A66: #A3A3A3;
+  --x-6C5CE0: #A79CF7;
+  --x-8E8E88: #7D7D7D;
+  --x-B4B4AE: #5A5A5A;
+  --x-C0504D: #EB7B78;
+  --x-C4622D: #E8925E;
+  --x-CDEBD6: #2A4A35;
+  --x-CDEDE8: #294541;
+  --x-CFCBF7: #3E3C6E;
+  --x-CFE3F7: #2A3D52;
+  --x-DCD9D3: #3A3A3A;
+  --x-DCD9F7: #3E3C6E;
+  --x-E2DFD9: #3A3A3A;
+  --x-E8E6E1: #333333;
+  --x-EAF7F5: #1C3330;
+  --x-EBF4FC: #1F2C3A;
+  --x-EEF8F1: #1D3527;
+  --x-F0C6C4: #553030;
+  --x-F1F0FF: #2A2948;
+  --x-F3F5F9: #2A2A2A;
+  --x-F5D3BE: #52382A;
+  --x-FBE9E8: #3B2323;
+  --x-FDF3ED: #3A2A1F;
+}

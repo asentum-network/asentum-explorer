@@ -122,10 +122,10 @@ export default function NftCollection() {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-                <StatCard label="Items" value={c.totalSupply ?? c.tokens ?? '-'} sub={c.totalMinted ? `${c.totalMinted} minted · ${c.burned || 0} burned` : null} color="#4949DF" />
+                <StatCard label="Items" value={c.totalSupply ?? c.tokens ?? '-'} sub={c.totalMinted ? `${c.totalMinted} minted · ${c.burned || 0} burned` : null} color="var(--x-4949DF)" />
                 <StatCard label="Holders" value={c.holders ?? '-'} />
                 <StatCard label="Max supply" value={c.maxSupply && c.maxSupply !== '0' ? c.maxSupply : 'No cap'} />
-                <StatCard label="Standard" value="ARC-721" color="#29995C" />
+                <StatCard label="Standard" value="ARC-721" color="var(--x-29995C)" />
               </div>
 
               <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden px-4 py-2 mb-6">

@@ -80,7 +80,7 @@ function Stat({ label, value, sub, color }) {
   return (
     <div className="rounded-[24px] md:rounded-[28px] bg-[#F3F5F9] p-6 md:p-7 min-w-0">
       <p className="text-[14px] md:text-[15px] font-semibold text-[#6A6A66]">{label}</p>
-      <p className="fig mt-1 text-[30px] md:text-[40px] font-bold tabular-nums leading-tight" style={{ color: color || '#323232' }}>{value}</p>
+      <p className="fig mt-1 text-[30px] md:text-[40px] font-bold tabular-nums leading-tight" style={{ color: color || 'var(--x-323232)' }}>{value}</p>
       {sub && <p className="text-[13px] md:text-[14px] font-semibold text-[#6A6A66] mt-0.5">{sub}</p>}
     </div>
   );
@@ -96,17 +96,17 @@ const STATUS_STYLE = {
   // seated = holds a seat in the current epoch's committee (/v3/committee).
   // Since the committee lottery a seat is either a core seat (top stakes)
   // or a lottery seat (drawn by stake from the rest).
-  seated:               { label: 'SEATED',        color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
-  core:                 { label: 'Seated · Core',    color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
-  lottery:              { label: 'Seated · Lottery', color: '#1F9E8E', bg: '#EAF7F5', border: '#CDEDE8' },
+  seated:               { label: 'SEATED',        color: 'var(--x-29995C)', bg: 'var(--x-EEF8F1)', border: 'var(--x-CDEBD6)' },
+  core:                 { label: 'Seated · Core',    color: 'var(--x-29995C)', bg: 'var(--x-EEF8F1)', border: 'var(--x-CDEBD6)' },
+  lottery:              { label: 'Seated · Lottery', color: '#1F9E8E', bg: 'var(--x-EAF7F5)', border: 'var(--x-CDEDE8)' },
   // signing = signed recently, but not necessarily seated this epoch.
-  signing:              { label: 'Active',        color: '#2B7FD9', bg: '#EBF4FC', border: '#CFE3F7' },
-  waiting_epoch_entry:  { label: 'Waiting epoch', color: '#4949DF', bg: '#F1F0FF', border: '#DCD9F7' },
-  dormant:              { label: 'Dormant',       color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
-  pending_bond:         { label: 'Pending bond',  color: '#6A6A66', bg: '#F3F5F9', border: '#DCD9D3' },
-  tombstoned:           { label: 'Tombstoned',    color: '#C0504D', bg: '#FBE9E8', border: '#F0C6C4' },
+  signing:              { label: 'Active',        color: '#2B7FD9', bg: 'var(--x-EBF4FC)', border: 'var(--x-CFE3F7)' },
+  waiting_epoch_entry:  { label: 'Waiting epoch', color: 'var(--x-4949DF)', bg: 'var(--x-F1F0FF)', border: 'var(--x-DCD9F7)' },
+  dormant:              { label: 'Dormant',       color: 'var(--x-C4622D)', bg: 'var(--x-FDF3ED)', border: 'var(--x-F5D3BE)' },
+  pending_bond:         { label: 'Pending bond',  color: 'var(--x-6A6A66)', bg: 'var(--x-F3F5F9)', border: 'var(--x-DCD9D3)' },
+  tombstoned:           { label: 'Tombstoned',    color: 'var(--x-C0504D)', bg: 'var(--x-FBE9E8)', border: 'var(--x-F0C6C4)' },
   // Legacy fallback labels used before committeeState existed.
-  idle:                 { label: 'Idle',          color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
+  idle:                 { label: 'Idle',          color: 'var(--x-C4622D)', bg: 'var(--x-FDF3ED)', border: 'var(--x-F5D3BE)' },
 };
 const STATUS_RANK = {
   core: 0,
@@ -326,19 +326,19 @@ export default function ValidatorsPage() {
                 ? `${coreCount} core · ${lotteryCount} lottery · epoch ${Number(committee.epoch).toLocaleString()}`
                 : committee?.epoch ? `in the epoch ${Number(committee.epoch).toLocaleString()} committee` : 'in the current committee'
             }
-            color="#29995C"
+            color="var(--x-29995C)"
           />
           <Stat
             label="Active"
             value={signingCount != null ? signingCount : '-'}
             sub="signed recently · not all hold a seat this epoch"
-            color="#2B7FD9"
+            color="var(--x-2B7FD9)"
           />
           <Stat
             label="Dormant"
             value={dormantCount != null ? dormantCount : '-'}
             sub="not signing · back in the draw after an epoch entry"
-            color="#C4622D"
+            color="var(--x-C4622D)"
           />
           <Stat
             label="Total bonded"
@@ -354,7 +354,7 @@ export default function ValidatorsPage() {
             label="Reward cap"
             value="10%"
             sub="per-block, anti-concentration"
-            color="#C4622D"
+            color="var(--x-C4622D)"
           />
         </div>
         {hiddenCount > 0 && (
@@ -438,7 +438,7 @@ export default function ValidatorsPage() {
                     <tr
                       key={r.addr || i}
                       className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0"
-                      style={r.isScheduled ? { backgroundColor: '#F1F0FF' } : null}
+                      style={r.isScheduled ? { backgroundColor: 'var(--x-F1F0FF)' } : null}
                     >
                       <td className="px-4 py-3.5 text-[#8E8E88] tabular-nums">
                         {i + 1}
@@ -454,7 +454,7 @@ export default function ValidatorsPage() {
                       <td className="px-4 py-3.5 text-right font-bold text-[#323232] tabular-nums whitespace-nowrap" title={`${wholeAse(r.stake)} ASE`}>
                         {compactAse(r.stake)}
                       </td>
-                      <td className="px-4 py-3.5 text-right tabular-nums" style={{ color: r.produced > 0 ? '#4949DF' : '#8E8E88' }}>
+                      <td className="px-4 py-3.5 text-right tabular-nums" style={{ color: r.produced > 0 ? 'var(--x-4949DF)' : 'var(--x-8E8E88)' }}>
                         {r.produced.toLocaleString()}
                       </td>
                       <td className="px-4 py-3.5 text-right text-[#29995C] tabular-nums whitespace-nowrap">
@@ -470,7 +470,7 @@ export default function ValidatorsPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         {r.ratio == null ? <span className="text-[#8E8E88]">-</span> : (() => {
-                          const c = r.ratio >= 0.9 ? '#29995C' : r.ratio > 0 ? '#D97726' : '#C0504D';
+                          const c = r.ratio >= 0.9 ? 'var(--x-29995C)' : r.ratio > 0 ? '#D97726' : 'var(--x-C0504D)';
                           return (
                             <div className="flex items-center justify-end gap-2.5 whitespace-nowrap">
                               <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#F3F5F9]"><div className="h-full rounded-full" style={{ width: `${Math.round(r.ratio * 100)}%`, background: c }} /></div>
@@ -480,7 +480,7 @@ export default function ValidatorsPage() {
                           );
                         })()}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-bold tabular-nums" style={{ color: r.missed == null ? '#8E8E88' : r.missed === 0 ? '#29995C' : r.missed < 100 ? '#C4622D' : '#C0504D' }}>
+                      <td className="px-4 py-3.5 text-right font-bold tabular-nums" style={{ color: r.missed == null ? 'var(--x-8E8E88)' : r.missed === 0 ? 'var(--x-29995C)' : r.missed < 100 ? 'var(--x-C4622D)' : 'var(--x-C0504D)' }}>
                         {r.missed == null ? '-' : r.missed.toLocaleString()}
                       </td>
                       <td className="px-4 py-3.5 text-right text-[#45453F] tabular-nums whitespace-nowrap">

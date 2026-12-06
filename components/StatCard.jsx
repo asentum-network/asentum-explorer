@@ -4,7 +4,7 @@ export default function StatCard({ label, value, sub, color }) {
       <p className="text-[14px] md:text-[15px] font-semibold text-[#6A6A66]">{label}</p>
       <p
         className="fig mt-1 text-[26px] md:text-[34px] font-bold tracking-tight tabular-nums break-words"
-        style={{ color: color || '#323232' }}
+        style={{ color: color || 'var(--x-323232)' }}
       >
         {value}
       </p>

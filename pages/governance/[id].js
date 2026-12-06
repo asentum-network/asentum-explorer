@@ -342,9 +342,9 @@ export default function GovernanceProposal() {
                               onClick={() => setSupport(true)}
                               className="flex-1 py-2.5 text-[12px] tracking-[0.06em] uppercase border transition-colors cursor-pointer font-bold"
                               style={{
-                                backgroundColor: support ? '#EEF8F1' : '#F3F5F9',
-                                color: support ? '#29995C' : '#8E8E88',
-                                borderColor: support ? '#CDEBD6' : '#E8E6E1',
+                                backgroundColor: support ? 'var(--x-EEF8F1)' : 'var(--x-F3F5F9)',
+                                color: support ? 'var(--x-29995C)' : 'var(--x-8E8E88)',
+                                borderColor: support ? 'var(--x-CDEBD6)' : 'var(--x-E8E6E1)',
                               }}
                             >
                               For
@@ -354,9 +354,9 @@ export default function GovernanceProposal() {
                               onClick={() => setSupport(false)}
                               className="flex-1 py-2.5 text-[12px] tracking-[0.06em] uppercase border transition-colors cursor-pointer font-bold"
                               style={{
-                                backgroundColor: !support ? '#FBE9E8' : '#F3F5F9',
-                                color: !support ? '#C0504D' : '#8E8E88',
-                                borderColor: !support ? '#F0C6C4' : '#E8E6E1',
+                                backgroundColor: !support ? 'var(--x-FBE9E8)' : 'var(--x-F3F5F9)',
+                                color: !support ? 'var(--x-C0504D)' : 'var(--x-8E8E88)',
+                                borderColor: !support ? 'var(--x-F0C6C4)' : 'var(--x-E8E6E1)',
                               }}
                             >
                               Against
@@ -391,9 +391,9 @@ export default function GovernanceProposal() {
                             disabled={voting || voteWei == null || voteWei <= 0n}
                             className="w-full py-3 text-[12px] tracking-[0.06em] uppercase border transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-bold"
                             style={{
-                              backgroundColor: support ? '#EEF8F1' : '#FBE9E8',
-                              color: support ? '#29995C' : '#C0504D',
-                              borderColor: support ? '#CDEBD6' : '#F0C6C4',
+                              backgroundColor: support ? 'var(--x-EEF8F1)' : 'var(--x-FBE9E8)',
+                              color: support ? 'var(--x-29995C)' : 'var(--x-C0504D)',
+                              borderColor: support ? 'var(--x-CDEBD6)' : 'var(--x-F0C6C4)',
                             }}
                           >
                             {voting ? 'Waiting for confirmation...' : `Vote ${support ? 'for' : 'against'}`}

@@ -284,9 +284,9 @@ export default function AddressDetail() {
           {!loading && !error && balance != null && (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
-                <StatCard label="Balance" value={`${formatAse(balance.toString())} ASE`} color="#29995C" />
+                <StatCard label="Balance" value={`${formatAse(balance.toString())} ASE`} color="var(--x-29995C)" />
                 <StatCard label="Nonce" value={nonce ?? 0} sub="outgoing tx count" />
-                <StatCard label="Type" value={isContract ? 'Contract' : 'EOA'} color={isContract ? '#4949DF' : '#323232'} />
+                <StatCard label="Type" value={isContract ? 'Contract' : 'EOA'} color={isContract ? 'var(--x-4949DF)' : 'var(--x-323232)'} />
                 <StatCard
                   label="Indexed txs"
                   value={stats ? (stats.capped ? `${Number(stats.total).toLocaleString()}+` : stats.sent + stats.received + stats.contractsCreated) : '-'}
@@ -464,10 +464,10 @@ export default function AddressDetail() {
                                   className="inline-block text-[12px] px-2.5 py-1 font-bold rounded-full"
                                   style={
                                     tx.role === 'from'
-                                      ? { color: '#C4622D', backgroundColor: '#FDF3ED' }
+                                      ? { color: 'var(--x-C4622D)', backgroundColor: 'var(--x-FDF3ED)' }
                                       : tx.role === 'created'
-                                      ? { color: '#4949DF', backgroundColor: '#F1F0FF' }
-                                      : { color: '#29995C', backgroundColor: '#EEF8F1' }
+                                      ? { color: 'var(--x-4949DF)', backgroundColor: 'var(--x-F1F0FF)' }
+                                      : { color: 'var(--x-29995C)', backgroundColor: 'var(--x-EEF8F1)' }
                                   }
                                 >
                                   {tx.role === 'from' ? 'Sent' : tx.role === 'created' ? 'Deploy' : 'Received'}

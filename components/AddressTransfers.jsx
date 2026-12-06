@@ -150,8 +150,8 @@ export default function AddressTransfers({ hexAddr }) {
                       <span
                         className="inline-block text-[12px] px-2.5 py-1 font-bold rounded-full"
                         style={out && !into
-                          ? { color: '#C4622D', backgroundColor: '#FDF3ED', border: '1px solid #F5D3BE' }
-                          : { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' }}
+                          ? { color: 'var(--x-C4622D)', backgroundColor: 'var(--x-FDF3ED)', border: '1px solid #F5D3BE' }
+                          : { color: 'var(--x-29995C)', backgroundColor: 'var(--x-EEF8F1)', border: '1px solid #CDEBD6' }}
                       >
                         {out && into ? 'Self' : out ? 'Out' : 'In'}
                       </span>

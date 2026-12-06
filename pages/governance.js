@@ -24,8 +24,8 @@ function MiniBar({ votesFor, votesAgainst }) {
     <div className="h-1 w-24 overflow-hidden flex bg-[#EFEDE8]">
       {total > 0n && (
         <>
-          <div style={{ width: `${pct}%`, backgroundColor: '#29995C' }} />
-          <div style={{ width: `${100 - pct}%`, backgroundColor: '#C0504D' }} />
+          <div style={{ width: `${pct}%`, backgroundColor: 'var(--x-29995C)' }} />
+          <div style={{ width: `${100 - pct}%`, backgroundColor: 'var(--x-C0504D)' }} />
         </>
       )}
     </div>
@@ -178,7 +178,7 @@ export default function GovernancePage() {
       <section className="px-[6%] py-6 md:py-8">
         <div className="w-full">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <StatCard label="Active" value={active == null ? '...' : active.length} color="#4949DF" sub="proposals open for votes" />
+            <StatCard label="Active" value={active == null ? '...' : active.length} color="var(--x-4949DF)" sub="proposals open for votes" />
             <StatCard
               label="Proposals"
               value={proposals == null ? '...' : proposals.length}
@@ -188,7 +188,7 @@ export default function GovernancePage() {
             <StatCard
               label="Voting"
               value={open ? 'Open' : chainHeight == null && !heightFailed ? '...' : 'Paused'}
-              color={open ? '#29995C' : '#C4622D'}
+              color={open ? 'var(--x-29995C)' : 'var(--x-C4622D)'}
               sub={chainHeight != null ? `chain height #${chainHeight.toLocaleString()}` : null}
             />
           </div>

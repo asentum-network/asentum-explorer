@@ -20,10 +20,10 @@ const SLOW_BLOCK_S = 6;     // a block interval above this counts as slow
 const STALL_S = 30;         // no new block for this long counts as down
 
 const STATE = {
-  ok: { label: 'Operational', dot: '#29995C', pill: 'bg-[#E6F7EB] text-[#29995C]', bar: '#5CC780' },
+  ok: { label: 'Operational', dot: 'var(--x-29995C)', pill: 'bg-[#E6F7EB] text-[#29995C]', bar: '#5CC780' },
   slow: { label: 'Degraded', dot: '#D97726', pill: 'bg-[#FDF3ED] text-[#C4622D]', bar: '#F2AD33' },
-  down: { label: 'Down', dot: '#C0504D', pill: 'bg-[#FBE9E8] text-[#C0504D]', bar: '#E07A77' },
-  wait: { label: 'Checking', dot: '#B4B4AE', pill: 'bg-[#F3F5F9] text-[#6A6A66]', bar: '#E8E6E1' },
+  down: { label: 'Down', dot: 'var(--x-C0504D)', pill: 'bg-[#FBE9E8] text-[#C0504D]', bar: '#E07A77' },
+  wait: { label: 'Checking', dot: 'var(--x-B4B4AE)', pill: 'bg-[#F3F5F9] text-[#6A6A66]', bar: 'var(--x-E8E6E1)' },
 };
 
 // Block timestamps on Asentum are milliseconds; older nodes used seconds.
@@ -54,7 +54,7 @@ function Component({ name, desc, state, detail, bars, left, right }) {
         <span className={`ml-auto rounded-full px-3 py-1 text-[13px] font-bold ${st.pill}`}>{st.label}</span>
       </div>
       <div className="sm:hidden mt-1 text-[14px] font-medium text-[#6A6A66]">{desc}</div>
-      {bars && <Bars items={bars} empty="#F0EFEB" />}
+      {bars && <Bars items={bars} empty="var(--x-F0EFEB)" />}
       <div className="mt-2 flex justify-between gap-3 text-[13px] font-medium text-[#6A6A66]">
         <span>{left}</span>
         <span className="font-bold text-[#323232] text-center">{detail}</span>
@@ -174,10 +174,10 @@ export default function StatusPage() {
   const states = [blockState, rpcState, idxState, consState];
   const overall = states.includes('down') ? 'down' : states.includes('slow') ? 'slow' : states.every((s) => s === 'wait') ? 'wait' : 'ok';
   const HEAD = {
-    ok: ['All systems operational', 'bg-[#E6F7EB]', '#29995C', Check],
+    ok: ['All systems operational', 'bg-[#E6F7EB]', 'var(--x-29995C)', Check],
     slow: ['Some systems degraded', 'bg-[#FDF3ED]', '#D97726', AlertTriangle],
-    down: ['Partial outage', 'bg-[#FBE9E8]', '#C0504D', XIcon],
-    wait: ['Checking the network…', 'bg-[#F3F5F9]', '#B4B4AE', Check],
+    down: ['Partial outage', 'bg-[#FBE9E8]', 'var(--x-C0504D)', XIcon],
+    wait: ['Checking the network…', 'bg-[#F3F5F9]', 'var(--x-B4B4AE)', Check],
   }[overall];
   const HeadIcon = HEAD[3];
   const rpcHost = RPC_URL.replace(/^https?:\/\//, '').replace(/\/+$/, '');
@@ -207,14 +207,14 @@ export default function StatusPage() {
 
         <div className="mt-4 md:mt-5 grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-4">
           {[
-            ['Block height', head != null ? fmt(head) : '…', finalized != null ? `Finalized #${fmt(finalized)}` : 'Live', '#4949DF'],
+            ['Block height', head != null ? fmt(head) : '…', finalized != null ? `Finalized #${fmt(finalized)}` : 'Live', 'var(--x-4949DF)'],
             ['Block time', blockTime != null ? `${blockTime.toFixed(1)}s` : '…', 'Average, last 20 blocks'],
             ['Validators signing', signing != null ? fmt(signing) : '…', vals.length ? `of ${fmt(vals.length)} bonded` : 'Live'],
             ['RPC latency', lastRpc?.ok ? `${lastRpc.ms}ms` : '…', 'From your browser'],
           ].map(([l, v, s, c]) => (
             <div key={l} className="rounded-[24px] md:rounded-[28px] bg-[#F3F5F9] p-5 md:p-7 min-w-0">
               <div className="text-[14px] md:text-[15px] font-semibold text-[#6A6A66]">{l}</div>
-              <div className="fig mt-1 text-[26px] md:text-[40px] font-bold tabular-nums truncate" style={{ color: c || '#323232' }}>{v}</div>
+              <div className="fig mt-1 text-[26px] md:text-[40px] font-bold tabular-nums truncate" style={{ color: c || 'var(--x-323232)' }}>{v}</div>
               <div className="text-[13px] md:text-[14px] font-semibold text-[#6A6A66] truncate">{s}</div>
             </div>
           ))}

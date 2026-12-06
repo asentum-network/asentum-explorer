@@ -17,7 +17,7 @@ function Stat({ label, value, sub, color }) {
   return (
     <div className="rounded-[28px] md:rounded-[32px] bg-[#F3F5F9] p-7 md:p-8 min-w-0">
       <div className="text-[15px] md:text-[16px] font-semibold text-[#6A6A66]">{label}</div>
-      <div className="fig mt-2 text-[34px] md:text-[44px] font-bold tabular-nums leading-tight truncate" style={{ color: color || '#323232' }}>{value}</div>
+      <div className="fig mt-2 text-[34px] md:text-[44px] font-bold tabular-nums leading-tight truncate" style={{ color: color || 'var(--x-323232)' }}>{value}</div>
       {sub && <div className="mt-1 text-[14px] md:text-[15px] font-semibold text-[#6A6A66] truncate">{sub}</div>}
     </div>
   );
@@ -153,12 +153,12 @@ export default function Home() {
       </section>
 
       <section className="px-[6%] mt-16 grid gap-4 md:gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <Stat label="Latest block" value={latest != null ? `#${latest.toLocaleString()}` : '…'} color="#4949DF" sub={`${chainMeta?.chainName || `Asentum ${CHAIN_NAME}`} · live`} />
+        <Stat label="Latest block" value={latest != null ? `#${latest.toLocaleString()}` : '…'} color="var(--x-4949DF)" sub={`${chainMeta?.chainName || `Asentum ${CHAIN_NAME}`} · live`} />
         <Stat label="Transactions" value={indexerStats ? indexerStats.totalTxs.toLocaleString() : '…'} sub="All-time, indexed" />
         <Stat label="Addresses" value={indexerStats ? indexerStats.distinctAddresses.toLocaleString() : '…'} sub="Seen on-chain" />
         <Stat label="Contracts" value={indexerStats ? indexerStats.contractsCreated.toLocaleString() : '…'} sub="Deployed" />
         <Stat label="Validators" value={validatorCount != null ? validatorCount.toLocaleString() : '…'} sub={totalBondedAse ? `${Number(totalBondedAse).toLocaleString()} ASE bonded` : 'Bonded validators'} />
-        <Stat label="Signatures" value="Dilithium3" color="#4949DF" sub="ML-DSA-65 · 3,309 bytes" />
+        <Stat label="Signatures" value="Dilithium3" color="var(--x-4949DF)" sub="ML-DSA-65 · 3,309 bytes" />
       </section>
 
       {(indexerHealth?.lag > 5 || error) && (

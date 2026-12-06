@@ -106,9 +106,9 @@ function AddrCell({ addr }) {
 }
 
 const KIND_STYLE = {
-  mint: { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' },
-  burn: { color: '#C0504D', backgroundColor: '#FBE9E8', border: '1px solid #F0C6C4' },
-  transfer: { color: '#4949DF', backgroundColor: '#F1F0FF', border: '1px solid #DCD9F7' },
+  mint: { color: 'var(--x-29995C)', backgroundColor: 'var(--x-EEF8F1)', border: '1px solid #CDEBD6' },
+  burn: { color: 'var(--x-C0504D)', backgroundColor: 'var(--x-FBE9E8)', border: '1px solid #F0C6C4' },
+  transfer: { color: 'var(--x-4949DF)', backgroundColor: 'var(--x-F1F0FF)', border: '1px solid #DCD9F7' },
 };
 
 export function KindBadge({ kind }) {

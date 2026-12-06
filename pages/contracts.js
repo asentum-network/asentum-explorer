@@ -107,7 +107,7 @@ export default function ContractsPage() {
           </div>
           <div className="flex flex-col items-center justify-center text-center px-6 py-8 min-h-[120px]">
             <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">Ecosystem</p>
-            <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: '#4949DF' }}>
+            <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: 'var(--x-4949DF)' }}>
               {labelled}
             </p>
           </div>
@@ -157,7 +157,7 @@ export default function ContractsPage() {
                           {shortAddr(addr)}
                         </Link>
                       </td>
-                      <td className="px-5 py-4 font-dm-mono text-[12px]" style={{ color: label ? '#45453F' : '#8E8E88' }}>
+                      <td className="px-5 py-4 font-dm-mono text-[12px]" style={{ color: label ? 'var(--x-45453F)' : 'var(--x-8E8E88)' }}>
                         {label || '-'}
                       </td>
                       <td className="px-5 py-4">

@@ -144,8 +144,8 @@ function TransfersPanel({ hash, receipt }) {
               <span
                 className="inline-block w-fit text-[9px] tracking-[0.1em] uppercase px-1.5 py-0.5"
                 style={t.kind === 'native'
-                  ? { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' }
-                  : { color: '#4949DF', backgroundColor: '#F1F0FF', border: '1px solid #DCD9F7' }}
+                  ? { color: 'var(--x-29995C)', backgroundColor: 'var(--x-EEF8F1)', border: '1px solid #CDEBD6' }
+                  : { color: 'var(--x-4949DF)', backgroundColor: 'var(--x-F1F0FF)', border: '1px solid #DCD9F7' }}
               >
                 {t.kind === 'native' ? 'ASE' : 'Token'}
               </span>

@@ -152,7 +152,7 @@ function PreviewCard({ result }) {
   if (!result) return null;
   if (result.kind === 'partial' || result.kind === 'miss') {
     return (
-      <div className="px-5 py-4 font-dm-mono text-[11px]" style={{ color: result.kind === 'miss' ? '#C0504D' : '#6A6A66' }}>
+      <div className="px-5 py-4 font-dm-mono text-[11px]" style={{ color: result.kind === 'miss' ? 'var(--x-C0504D)' : 'var(--x-6A6A66)' }}>
         {result.message}
       </div>
     );
@@ -204,10 +204,10 @@ function PreviewCard({ result }) {
               className="text-[11px] tracking-[0.06em] uppercase px-2.5 py-1 font-bold rounded-full"
               style={
                 isPending
-                  ? { color: '#C4622D', backgroundColor: '#FDF3ED', border: '1px solid #F5D3BE' }
+                  ? { color: 'var(--x-C4622D)', backgroundColor: 'var(--x-FDF3ED)', border: '1px solid #F5D3BE' }
                   : isSuccess
-                  ? { color: '#29995C', backgroundColor: '#EEF8F1', border: '1px solid #CDEBD6' }
-                  : { color: '#C0504D', backgroundColor: '#FBE9E8', border: '1px solid #F0C6C4' }
+                  ? { color: 'var(--x-29995C)', backgroundColor: 'var(--x-EEF8F1)', border: '1px solid #CDEBD6' }
+                  : { color: 'var(--x-C0504D)', backgroundColor: 'var(--x-FBE9E8)', border: '1px solid #F0C6C4' }
               }
             >
               {isPending ? 'Pending' : isSuccess ? 'Success' : 'Reverted'}

@@ -7,17 +7,17 @@ import { formatAddress, addressPath, systemName, scrubAddresses } from '@/lib/fo
 import { fmtAse, toBigWei, pctOf, txPath } from '@/lib/governance-client';
 
 const STATUS_STYLE = {
-  active:    { label: 'Active',    color: '#4949DF', bg: '#F1F0FF', border: '#DCD9F7' },
-  passed:    { label: 'Passed',    color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
-  rejected:  { label: 'Rejected',  color: '#6A6A66', bg: '#F3F5F9', border: '#DCD9D3' },
-  no_quorum: { label: 'No quorum', color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
+  active:    { label: 'Active',    color: 'var(--x-4949DF)', bg: 'var(--x-F1F0FF)', border: 'var(--x-DCD9F7)' },
+  passed:    { label: 'Passed',    color: 'var(--x-29995C)', bg: 'var(--x-EEF8F1)', border: 'var(--x-CDEBD6)' },
+  rejected:  { label: 'Rejected',  color: 'var(--x-6A6A66)', bg: 'var(--x-F3F5F9)', border: 'var(--x-DCD9D3)' },
+  no_quorum: { label: 'No quorum', color: 'var(--x-C4622D)', bg: 'var(--x-FDF3ED)', border: 'var(--x-F5D3BE)' },
 };
 
 const CATEGORY_STYLE = {
-  aip:       { label: 'AIP',       color: '#4949DF', bg: '#F1F0FF', border: '#DCD9F7' },
-  parameter: { label: 'Parameter', color: '#C4622D', bg: '#FDF3ED', border: '#F5D3BE' },
-  library:   { label: 'Library',   color: '#29995C', bg: '#EEF8F1', border: '#CDEBD6' },
-  general:   { label: 'General',   color: '#4F4F4A', bg: '#F3F5F9', border: '#DCD9D3' },
+  aip:       { label: 'AIP',       color: 'var(--x-4949DF)', bg: 'var(--x-F1F0FF)', border: 'var(--x-DCD9F7)' },
+  parameter: { label: 'Parameter', color: 'var(--x-C4622D)', bg: 'var(--x-FDF3ED)', border: 'var(--x-F5D3BE)' },
+  library:   { label: 'Library',   color: 'var(--x-29995C)', bg: 'var(--x-EEF8F1)', border: 'var(--x-CDEBD6)' },
+  general:   { label: 'General',   color: 'var(--x-4F4F4A)', bg: 'var(--x-F3F5F9)', border: 'var(--x-DCD9D3)' },
 };
 
 function Badge({ s }) {
@@ -75,8 +75,8 @@ export function Tally({ votesFor, votesAgainst, small = false }) {
       <div className={`${small ? 'h-1' : 'h-1.5'} overflow-hidden flex bg-[#EFEDE8]`}>
         {total > 0n && (
           <>
-            <div style={{ width: `${pctFor}%`, backgroundColor: '#29995C' }} />
-            <div style={{ width: `${100 - pctFor}%`, backgroundColor: '#C0504D' }} />
+            <div style={{ width: `${pctFor}%`, backgroundColor: 'var(--x-29995C)' }} />
+            <div style={{ width: `${100 - pctFor}%`, backgroundColor: 'var(--x-C0504D)' }} />
           </>
         )}
       </div>
