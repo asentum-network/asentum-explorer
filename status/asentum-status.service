@@ -1,0 +1,16 @@
+[Unit]
+Description=Asentum status collector
+After=network-online.target asentum-indexer.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/asentum-explorer/status
+ExecStart=/usr/bin/node src/index.mjs
+Restart=always
+RestartSec=10
+Environment=STATUS_DB=/opt/asentum-explorer/status/data/status.db
+EnvironmentFile=/etc/asentum-status.env
+
+[Install]
+WantedBy=multi-user.target
