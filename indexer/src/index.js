@@ -53,6 +53,16 @@ function startStatsWorker() {
 }
 startStatsWorker();
 
+// Deployed contracts list for /contracts, copied from txs in the background
+// (src/contracts-worker.js). Restarted after a minute if it dies.
+function startContractsWorker() {
+  const w = new Worker(new URL('./contracts-worker.js', import.meta.url), { workerData: { dbPath: DB_PATH } });
+  w.on('message', (m) => (m.error ? console.error('[contracts] ' + m.error) : console.log('[contracts] ' + m.log)));
+  w.on('error', (err) => console.error('[contracts] worker error:', err.message));
+  w.on('exit', (code) => { console.error(`[contracts] worker exited (${code}), restarting in 60 s`); setTimeout(startContractsWorker, 60_000); });
+}
+if (process.env.CONTRACTS_WORKER !== '0') startContractsWorker();
+
 // ARC-721 verification, supply and metadata fetching (src/nft-worker.js).
 // NFT_WORKER=0 turns it off (the indexing loop still records NFT transfers).
 if (process.env.NFTS !== '0' && process.env.NFT_WORKER !== '0') startNftWorker({ db, view });

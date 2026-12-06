@@ -98,8 +98,10 @@ export function startApi({ db, rpc, view = null, port, host }) {
       }
 
       // All deployed contracts (dynamic: any tx that created a contract).
+      // Paged, newest first (2026-12-06; the whole list froze the indexer).
       if (path === '/contracts') {
-        return json(res, 200, { contracts: listContracts(db) });
+        const { page, size } = pageParams(u, 25);
+        return json(res, 200, listContracts(db, { page, size }));
       }
 
       // Per-validator proposer stats: total blocks and recent-window blocks.

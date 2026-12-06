@@ -89,6 +89,17 @@ function migrate(db) {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    -- Deployed contracts, filled from txs by src/contracts-worker.js
+    -- (2026-12-06). The Contracts page reads it a page at a time.
+    CREATE TABLE IF NOT EXISTS contracts (
+      address TEXT PRIMARY KEY,
+      deployer TEXT,
+      block_number INTEGER NOT NULL,
+      tx_hash TEXT NOT NULL,
+      timestamp INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_contracts_block ON contracts(block_number DESC, address);
   `);
   if (!db.prepare('PRAGMA table_info(txs)').all().some((c) => c.name === 'method')) {
     db.exec('ALTER TABLE txs ADD COLUMN method TEXT');
@@ -431,6 +442,7 @@ export function rollbackBlock(db, number) {
     rollbackNameBlock(db, number);
     // The block is indexed again from the chain, with its own receipts.
     db.prepare('DELETE FROM receipts_pending WHERE block_number = ?').run(number);
+    db.prepare('DELETE FROM contracts WHERE block_number = ?').run(number);
     db.prepare('DELETE FROM txs WHERE block_number = ?').run(number);
     db.prepare('DELETE FROM blocks WHERE number = ?').run(number);
   });
@@ -739,29 +751,40 @@ export function globalStats(db) {
 }
 
 // All deployed contracts: every tx whose receipt yielded a created contract
-// address. Detection is dynamic (receipt.contractAddress), so community
-// contracts deployed via the IDE show up automatically alongside the
-// ecosystem ones. txCount = calls made TO the contract (role='to').
-const contractsMemo = { at: 0, rows: null };
-export function listContracts(db) {
-  if (contractsMemo.rows && Date.now() - contractsMemo.at < 5 * 60 * 1000) return contractsMemo.rows;
-  contractsMemo.rows = listContractsUncached(db);
-  contractsMemo.at = Date.now();
-  return contractsMemo.rows;
-}
+// address, so IDE deploys show up next to the ecosystem ones.
+//
+// 2026-12-06: this used to read every tx (35M) for the deploys and then count
+// the calls of every contract (242k of them) in one synchronous request. It
+// took 46 min and froze the indexer each time someone opened the page (the
+// health bot's "indexer behind"). Now src/contracts-worker.js copies deploys
+// into the contracts table in the background, the page is read 25 at a time
+// newest first, and only the rows shown are counted, from the address index,
+// stopping at CONTRACT_COUNT_CAP.
+export const CONTRACT_COUNT_CAP = 10_000;
+const MAX_CONTRACT_OFFSET = 10_000;
 
-function listContractsUncached(db) {
+export function listContracts(db, { page = 1, size = 25 } = {}) {
+  const offset = (Math.max(1, page) - 1) * size;
+  const total = db.prepare('SELECT COUNT(*) AS n FROM contracts').get().n;
+  const progress = {
+    low: Number(getMeta(db, 'contracts_low') ?? NaN),
+    high: Number(getMeta(db, 'contracts_high') ?? NaN),
+  };
+  const complete = progress.low === 0;
+  const base = { total, page, size, complete, scannedFrom: Number.isFinite(progress.low) ? progress.low : null };
+  if (offset > MAX_CONTRACT_OFFSET) return { ...base, contracts: [], beyondLimit: true };
   const rows = db.prepare(`
-    SELECT contract_created AS address, from_addr AS deployer,
-           block_number AS deployBlock, hash AS deployTx, timestamp
-    FROM txs
-    WHERE contract_created IS NOT NULL
-    ORDER BY block_number ASC, hash ASC
-  `).all();
-  const countStmt = db.prepare(
-    "SELECT COUNT(*) AS n FROM address_txs WHERE address = ? AND role = 'to'"
-  );
-  return rows.map((r) => ({ ...r, txCount: countStmt.get(r.address).n }));
+    SELECT address, deployer, block_number AS deployBlock, tx_hash AS deployTx, timestamp
+    FROM contracts ORDER BY block_number DESC, address DESC LIMIT ? OFFSET ?
+  `).all(size, offset);
+  const count = db.prepare(
+    `SELECT COUNT(*) AS n FROM (SELECT 1 FROM address_txs WHERE address IN (?, ?) LIMIT ${CONTRACT_COUNT_CAP + 1})`);
+  const contracts = rows.map((r) => {
+    const [a1, a2] = addrForms(r.address);
+    const n = count.get(a1, a2).n;
+    return { ...r, txCount: Math.min(n, CONTRACT_COUNT_CAP), txCountCapped: n > CONTRACT_COUNT_CAP };
+  });
+  return { ...base, contracts };
 }
 
 export function indexHealth(db) {

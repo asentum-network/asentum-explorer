@@ -1,13 +1,15 @@
 // asentum-explorer · Contracts page. Lists every deployed contract on the
 // chain, detected dynamically from tx receipts (any tx that created a
 // contract), so community contracts deployed via the IDE appear alongside
-// the core ecosystem ones. Sourced from the local indexer (/contracts).
+// the core ecosystem ones. Sourced from the local indexer (/contracts), a
+// page at a time, newest first (there are 240k+ of them).
 //
 // milkie · 2026
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
+import { Pager } from '@/components/NftUi';
 import { formatAddress, shortHash, relativeTime, addressPath, systemName, scrubAddresses } from '@/lib/format';
 
 // Friendly labels for the known ecosystem contracts. Anything not listed
@@ -20,6 +22,8 @@ const envAddr = (v) => {
 };
 const AURAS_V2 = envAddr(process.env.NEXT_PUBLIC_AURAS_V2_ADDR);
 const AURAS_DCA_V3 = envAddr(process.env.NEXT_PUBLIC_AURAS_DCA_V3_ADDR);
+
+const PAGE_SIZE = 25;
 
 const KNOWN_LABELS = {
   '0x0000000000000000000000000000000000000001': 'Staking',
@@ -48,25 +52,37 @@ function shortAddr(addr) {
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState(null);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
     (async () => {
       try {
-        const r = await fetch('/api/indexer/contracts');
+        const r = await fetch(`/api/indexer/contracts?page=${page}&size=${PAGE_SIZE}`);
         if (!r.ok) throw new Error(`indexer HTTP ${r.status}`);
         const data = await r.json();
-        if (!cancelled) setContracts(Array.isArray(data?.contracts) ? data.contracts : []);
+        if (cancelled) return;
+        setContracts(Array.isArray(data?.contracts) ? data.contracts : []);
+        setMeta({ total: data?.total ?? null, complete: data?.complete !== false });
+        setError(null);
       } catch (err) {
         if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [page]);
 
   const list = contracts || [];
-  const labelled = list.filter((c) => KNOWN_LABELS[(c.address || '').toLowerCase()]).length;
+  const total = meta?.total;
+  // The API serves the newest 10,000 (400 pages of 25).
+  const totalPages = total ? Math.min(Math.ceil(total / PAGE_SIZE), 400) : 1;
+  const labelled = Object.keys(KNOWN_LABELS).length;
 
   return (
     <Layout title="Contracts">
@@ -86,13 +102,13 @@ export default function ContractsPage() {
           <div className="flex flex-col items-center justify-center text-center px-6 py-8 min-h-[120px] dash-sep-r-desktop">
             <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">Total deployed</p>
             <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none text-[#323232]">
-              {contracts == null ? '-' : list.length}
+              {total == null ? '-' : total.toLocaleString() + (meta?.complete ? '' : '+')}
             </p>
           </div>
           <div className="flex flex-col items-center justify-center text-center px-6 py-8 min-h-[120px]">
             <p className="text-[12px] uppercase tracking-[0.06em] text-[#8E8E88] mb-3 font-bold">Ecosystem</p>
             <p className="fig text-[26px] md:text-[32px] font-bold tabular-nums leading-none" style={{ color: '#4949DF' }}>
-              {contracts == null ? '-' : labelled}
+              {labelled}
             </p>
           </div>
         </div>
@@ -107,6 +123,12 @@ export default function ContractsPage() {
       {/* Contracts table */}
       <section className="px-[6%] py-8 md:py-10">
         <div className="w-full">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <p className="text-[13px] text-[#6A6A66] font-medium">
+              Newest first.{meta && !meta.complete ? ' Older contracts are still being added to this list.' : ''}
+            </p>
+            <Pager page={page} totalPages={totalPages} loading={loading} onPage={setPage} />
+          </div>
           <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden overflow-x-auto">
             <table className="w-full text-[14px]">
               <thead className="bg-[#F3F5F9]/70">
@@ -114,7 +136,7 @@ export default function ContractsPage() {
                   <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Contract</th>
                   <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Label</th>
                   <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Deployer</th>
-                  <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Calls</th>
+                  <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Txs</th>
                   <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Deployed</th>
                 </tr>
               </thead>
@@ -146,7 +168,7 @@ export default function ContractsPage() {
                         ) : <span className="text-[#8E8E88]">-</span>}
                       </td>
                       <td className="px-5 py-4 text-right font-dm-mono text-[#45453F] tabular-nums">
-                        {typeof c.txCount === 'number' ? c.txCount.toLocaleString() : '-'}
+                        {typeof c.txCount === 'number' ? c.txCount.toLocaleString() + (c.txCountCapped ? '+' : '') : '-'}
                       </td>
                       <td className="px-5 py-4 text-right font-dm-mono text-[#6A6A66] tabular-nums">
                         {c.deployTx ? (
