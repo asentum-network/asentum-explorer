@@ -59,6 +59,17 @@ export function openStore(path) {
 
 const day = (ts) => new Date(ts).toISOString().slice(0, 10);
 
+// Error text from a failed check can carry an address (a refused connection
+// names the host and port). Nothing the API returns may name a server, so any
+// URL or IP is replaced before it leaves the store.
+export function publicText(s) {
+  if (s == null) return s;
+  return String(s)
+    .replace(/[a-z][a-z0-9+.-]*:\/\/[^\s)'",]+/gi, 'a server')
+    .replace(/\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b/g, 'a server')
+    .slice(0, 160);
+}
+
 /**
  * Record one round of checks taken at `ts`. The time since the previous
  * round (capped at 5 min, so a stopped collector does not count as uptime or
@@ -112,7 +123,7 @@ export function summary(db, components, now = Date.now()) {
       ...c,
       state: l?.state ?? 'unknown',
       value: l?.value ?? null,
-      detail: l?.detail ?? null,
+      detail: publicText(l?.detail ?? null),
       checkedAt: l?.ts ?? null,
       // degraded counts as up for uptime, like most status pages
       uptime90: t ? ((u.ok || 0) + (u.deg || 0)) / t : null,
@@ -154,7 +165,125 @@ export function samplesOf(db, component, hours = 24, now = Date.now()) {
 }
 
 export function incidents(db, { limit = 20, component = null } = {}) {
-  return component
+  const rows = component
     ? db.prepare('SELECT * FROM incidents WHERE component = ? ORDER BY started DESC LIMIT ?').all(component, limit)
     : db.prepare('SELECT * FROM incidents ORDER BY started DESC LIMIT ?').all(limit);
+  return rows.map((r) => ({ ...r, detail: publicText(r.detail), note: publicText(r.note) }));
+}
+
+// Bucket sizes /history may use, in minutes. With no size asked for, the
+// smallest that keeps the window under MAX_BUCKETS is picked.
+export const BUCKETS = [15, 30, 60, 120, 180, 360, 720];
+const MAX_BUCKETS = 100;
+const STATE_CHAR = { ok: 'o', degraded: 'd', down: 'x' };
+const round = (x, d = 1) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
+
+/**
+ * Bucketed history of every component, for the status page, without
+ * shipping raw samples. The window starts at the first sample if that is
+ * later than `hours` ago, so a young collector does not show empty days.
+ *
+ * Returns {
+ *   since      first sample ever (ms)
+ *   from, to   window (from is aligned to the bucket size)
+ *   bucketMin, count
+ *   components { id: { states, bad, checks, up, ok } }
+ *       states   one char per bucket, worst state seen: o ok, d degraded,
+ *                x down, - no checks
+ *       bad      [[bucket, state, badChecks, checks, detail]] for buckets
+ *                that were not ok; detail is the last check at the worst state
+ *       up / ok  share of checks not down / ok over the window
+ *   series     per bucket, null where there was nothing to measure:
+ *       blockTime  seconds per block, from the head height between checks
+ *       finality   [avg, max] blocks the finalized head trails the tip
+ *       community  avg % of community stake voting on time
+ *       rpc        [avg, max] public RPC answer time in ms
+ *   incidents  every incident that overlaps the window, newest first
+ * }
+ */
+export function history(db, components, { hours = 72, bucketMin = null } = {}, now = Date.now()) {
+  const first = db.prepare('SELECT MIN(ts) t FROM samples').get().t;
+  const want = now - hours * 3600_000;
+  const start0 = first != null ? Math.max(want, first) : want;
+  const span = now - start0;
+  const size = BUCKETS.includes(bucketMin) ? bucketMin
+    : BUCKETS.find((b) => span / (b * 60_000) <= MAX_BUCKETS) ?? BUCKETS.at(-1);
+  const B = size * 60_000;
+  const from = Math.floor(start0 / B) * B;
+  const count = Math.max(1, Math.ceil((now - from) / B));
+  const at = (ts) => Math.min(count - 1, Math.floor((ts - from) / B));
+
+  const rows = db.prepare('SELECT ts, component, state, value, detail FROM samples WHERE ts >= ? AND ts <= ? ORDER BY component, ts').all(from, now);
+  const byComp = new Map();
+  for (const r of rows) {
+    if (!byComp.has(r.component)) byComp.set(r.component, []);
+    byComp.get(r.component).push(r);
+  }
+
+  const out = {};
+  for (const c of components) {
+    const list = byComp.get(c.id) || [];
+    const worst = new Array(count).fill(null);
+    const detail = new Array(count).fill(null);
+    const checks = new Array(count).fill(0);
+    const badN = new Array(count).fill(0);
+    let up = 0, ok = 0;
+    for (const r of list) {
+      const i = at(r.ts);
+      checks[i]++;
+      if (r.state !== 'down') up++;
+      if (r.state === 'ok') ok++;
+      else badN[i]++;
+      if (worst[i] == null || RANK[r.state] >= RANK[worst[i]]) {
+        if (r.state !== 'ok') detail[i] = r.detail;
+        worst[i] = r.state;
+      }
+    }
+    const bad = [];
+    worst.forEach((w, i) => { if (w && w !== 'ok') bad.push([i, w, badN[i], checks[i], publicText(detail[i])]); });
+    out[c.id] = {
+      states: worst.map((w) => (w ? STATE_CHAR[w] || 'x' : '-')).join(''),
+      bad,
+      checks: list.length,
+      up: list.length ? round(up / list.length, 5) : null,
+      ok: list.length ? round(ok / list.length, 5) : null,
+    };
+  }
+
+  const series = { blockTime: new Array(count).fill(null), finality: new Array(count).fill(null), community: new Array(count).fill(null), rpc: new Array(count).fill(null) };
+
+  // Block time: the head height is in the detail of each ok check ("At block
+  // 2,268,699"); blocks gained between checks a few minutes apart at most.
+  const dt = new Array(count).fill(0), dn = new Array(count).fill(0);
+  let prev = null;
+  for (const r of byComp.get('chain.blocks') || []) {
+    const m = /^At block ([\d,]+)/.exec(r.detail || '');
+    const tip = m ? Number(m[1].replace(/,/g, '')) : null;
+    if (tip != null && prev && r.ts - prev.ts <= 300_000 && tip >= prev.tip) {
+      const i = at(r.ts);
+      dt[i] += (r.ts - prev.ts) / 1000;
+      dn[i] += tip - prev.tip;
+    }
+    prev = tip != null ? { ts: r.ts, tip } : null;
+  }
+  for (let i = 0; i < count; i++) if (dn[i] > 0) series.blockTime[i] = round(dt[i] / dn[i], 2);
+
+  const agg = (id, key, withMax, digits) => {
+    const sum = new Array(count).fill(0), n = new Array(count).fill(0), max = new Array(count).fill(null);
+    for (const r of byComp.get(id) || []) {
+      if (r.value == null) continue;
+      const i = at(r.ts);
+      sum[i] += r.value; n[i]++;
+      if (max[i] == null || r.value > max[i]) max[i] = r.value;
+    }
+    for (let i = 0; i < count; i++) if (n[i]) series[key][i] = withMax ? [round(sum[i] / n[i], digits), max[i]] : round(sum[i] / n[i], digits);
+  };
+  agg('chain.finality', 'finality', true, 1);
+  agg('validators.community', 'community', false, 1);
+  agg('rpc.public', 'rpc', true, 0);
+
+  const inc = db.prepare('SELECT * FROM incidents WHERE ended IS NULL OR ended >= ? ORDER BY started DESC LIMIT 200').all(from)
+    .map((r) => ({ ...r, detail: publicText(r.detail), note: publicText(r.note) }));
+
+  return { since: first ?? null, from, to: now, bucketMin: size, count, components: out, series, incidents: inc };
 }

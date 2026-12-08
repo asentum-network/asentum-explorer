@@ -39,17 +39,30 @@ disks. Disks and per-box detail stay in the bot.
 
 ## API (src/server.mjs)
 
-`/summary`, `/daily?component=&days=`, `/hourly?component=&hours=`,
-`/samples?component=&hours=`, `/incidents?component=&limit=`
+`/summary`, `/history?hours=&bucket=`, `/daily?component=&days=`,
+`/hourly?component=&hours=`, `/samples?component=&hours=`,
+`/incidents?component=&limit=`
+
+`/history` is what the status page reads: every component bucketed over the
+window (one state character per bucket plus the detail of the buckets that
+were not ok, uptime over the window), chart series per bucket (block time from
+the head height, finality lag avg/max, community stake on time, public RPC
+avg/max) and the incidents in the window. The window starts at the first
+check if that is later than `hours` ago (max 336, the sample retention);
+`bucket` (15 to 720 minutes) is picked to stay under 100 buckets when not
+given. About 11 KB for two days. Answers are cached for 30 s.
+
+Any URL or IP in a detail or note is replaced with "a server" before it is
+served (`publicText` in store.mjs).
 
 ## Plan
 
 1. **Collector live** (this folder): deploy the service, let it gather
    history. Nothing public changes yet.
-2. **Status page reads it**: overall banner, groups, 90-day bars with
-   uptime % per component, a 24 h view, incident history, block time and
-   finality charts from `/samples`. Keep the live in-browser block ticker on
-   top.
+2. **Status page reads it** (done 8 Dec): overall banner with last check,
+   groups with bucketed uptime bars and uptime % since the first check,
+   block time, finality, community stake and RPC charts, incident list.
+   The live in-browser tiles stay on top.
 3. **One source of truth**: the health bot reads `/summary` instead of
    probing on its own, and pages on incident open/close. Its private checks
    (disks, per-box) stay in the bot.

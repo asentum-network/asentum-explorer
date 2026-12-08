@@ -4,8 +4,8 @@
 // milkie · 2026
 
 const STATUS_URL = process.env.STATUS_URL || 'http://127.0.0.1:3003';
-const ALLOWED = /^(summary|daily|hourly|samples|incidents)$/;
-const PARAMS = ['component', 'days', 'hours', 'limit'];
+const ALLOWED = /^(summary|history|daily|hourly|samples|incidents)$/;
+const PARAMS = ['component', 'days', 'hours', 'limit', 'bucket'];
 
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {

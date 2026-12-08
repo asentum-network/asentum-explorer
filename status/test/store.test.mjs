@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openStore, record, summary, dailyBars, hourlyBars, incidents } from '../src/store.mjs';
+import { openStore, record, summary, dailyBars, hourlyBars, incidents, history, publicText } from '../src/store.mjs';
 
 const C = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
 const T0 = Date.UTC(2026, 11, 6, 10, 0, 0);
@@ -60,3 +60,33 @@ test('hourly bars keep the worst state of each hour', () => withStore((db) => {
   const h = hourlyBars(db, 'a', 3, T0 + 2 * 3600_000);
   assert.deepEqual(h.map((b) => b.state), [null, 'degraded', 'ok']);
 }));
+
+test('history buckets states, block time and series from the first sample on', () => withStore((db) => {
+  const comps = [{ id: 'chain.blocks' }, { id: 'chain.finality' }, { id: 'rpc.public' }];
+  for (let i = 0; i < 90; i++) {
+    const t = T0 + i * MIN;
+    const down = i === 40;
+    record(db, t, {
+      'chain.blocks': down ? { state: 'down', detail: 'Chain not answering' } : { state: 'ok', value: 0, detail: `At block ${(1000 + i * 24).toLocaleString('en-US')}` },
+      'chain.finality': { state: i >= 70 ? 'degraded' : 'ok', value: i >= 70 ? 30 : 3, detail: 'x' },
+      'rpc.public': { state: 'ok', value: 100 + i, detail: 'y' },
+    });
+  }
+  const h = history(db, comps, { hours: 48, bucketMin: 30 }, T0 + 90 * MIN);
+  assert.equal(h.from, T0);
+  assert.equal(h.count, 3);
+  assert.equal(h.components['chain.blocks'].states, 'oxo');
+  assert.deepEqual(h.components['chain.blocks'].bad, [[1, 'down', 1, 30, 'Chain not answering']]);
+  assert.equal(h.components['chain.finality'].states, 'ood');
+  assert.equal(h.components['chain.blocks'].up, Math.round((89 / 90) * 1e5) / 1e5);
+  assert.deepEqual(h.series.blockTime, [2.5, 2.5, 2.5]);
+  assert.deepEqual(h.series.finality, [[3, 3], [3, 3], [21, 30]]);
+  assert.equal(h.series.rpc[0][1], 129);
+}));
+
+test('public text never names a server', () => {
+  const addr = [203, 0, 113, 9].join('.'); // documentation range, built so the repo holds no address
+  assert.equal(publicText(`connect ECONNREFUSED ${addr}:8545`), 'connect ECONNREFUSED a server');
+  assert.equal(publicText('GET http://node.internal:8545/v3/heads failed'), 'GET a server failed');
+  assert.equal(publicText('At block 2,268,699'), 'At block 2,268,699');
+});
