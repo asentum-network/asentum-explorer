@@ -14,8 +14,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
-import { formatAddress, hexToAse1, toAse1, toHexAddress, addressPath, scrubAddresses } from '@/lib/format';
+import { formatAddress, hexToAse1, toAse1, toHexAddress, addressPath, scrubAddresses, formatAseFixed, formatAseExact } from '@/lib/format';
 import { NameLabel } from '@/components/NameTag';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Shorten an ase1 address for the table: ase1 + 4, then the last 4.
 function shortAse1(addr) {
@@ -29,18 +30,7 @@ const ONE_ASE = 10n ** 18n;
 function weiToBig(w) {
   try { return BigInt(w || '0'); } catch { return 0n; }
 }
-// Whole ASE with thousands separators, no decimals: 4,587.9035 -> 4,587.
-function wholeAse(wei) {
-  return (weiToBig(wei) / ONE_ASE).toLocaleString();
-}
-// Compact whole ASE, cut (not rounded) to one decimal: 100,666 -> 100.6k.
-function compactAse(wei) {
-  const n = Number(weiToBig(wei) / ONE_ASE);
-  const cut = (x) => (Math.floor(x * 10) / 10).toString();
-  if (n >= 1e6) return `${cut(n / 1e6)}M`;
-  if (n >= 1e3) return `${cut(n / 1e3)}k`;
-  return n.toLocaleString();
-}
+const PAGE_SIZE = 50;
 // Heartbeat window. 200 blocks at ~4-5s = ~15 minutes, long enough for a
 // briefly-restarted validator not to look dormant, short enough that real
 // outages surface quickly.
@@ -146,6 +136,8 @@ export default function ValidatorsPage() {
   const [committee, setCommittee] = useState(null); // { epoch, lottery, members: [0x…] }
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState({ key: 'status', dir: 'asc' });
+  const [page, setPage] = useState(0);
+  const [names, setNames] = useState(null); // ase1 -> primary name, loaded on first search
 
   useEffect(() => {
     // One shared server-side snapshot, rebuilt every 30 s for all viewers
@@ -174,6 +166,37 @@ export default function ValidatorsPage() {
   }, []);
 
   const allValidators = Array.isArray(data?.validators) ? data.validators : [];
+
+  // Primary @names of every validator, fetched once the first time someone
+  // searches, so a search can match a name as well as an address.
+  const searching = query.trim() !== '';
+  const haveValidators = allValidators.length > 0;
+  useEffect(() => {
+    if (!searching || names || !haveValidators) return undefined;
+    let cancelled = false;
+    (async () => {
+      const addrs = [...new Set(allValidators.map((v) => toAse1(v.address || '')).filter(Boolean))];
+      const out = {};
+      for (let i = 0; i < addrs.length; i += 100) {
+        const qs = addrs.slice(i, i + 100).map((a) => `a=${encodeURIComponent(a)}`).join('&');
+        try {
+          const r = await fetch(`/api/indexer/names/primary?${qs}`);
+          const j = r.ok ? await r.json() : null;
+          if (j?.names && typeof j.names === 'object') {
+            for (const [a, n] of Object.entries(j.names)) if (typeof n === 'string' && n) out[a.toLowerCase()] = n.toLowerCase();
+          }
+        } catch { /* names are optional for search */ }
+        if (cancelled) return;
+      }
+      if (!cancelled) setNames(out);
+    })();
+    return () => { cancelled = true; };
+    // allValidators is read once when the first search starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searching, names, haveValidators]);
+
+  // Back to the first page whenever the search or the sort changes.
+  useEffect(() => { setPage(0); }, [query, sort]);
   // Head for the dormancy cap. /validators reports its own head under epoch;
   // fall back to the heartbeat head if that is missing.
   const capHead = toHeight(data?.epoch?.head) ?? toHeight(participation?.head);
@@ -252,10 +275,13 @@ export default function ValidatorsPage() {
   // Table rows. A search looks through every validator, including the ones
   // hidden for not signing recently; without one, hidden validators stay out.
   const q = query.trim().toLowerCase();
+  const qName = q.replace(/^@/, '');
   const source = q
     ? allValidators.filter((v) => {
         const a = (formatAddress(v.address || '') || '').toLowerCase();
-        return a.includes(q) || (a.startsWith('ase1') && a.slice(4).includes(q.replace(/^ase1/, '')));
+        if (a.includes(q) || (a.startsWith('ase1') && a.slice(4).includes(q.replace(/^ase1/, '')))) return true;
+        const name = names && qName ? names[toAse1(v.address || '') || ''] : null;
+        return !!name && name.includes(qName);
       })
     : validators;
   const rows = source.map((v) => {
@@ -299,6 +325,10 @@ export default function ValidatorsPage() {
     // Ties: largest stake first.
     return c !== 0 ? c : -cmpBig(a.stake, b.stake);
   });
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const curPage = Math.min(page, pageCount - 1);
+  const firstIndex = curPage * PAGE_SIZE;
+  const pageRows = rows.slice(firstIndex, firstIndex + PAGE_SIZE);
 
   return (
     <Layout title="Validators">
@@ -400,14 +430,14 @@ export default function ValidatorsPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by address (ase1…)"
+              placeholder="Search by address (ase1…) or @name"
               spellCheck={false}
               className="w-full md:w-[340px] h-11 rounded-full bg-[#F3F5F9] border border-transparent focus:bg-white focus:border-[#4949DF]/40 outline-none px-5 text-[14px] font-medium text-[#323232] transition"
             />
           </div>
           {query.trim() && (
             <p className="text-[13px] text-[#8E8E88] mb-3 leading-relaxed font-medium">
-              {rows.length} match{rows.length === 1 ? '' : 'es'}, including validators normally hidden for not signing recently.
+              {rows.length} match{rows.length === 1 ? '' : 'es'}, including validators normally hidden for not signing recently.{!names && ' Loading names…'}
             </p>
           )}
           <div className="border border-[#EFEDE8] bg-white rounded-[24px] overflow-hidden overflow-x-auto">
@@ -430,9 +460,10 @@ export default function ValidatorsPage() {
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={COLUMNS.length + 1} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">{!data ? 'Loading…' : query.trim() ? 'No validator matches that address.' : 'No validators to show.'}</td></tr>
+                  <tr><td colSpan={COLUMNS.length + 1} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">{!data ? 'Loading…' : query.trim() ? 'No validator matches that address or name.' : 'No validators to show.'}</td></tr>
                 )}
-                {rows.map((r, i) => {
+                {pageRows.map((r, idx) => {
+                  const i = firstIndex + idx;
                   const style = STATUS_STYLE[r.status] || STATUS_STYLE.dormant;
                   return (
                     <tr
@@ -451,14 +482,14 @@ export default function ValidatorsPage() {
                           </Link>
                         ) : <span className="text-[#8E8E88]">-</span>}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-bold text-[#323232] tabular-nums whitespace-nowrap" title={`${wholeAse(r.stake)} ASE`}>
-                        {compactAse(r.stake)}
+                      <td className="px-4 py-3.5 text-right font-bold text-[#323232] tabular-nums whitespace-nowrap" title={`${formatAseExact(r.stake)} ASE`}>
+                        {formatAseFixed(r.stake, 2)}
                       </td>
                       <td className="px-4 py-3.5 text-right tabular-nums" style={{ color: r.produced > 0 ? 'var(--x-4949DF)' : 'var(--x-8E8E88)' }}>
                         {r.produced.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3.5 text-right text-[#29995C] tabular-nums whitespace-nowrap">
-                        {r.balance != null ? wholeAse(r.balance) : '-'}
+                      <td className="px-4 py-3.5 text-right text-[#29995C] tabular-nums whitespace-nowrap" title={r.balance != null ? `${formatAseExact(r.balance)} ASE` : undefined}>
+                        {r.balance != null ? formatAseFixed(r.balance, 2) : '-'}
                       </td>
                       <td className="px-4 py-3.5">
                         <span
@@ -502,6 +533,30 @@ export default function ValidatorsPage() {
               </tbody>
             </table>
           </div>
+          {pageCount > 1 && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] text-[#6A6A66] font-medium tabular-nums">
+                {(firstIndex + 1).toLocaleString()}-{Math.min(firstIndex + PAGE_SIZE, rows.length).toLocaleString()} of {rows.length.toLocaleString()}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage(Math.max(0, curPage - 1))}
+                  disabled={curPage === 0}
+                  className="px-4 py-2 rounded-full bg-[#F3F5F9] hover:bg-[#E9ECF4] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-bold text-[#323232]"
+                >
+                  <ChevronLeft className="w-3 h-3" /> Prev
+                </button>
+                <span className="text-[13px] text-[#6A6A66] font-medium tabular-nums">Page {curPage + 1} of {pageCount}</span>
+                <button
+                  onClick={() => setPage(Math.min(pageCount - 1, curPage + 1))}
+                  disabled={curPage >= pageCount - 1}
+                  className="px-4 py-2 rounded-full bg-[#F3F5F9] hover:bg-[#E9ECF4] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-bold text-[#323232]"
+                >
+                  Next <ChevronRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          )}
           {data?.stakingContract && (
             <p className="text-[13px] text-[#8E8E88] mt-3 leading-relaxed font-medium">
               Staking contract:{' '}

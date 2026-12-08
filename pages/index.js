@@ -4,13 +4,14 @@
 //
 // milkie · 2026
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
-import { getBlockNumber, getBlockByNumber, getValidators, getChainInfo, CHAIN_NAME, CHAIN_ID } from '@/lib/rpc';
+import { getBlockNumber, getBlocksByNumbers, getValidators, getChainInfo, CHAIN_NAME, CHAIN_ID } from '@/lib/rpc';
 import { hexToNumber, formatAse, shortHash, relativeTime, formatAddress, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
 import { NameLabel } from '@/components/NameTag';
 import SearchBar from '@/components/SearchBar';
+import { useNow } from '@/lib/use-now';
 import { Box, ArrowLeftRight } from 'lucide-react';
 
 function Stat({ label, value, sub, color }) {
@@ -58,23 +59,41 @@ export default function Home() {
   const [indexerHealth, setIndexerHealth] = useState(null);
   const [recentTxs, setRecentTxs] = useState(null);
   const [error, setError] = useState(null);
+  const now = useNow(1000);
+  // Blocks already fetched, by height, and the highest head seen. The RPC
+  // pool's followers sit a block or two apart, so a later poll can report a
+  // lower head than an earlier one; the list never steps back.
+  const blockCache = useRef(new Map());
+  const headSeen = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
+    let running = false;
     let interval;
 
     const refresh = async () => {
+      if (running) return;
+      running = true;
+      try { await refreshAll(); } finally { running = false; }
+    };
+
+    const refreshAll = async () => {
       // Chain stats from RPC.
       try {
-        const head = await getBlockNumber();
+        const head = Math.max(await getBlockNumber(), headSeen.current);
         if (cancelled) return;
+        headSeen.current = head;
         setLatest(head);
-        const start = Math.max(0, head - RECENT_BLOCKS + 1);
-        const numbers = [];
-        for (let n = head; n >= start; n--) numbers.push(n);
-        const fetched = await Promise.all(numbers.map((n) => getBlockByNumber(n, false).catch(() => null)));
+        const wanted = [];
+        for (let n = head; n >= Math.max(0, head - RECENT_BLOCKS + 1); n--) wanted.push(n);
+        const cache = blockCache.current;
+        const fetched = await getBlocksByNumbers(wanted.filter((n) => !cache.has(n)), false);
         if (cancelled) return;
-        setBlocks(fetched.filter(Boolean));
+        for (const [n, b] of fetched) cache.set(n, b);
+        for (const n of [...cache.keys()]) if (n < wanted[wanted.length - 1]) cache.delete(n);
+        // Strictly descending, one row per height. A height that did not
+        // load is asked for again on the next poll.
+        setBlocks(wanted.map((n) => cache.get(n)).filter(Boolean));
         setError(null);
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -184,12 +203,12 @@ export default function Home() {
               const txCount = (b.transactions || []).length;
               return (
                 <Row
-                  key={b.hash}
+                  key={n}
                   href={`/block/${n}`}
                   icon={Box}
                   a={`#${n.toLocaleString()}`}
-                  b={relativeTime(b.timestamp)}
-                  c={b.miner ? <>Proposer <span className="text-[#4949DF]"><NameLabel addr={b.miner}>{addressLabel(b.miner, 10, 6)}</NameLabel></span></> : 'Proposer unknown'}
+                  b={relativeTime(b.timestamp, now)}
+                  c={<>{b.hash && <span title={b.hash}>{shortHash(b.hash, 8, 6)} · </span>}{b.miner ? <>Proposer <span className="text-[#4949DF]"><NameLabel addr={b.miner}>{addressLabel(b.miner, 10, 6)}</NameLabel></span></> : 'Proposer unknown'}</>}
                   pill={`${txCount} tx${txCount === 1 ? '' : 's'}`}
                   pillGreen={txCount > 0}
                   right={b.gasUsed ? `${hexToNumber(b.gasUsed).toLocaleString()} gas` : ''}
@@ -215,7 +234,7 @@ export default function Home() {
                 href={`/tx/${tx.hash}`}
                 icon={ArrowLeftRight}
                 a={shortHash(tx.hash, 6, 4)}
-                b={relativeTime(tx.timestamp)}
+                b={relativeTime(tx.timestamp, now)}
                 c={<><NameLabel addr={tx.from_addr}>{addressLabel(tx.from_addr, 8, 4)}</NameLabel>{' → '}{tx.to_addr ? <NameLabel addr={tx.to_addr}>{addressLabel(tx.to_addr, 8, 4)}</NameLabel> : 'new contract'}</>}
                 pill={`${formatAse(tx.value)} ASE`}
                 pillGreen={false}

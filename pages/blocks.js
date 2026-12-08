@@ -7,8 +7,9 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Layout from '@/components/Layout';
-import { getBlockNumber, getBlockByNumber } from '@/lib/rpc';
-import { hexToNumber, shortHash, relativeTime, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
+import { getBlockNumber, getBlocksByNumbers } from '@/lib/rpc';
+import { useNow } from '@/lib/use-now';
+import { hexToNumber, shortHash, relativeTime, absTime, addressPath, addressLabel, scrubAddresses } from '@/lib/format';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { NameLabel } from '@/components/NameTag';
 
@@ -22,6 +23,7 @@ export default function Blocks() {
   const [blocks, setBlocks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const now = useNow(1000);
 
   const startFrom = startQuery != null ? startQuery : head;
 
@@ -34,8 +36,11 @@ export default function Blocks() {
       const top = startQuery != null ? Math.min(startQuery, h) : h;
       const numbers = [];
       for (let i = 0; i < PAGE_SIZE && top - i >= 0; i++) numbers.push(top - i);
-      const fetched = await Promise.all(numbers.map((n) => getBlockByNumber(n, false).catch(() => null)));
-      setBlocks(fetched.filter(Boolean));
+      // One batch, answered by a single pool node, in height order. Rows that
+      // still did not load are left out rather than shown out of place.
+      const fetched = await getBlocksByNumbers(numbers, false);
+      setBlocks(numbers.map((n) => fetched.get(n)).filter(Boolean));
+      if (fetched.size < numbers.length) setError(`${numbers.length - fetched.size} of ${numbers.length} blocks did not load. Refresh to try again.`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -97,6 +102,7 @@ export default function Blocks() {
               <thead className="bg-[#F3F5F9]/70">
                 <tr>
                   <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Block</th>
+                  <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Hash</th>
                   <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Time</th>
                   <th className="text-left px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Proposer</th>
                   <th className="text-right px-5 py-4 text-[12px] uppercase tracking-[0.08em] text-[#6A6A66] font-semibold">Txs</th>
@@ -105,19 +111,26 @@ export default function Blocks() {
               </thead>
               <tbody>
                 {loading && blocks.length === 0 && (
-                  <tr><td colSpan={5} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">Loading…</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-6 font-dm-mono text-[12px] text-[#8E8E88] text-center">Loading…</td></tr>
                 )}
                 {blocks.map((b) => {
                   const n = hexToNumber(b.number);
                   const txCount = (b.transactions || []).length;
                   return (
-                    <tr key={b.hash} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
+                    <tr key={n} className="border-b border-[#EFEDE8] hover:bg-[#FAFAF8] last:border-b-0">
                       <td className="px-5 py-4">
                         <Link href={`/block/${n}`} className="font-dm-mono text-[#323232] hover:text-[#4949DF] tabular-nums">
                           #{n.toLocaleString()}
                         </Link>
                       </td>
-                      <td className="px-5 py-4 font-dm-mono text-[#55554F]">{relativeTime(b.timestamp)}</td>
+                      <td className="px-5 py-4">
+                        {b.hash ? (
+                          <Link href={`/block/${n}`} title={b.hash} className="font-dm-mono text-[#4949DF] hover:underline whitespace-nowrap">
+                            {shortHash(b.hash, 10, 6)}
+                          </Link>
+                        ) : <span className="text-[#8E8E88]">-</span>}
+                      </td>
+                      <td className="px-5 py-4 font-dm-mono text-[#55554F] whitespace-nowrap" title={absTime(b.timestamp)}>{relativeTime(b.timestamp, now)}</td>
                       <td className="px-5 py-4">
                         {b.miner ? (
                           <Link href={addressPath(b.miner)} className="font-dm-mono text-[#4949DF] hover:text-[#4949DF]">
